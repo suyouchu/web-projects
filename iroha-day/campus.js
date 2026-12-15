@@ -6,18 +6,96 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const btn=(a,t,c='primary',i='arrow')=>`<button type="button" class="${c}" data-act="${a}">${t}${i?icon(i):''}</button>`;
 const round=(a,n,t)=>`<button type="button" class="round" data-act="${a}" aria-label="${t}" title="${t}">${icon(n)}</button>`;
 const assets={gate:'art/gate.webp',campus:'art/campus.webp',desk:'art/desk.webp',board:'art/board.webp',invite:'art/invite.webp',register:'art/register.webp',schedule:'art/schedule.webp',cake:'assets/cake.png',cream:'assets/cream.png',soda:'assets/soda.png'};
-const key='irohaday:2027:demo:v1',DELAY=300000;
-let db={tickets:[],gift:null,note:''},canSave=true;
-try{const data=JSON.parse(localStorage.getItem(key));if(data?.tickets)db=data}catch{canSave=false}
-db.id??=`27-0204-${String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0')}`;
+const endpoint='https://iroha-day-2027-campus.limitlessray128.chatgpt.site/api/campus';
+const key='iroha:campus:v2';
+const makeCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+let code=makeCode(),db={tickets:[],works:{},seats:[],id:'新生待注册'},canSave=true,skew=0,synced=false,revision=0;
 const name=()=>esc(db.student?.name||'新同学');
+const beikou=['','art/beikou1.png','art/beikou2.png','art/beikou3.png','art/beikou4.png','art/beikou5.png','art/beikou6.png','art/beikou7.png'];
+const tigerPic=n=>`<img class="tigerPic" src="${beikou[n]}" alt="贝扣">`;
+const tip=(n,copy)=>`<div class="guideHead">${tigerPic(n)}<p>${copy}</p></div>`;
 let toastTimer;
-function toast(s){const el=$('#status');el.textContent=s;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3400)}
-function save(){
- try{localStorage.setItem(key,JSON.stringify(db));canSave=true}
- catch{canSave=false;toast('记录无法保存在此浏览器，请在离开前下载学生证。')}
+function toast(s){
+ const el=$('#status');(modal.open?modal:document.body).append(el);
+ el.textContent=s;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;document.body.append(el)},3400)
 }
+function save(){
+ if(!db.student)return;
+ try{localStorage.setItem(key,JSON.stringify({code,last:db.last,student:db.student,id:db.id}));canSave=true}
+ catch{canSave=false;toast('请保管好转校码，本浏览器无法保存登录。')}
+}
+async function call(action,body={},token=code){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ let r,data;
+ try{
+ r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...body,code:token}),signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+ data=await r.json()
+ }catch{throw Error('校务处未连接，请检查网络后重试。')}
+ finally{clearTimeout(timer)}
+ if(!r.ok||data.error)throw Error(data.error||'暂时无法同步，请重试。');
+ return data
+}
+function applyState(data,token=code,photo=db.student?.photo||''){
+ const {works,student,...state}=data;
+ if(!student)throw Error('请重新输入转校码。');
+ code=token;skew=data.now-Date.now();synced=true;
+ db={...state,last:db.last,works,student:{...student,photo},gift:works.gift,entry:works.entry,note:works.note?.value||''};
+ save();checkPost();paintSeats()
+}
+let writing=false;
+async function refresh(silent=false){
+ if(!db.student||writing)return;
+ const seq=++revision;
+ try{
+ const data=await call('sync');
+ if(seq===revision){
+ const prevGift=db.gift?.status,prevEntry=db.entry?.status,prevTickets=JSON.stringify(db.tickets);
+ applyState(data);
+ if(modal.open&&$('#title')?.textContent==='我的预约'&&prevTickets!==JSON.stringify(db.tickets))records();
+ if(modal.open&&$('#title')?.textContent==='值日生手册 · 进阶礼'&&!$('#gift')&&prevGift!==db.gift?.status)gift();
+ if(!silent)toast('已同步最新记录。');
+ else if(prevGift&&prevGift!==db.gift?.status)toast('进阶礼有新结果，请查看值日生手册。');
+ else if(prevEntry&&prevEntry!==db.entry?.status)toast('申报材料有新结果，请查看学园信箱。')
+ }
+ }catch(e){
+ if(seq===revision){synced=false;paintSeats();if(!silent)toast(e.message)}
+ }
+}
+async function change(action,body,onDone,photo){
+ if(writing)return;writing=true;revision++;
+ const currentScreen=screen,title=$('#title'),form=modal.open?panel:stage;
+ const buttons=[...form.querySelectorAll('button:not(:disabled)')];buttons.forEach(x=>x.disabled=true);
+ let done=false;
+ try{
+ const state=await call(action,body);applyState(state,code,photo);done=true
+ }catch(e){toast(e.message)}
+ finally{writing=false;buttons.forEach(x=>x.disabled=false);paintSeats()}
+ if(done&&screen===currentScreen&&title===$('#title'))onDone?.();
+ if(!done&&db.student)refresh(true)
+}
+function submitWork(kind,content,done){return change('submit',{kind,content},done)}
+const prettyCode=()=>code.toUpperCase().match(/.{4}/g).join('-');
+function transfer(){
+ pop('TRANSFER','转校手续',`${tip(4,'我是贝扣。用转校码就能在另一台设备上找回学生证、预约和申报记录。照片只留在原设备。')}
+ ${db.student?`<details><summary>查看我的转校码</summary><code class="transfer">${prettyCode()}</code>${btn('copy','复制转校码','link','')}<p class="notice">持码者可以查看和修改个人记录，请勿截图公开。</p></details>`:''}
+ <form id="transfer"><label>在此输入已有的转校码<input id="pin" required maxlength="56" placeholder="粘贴转校码" autocomplete="off" spellcheck="false"></label><button class="primary">找回学籍</button></form>
+ ${db.student?`<hr><p class="fine">退出前请先保存转校码，退出后会清除本机照片。</p>${btn('signout','退出当前学籍','link','')}`:''}`);
+ $('#transfer').onsubmit=async e=>{
+ e.preventDefault();
+ const token=$('#pin').value.trim().replace(/[-\s]/g,'').toLowerCase();
+ if(!/^[0-9a-f]{32}$/.test(token))return toast('请输入完整的 32 位转校码。');
+ if(db.student&&token!==code&&!confirm('将切换学籍并清除当前设备上的照片，请先保管好原转校码。'))return;
+ const form=e.target;form.querySelector('button').disabled=true;
+ try{const data=await call('sync',{},token);if(!form.isConnected||!modal.open)return;
+ revision++;applyState(data,token,token===code?db.student?.photo||'':'');home();toast('欢迎回来，'+db.student.name+'！')}
+ catch(err){toast(err.message)}finally{form.querySelector('button').disabled=false}
+ }
+}
+async function copyCode(){try{await navigator.clipboard.writeText(prettyCode());toast('转校码已复制，请妥善保管。')}catch{toast('请长按上方转校码复制。')}}
+function signout(){if(!confirm('已保存转校码？本机学籍与照片将移除，云端记录仍保留。'))return;try{localStorage.removeItem(key)}catch{}location.reload()}
+
 function pop(tag,title,content,style=''){
+ if(modal.contains($('#status')))document.body.append($('#status'));
  modal.className=style;
  panel.innerHTML=`<div class="folio">${icon('bloom')} ${tag}</div><h2 tabindex="-1" id="title">${title}</h2>${content}`;
  if(!modal.open)modal.showModal();
@@ -72,13 +150,13 @@ function fade(fn){
 }
 function dialogue(speaker,copy,next,act,idx=0,total=0){
  return `<button class="talk" data-act="${act}">
- <span class="portrait"><i></i></span>
+ <span class="portrait">${tigerPic(total?[4,3,1][idx]:6)}</span>
  <span class="label">${speaker}</span>
  <span class="words">${copy}</span>
  <span class="foot"><span class="steps">${Array.from({length:total},(_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('')}</span><span>${next} <em>▶</em></span></span></button>`;
 }
 const prologue=[
- '嘘，听见上课铃了吗？<br>伊利特学园里，连发呆都要记学分。',
+ '我是贝扣，听见上课铃了吗？<br>伊利特学园里，连发呆都要记学分。',
  '可今年冬天，大家想偷偷办一场生日会。<br>寿星是你未来的同班同学，<b>IROHA</b>。',
  '把一整天送给她，能得几分呢？<br>先别急着回答。看，校门口有一封给你的信。'
 ];
@@ -86,7 +164,7 @@ let introIndex=0;
 function intro(i=0){
  introIndex=i;
  if(i===3)return fade(invite);
- render('intro','gate',dialogue('小白虎',prologue[i],i===2?'拆开来信':'继续','next',i,3));
+ render('intro','gate',dialogue('贝扣',prologue[i],i===2?'拆开来信':'继续','next',i,3));
  chapterTimer=setTimeout(()=>{if(!modal.open)intro(i+1)},5200);
 }
 function invite(){
@@ -98,10 +176,10 @@ function invite(){
 function map(){
  if(screen==='arrival'||screen==='walk')return card();
  clearTimeout(chapterTimer);
- pop('SCHOOL GUIDE','学园手册',`<div class="guideHead"><div class="portrait"><i></i></div><div><b>本次生日，不计入总分</b><p>上海 · 2027.01.29 — 02.02</p></div></div>
- <div class="links">${[['intro','重温序章'],['invite','入学通知书'],['card',db.student?'我的学生证':'办理学生证'],...(db.student?[['campus','走进校园'],['board','教学楼公告板'],['room','去教室选课'],['home','我的课桌'],['gift','值日生纪念礼'],['mail','学园信箱'],['note','生日纸条']]:[])].map(([a,t])=>btn(a,t,'item')).join('')}</div>
- <p class="fine">IROHA DAY · 粉丝生日企划演示版。${canSave?'记录仅存本浏览器，不占真实名额。':'浏览器存储不可用，请保留下载的学生证。'}</p>
- <div class="line">${btn('rules','到场须知','link','')}${btn('admin','校务处演示','link','')}</div>`);
+ pop('SCHOOL GUIDE','学园手册',`<div class="guideHead">${tigerPic(3)}<div><b>本次生日，不计入总分</b><p>上海 · 2027.01.29 — 02.02</p></div></div>
+ <div class="links">${[['intro','重温序章'],['invite','入学通知书'],['card',db.student?'我的学生证':'办理学生证'],['transfer',db.student?'我的转校码':'转校码登录'],...(db.student?[['campus','走进校园'],['board','教学楼公告板'],['room','去教室选课'],['home','我的课桌'],['gift','值日生纪念礼'],['mail','学园信箱'],['note','生日纸条'],['hunt','幸运探索集章'],['clubs','常驻社团']]:[])].map(([a,t])=>btn(a,t,'item')).join('')}</div>
+ <p class="fine">IROHA DAY · 联网试约。已提交的内容同步至校务处，照片仅在本机保存。</p>
+ <div class="line">${btn('rules','到场须知','link','')}${db.student?btn('sync','刷新云端记录','link',''):''}</div>`);
 }
 modal.addEventListener('close',()=>{if(screen==='intro'&&!modal.open){clearTimeout(chapterTimer);chapterTimer=setTimeout(()=>intro(introIndex+1),5200)}if(!modal.open){if(screen==='arrival')card();checkPost()}});
 
@@ -115,11 +193,11 @@ function card(edit=false){
  <div class="topline"><span class="folio">${icon('bloom')} ADMISSION · 01</span><h1>新生报到</h1><p>把名字写在学生证上，今天起我们就是同学啦。</p></div>
  <div class="registerGrid"><div class="proof"><canvas id="idcard" width="1578" height="996" aria-label="学生证预览"></canvas>
  <div class="filebar"><label class="link">${icon('camera')} 上传大头照<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif"></label>
- <button class="link" data-act="tiger">使用小白虎</button></div>
+ <button class="link" data-act="tiger">使用贝扣</button></div>
  <div id="adjust" hidden><label>缩放 <input type="range" aria-label="头像大小" min="1" max="3" step=".02" value="1"></label><small>拖动照片调整位置</small></div>
  <div id="photoMsg" role="alert"></div></div>
  <form id="issue">${fields.map(([f,t,p])=>`<label>${t}<input type="text" id="${f}" required maxlength="${f==='name'?12:14}" placeholder="${p}" value="${esc(s?.[f]??(f==='name'?'':p))}"></label>`).join('')}
- <p class="fine">照片可选，仅保存在当前浏览器。</p><button class="primary" id="seal">领取学生证 ${icon('arrow')}</button></form></div></div>`);
+ <p class="fine">昵称和学籍将同步至校务处。照片可选，仅本机保存。请用测试资料。</p><button class="primary" id="seal">领取学生证 ${icon('arrow')}</button></form></div><div class="choices">${btn('transfer',db.student?'查看转校码':'已有学生证？用转校码登录','link','')}</div></div>`);
  raw=null;zoom=1;offset=[0,0];loadSequence++;
  $('#issue').oninput=drawCard;
  $('#issue').onsubmit=e=>{
@@ -127,7 +205,7 @@ function card(edit=false){
  for(const [f] of fields){
  const el=$('#'+f);if(!el.value.trim()){el.value='';el.reportValidity();return}data[f]=el.value.trim()}
  if(!cardBase.naturalWidth){toast('学生证底图正在加载，请稍后再试');return}
- db.student={...data,photo:raw?photoCrop().toDataURL('image/jpeg',.92):''};save();issued();
+ change('register',data,issued,raw?photoCrop().toDataURL('image/jpeg',.92):'');
  };
  $('#file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
@@ -181,7 +259,7 @@ function drawCard(){
 function issued(){
  ++loadSequence;raw=null;offset=[0,0];zoom=1;
  render('issued','campus',`<div class="issued"><canvas id="idcard" width="1578" height="996" aria-label="我的学生证"></canvas>
- <div class="choices">${btn('edit','修改','light','')}${btn('download','下载学生证','light','down')}${btn(db.last==='home'?'home':'campus',db.last==='home'?'回到课桌':'进入校园')}</div></div>`);
+ <div class="choices">${btn('edit','修改','light','')}${btn('transfer','转校码','light','')}${btn('download','下载学生证','light','down')}${btn(db.last==='home'?'home':'campus',db.last==='home'?'回到课桌':'进入校园')}</div></div>`);
  $('[data-act=download]').disabled=true;prepareCard().then(()=>{if($('[data-act=download]'))$('[data-act=download]').disabled=!cardBase.naturalWidth});
 }
 function download(url,file){const a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove()}
@@ -194,179 +272,197 @@ function studentPNG(){
 
 function campus(){
  render('campus','campus',`<button class="hotspot" data-act="board" aria-label="走近公告板"><i></i><span>学园公告板 ${icon('arrow')}</span></button>`+
- dialogue('小白虎',`欢迎入学，${name()}！这五天你坐二楼窗边。<br>楼下的公告板贴满了社团招募启事。`,'走近公告板','board'));
+ dialogue('贝扣',`欢迎入学，${name()}！这五天你坐二楼窗边。<br>找找字母磁铁下的海报，社团每天都开放。`,'走近公告板','board'));
 }
-const notes=[
- ['教务处','选课通知','冬季限定课表','schedule','rules'],
- ['社团招募','班刊编辑部','征集一句生日祝福','editor','editors'],
- ['放课后','轻音部','一起排练生日歌','band','band'],
- ['特别活动','生日班会','只切一次的蛋糕','party','party'],
- ['放课后','甜品研究社','限定菜单试阅','bakery','cafe'],
- ['学生会','值日生招募','进阶礼申请','duty','gift']
+function rules(){
+ pop('HOMEROOM','入学须知',`${tip(4,'只来一天也能集齐五枚章。一个人来，贝扣就做你的同桌！')}
+ <h3>每天都有的必修课</h3><p>朝会领学生物料，国语课写生日纸条，综合测验答三道小题。放课后可以拍照、交换物料、找字母磁铁。按自己的节奏来。</p>
+ <h3>选修与社团</h3><p>美术角有一张一直等着大家补完的生日拼贴，想贴就贴。摄影社、广播部、舞台研究社全天开放，不必另约。</p>
+ <h3>怎样选场？</h3><p>上海 · 1 月 29 日至 2 月 2 日，每场 90 分钟、50 席。每人、每个联系方式每天限约一场。周日 15:00 单独标为生日特别场，其他场次均为普通场。</p>
+ <p class="notice">当前为联网试约，名额和时间供演示，请使用测试资料。到店安排以正式公告为准。</p>
+ ${db.student?btn('room','去教室选课'):btn('card','先办学生证')}`)
+}
+const posters=[
+ ['I','rules','教务处','选课通知','每天开放预约','01.29 — 02.02'],
+ ['R','photo','写真部','摄影社','拍一张同款姿势','POSE WITH ME'],
+ ['O','hunt','贝扣的委托','幸运探索','找回五枚字母磁铁','LUCKY GIRL'],
+ ['H','radio','放送室','广播部','给 IROHA 点一首歌','ON AIR'],
+ ['A','stage','舞台研究社','星光投票','选出你的心动舞台','MY STAGE'],
+ ['★','party','1.31 SUN　15:00','生日特别场','切蛋糕 · 随机舞蹈','HAPPY IROHA DAY']
 ];
 function board(){
  const nextImage=new Image();nextImage.src=assets.desk;
- render('board','campus',`<div class="boardScene">
- <div class="board"><div class="posters">${notes.map(([tag,title,sub,cls,action],i)=>`<button data-act="${action}" class="poster ${cls}"><i></i><span>${tag}</span><strong>${title}</strong><div class="drawing" aria-hidden="true">${[
- '<div class="miniTable"></div>', '<div class="booklet">IROHA<br>DAY</div>','<div class="stave">♫　♪</div>',
- `<img src="${assets.cake}" alt="">`,`<img src="${assets.cream}" alt=""><img src="${assets.soda}" alt="">`,'<div class="medal">★</div>'
- ][i]}</div><small>${sub} ↗</small></button>`).join('')}</div></div>
+ render('board','campus',`<div class="boardScene"><div class="board"><div class="flyers">${posters.map(([pin,act,tag,title,sub,en],i)=>`
+ <button class="flyer sheet${i}" data-act="${act}"><span class="magnet" aria-hidden="true">${pin}</span>
+ <span class="tag">${tag}</span><b>${title}</b>
+ ${['<i class="minical"></i>',tigerPic(1),tigerPic(2),'<i class="vinyl"></i>','<i class="goldstar">★</i>','<img class="cakepic" src="assets/cake.png" alt="">'][i]}
+ <span class="summary">${sub}</span><small>${en}</small></button>`).join('')}</div></div>
  <div class="choices">${btn('campus','回到楼下','light','back')}${btn('room','去教室坐下')}</div></div>`);
 }
-function rules(){
- pop('NOTICE · 01','冬季选课通知',`<p class="lead">2027 年 1 月 29 日 — 2 月 2 日 · 上海</p><p>把书包放好，坐到靠窗的位子。选课表上每一格，都是一次到店的时间。</p>
- <h3>怎样选课？</h3><p>普通场每场 50 人，仅限本人，每天最多选一场。手机号和邮箱任选其一，无需验证码。提交后立即生成选课回执，可在课桌随时取消、改选。</p>
- <h3>上课做什么？</h3><p>领一份生日小测，给同桌传纸条，再挑一页贴进班刊。普通场不含切蛋糕专场，社团任务可以自由参加。</p>
- <p class="notice">演示版 · 时间与余位为示例，暂不开放真实报名。店址、消费要求及特典清单待公布。</p>${btn(db.student?'room':'card',db.student?'回教室选课':'先办学生证')}`);
-}
-function editors(){
- pop('CLUB · PRESS','班刊编辑部',`<p class="lead">这期的题目叫《这一年，我们同班》。</p><p>我们少了一页，想借你的字迹补上。写下某次看 IROHA 跳舞时，你最想和身边人分享的那个瞬间。</p><h3>交稿办法</h3><p>五天内随时可以写，限 240 字。到场的同学可以把它抄进班刊，远方的同学可以先把纸条留在课桌里。</p>${btn('note','写一张纸条')}`);
-}
-function band(){
- pop('CLUB · MUSIC','轻音部',`<p class="lead">不必会弹吉他。会拍两下手，就能入部。</p><p>这次的任务是为生日班会选一个开场。上课前先选好自己负责的声部，见到同桌时一起排练。</p>
- <form id="band">${['唱第一句生日歌','拍手打节拍','在最后一拍喊 IROHA'].map(v=>`<label class="radio"><input required type="radio" name="part" value="${v}" ${db.part===v?'checked':''}>${v}</label>`).join('')}
- <p class="fine">保存在本机社团记录里，不占到店场次。</p><button class="primary">记下我的声部</button></form>`);
- $('#band').onsubmit=e=>{e.preventDefault();db.part=new FormData(e.target).get('part');save();close();toast('轻音部 · '+db.part)};
-}
 function party(){
- pop('HOMEROOM · 02','生日班会',`<p class="lead">五天的冬季学期，只有一场切蛋糕仪式。</p>
- <p>黑板上的第一行字由全班决定。接着，轻音部领唱，编辑部翻开最后一页，请每位同学为 IROHA 留下一句话。</p><p>不方便到场，也可以在课桌写生日纸条。</p>
- <p class="notice">班会需另约，日期、容量和消费要求待公布。普通课程不包含班会席位。</p>${btn('note','先留下祝福')}`);
+ pop('BIRTHDAY PARTY','生日特别场',`${tip(6,'1 月 31 日（周日）15:00 – 16:30<br>这是唯一一场和大家一起切蛋糕的班会。')}
+ <h3>15:00　签到，找同桌</h3><p>凭当场回执领取物料，拍照、交换小卡。</p>
+ <h3>15:15　听前奏，猜舞台</h3><p>抽一张动作卡，猜是哪一段编舞。15:30 随机舞蹈开始，听到熟悉的副歌可以上场，也可以坐在台下应援。</p>
+ <h3>16:00　生日班会</h3><p>唱生日歌、许愿、一起切蛋糕，最后留一张全班合照。</p>
+ <p class="notice">与普通场同时开放，先到先得，不抽签、不需要申请。当天只能选一场，其他场次没有切蛋糕环节。</p>
+ ${btn('special','查看特别场余位')}`)
 }
-function cafe(){
- pop('CAFÉ · MENU','甜品研究社',`<div class="drinks">${[['cream','蝴蝶结奶盖'],['soda','云朵气泡饮'],['cake','花朵杯子蛋糕']].map(([file,t])=>`<div><img src="${assets[file]}" alt="">${t}</div>`).join('')}</div>
- <p>午休铃响，来看看社员们画的菜单。挑一款你会和 IROHA 分享的甜点，再为它起个只有你们班才听得懂的名字。</p>
- <form id="flavor"><label>私藏菜单名<input maxlength="24" required value="${esc(db.flavor)}" placeholder="例如 星期五的蓝色发带"></label>
- <small>菜单示意，实际品项、价格与过敏原信息待店方确认。</small><button class="primary">收进社团记录</button></form>`);
- $('#flavor').onsubmit=e=>{e.preventDefault();db.flavor=$('#flavor input').value.trim();save();close();toast('已记在甜品研究社的笔记里')};
+const activities={
+ photo:['摄影社','把 IROHA 的经典姿势拍成一张同桌照。去摄影角挑一张参考图，选个动作自己拍，或者和朋友一起复刻。照片由你自己保存。','今天想复刻哪个姿势？',['双手托脸','脸颊比心','对镜头眨眼'],4],
+ radio:['广播部','把一首想推荐给 IROHA 的歌留在放送室。贝扣会把大家的推荐交给值日生整理成歌单。','歌曲名和歌手',null,7],
+ stage:['舞台研究社','从你最喜欢的 IROHA 舞台中选一个，写下舞台名或日期，把唯一的一颗星贴给它。改选会替代上一票。','★ 我最喜欢的舞台',null,6],
+ lucky:['幸运小黑板','今天哪件小事，让你忍不住觉得自己特别幸运？写下它，也可以抄到现场黑板上。','我的幸运小事',null,1],
+ note:['国语课 · 生日纸条','如果这张纸条不用打分，你想对 IROHA 说些什么？','Dear IROHA,',null,3]
+};
+function activity(kind){
+ const [title,copy,label,opts,n]=activities[kind],value=db.works[kind]?.value||'';
+ pop('AFTER SCHOOL',title,`${tip(n,copy)}<form id="work"><h3>${label}</h3>
+ ${opts?opts.map(x=>`<label class="radio"><input name="value" type="radio" required value="${x}" ${x===value?'checked':''}>${x}</label>`).join(''):`<textarea aria-label="${label}" name="value" rows="3" required maxlength="${kind==='note'?240:80}">${esc(value)}</textarea>`}
+ <small>仅本人及校务处可见，提交后可修改。</small><button class="primary">${value?'更新记录':kind==='stage'?'贴上一颗星':'交给贝扣'}</button></form>
+ ${btn(kind==='lucky'?'hunt':'clubs',kind==='lucky'?'回到集章卡':'查看全部活动','link','')}`);
+ $('#work').onsubmit=e=>{e.preventDefault();const value=new FormData(e.target).get('value').trim();if(!value)return toast('请先填写内容。');submitWork(kind,{value},()=>{if(kind==='lucky')hunt();else clubs();toast('贝扣收好啦！')})}
 }
+function clubs(){
+ pop('CLUB ROOM','每天开放的活动室',`${tip(1,'一个人也能完成。来任何一场都能参加，不需要额外预约。')}
+ <h3>必修课</h3><p>朝会领取物料，之后按喜欢的顺序体验。</p>
+ ${[['note','国语课 · 生日纸条'],['quiz','综合测验 · IROHA 小测'],['photo','摄影社 · 同款姿势'],['radio','广播部 · 推荐歌曲'],['stage','舞台研究社 · 心动舞台'],['lucky','幸运黑板 · 今日小事']].map(([id,t],i)=>`${i===2?'<h3>常驻社团</h3>':''}<button class="clubRow" data-act="${id}"><b>${t}</b><span>${esc(db.works[id]?.value||'去看看')}</span></button>`).join('')}
+ <h3>选修课 · 美术角</h3><p>在现场取一张喜欢的拼贴素材，贴进大家共创的生日画里。自由参加，跳过也不影响集章。</p>${btn('hunt','打开幸运探索集章卡')}`)
+}
+function quiz(){
+ const qs=[['IROHA 是哪一个组合的成员？','ILLIT','贝扣合唱团'],['学园里播放的是哪首歌的纯音乐版？','My World','Magnetic'],['IROHA 的生日是？','2 月 4 日','1 月 31 日']];
+ pop('QUIZ','IROHA 随堂小测',`${tip(5,'答错也没关系。把答案交给贝扣，就算完成这堂课。')}<form id="quiz">${qs.map(([s,...a],i)=>`<h3>${s}</h3>${a.map((v,k)=>`<label class="radio"><input type="radio" required name="q${i}" value="${k}">${v}</label>`).join('')}`).join('')}<button class="primary">交卷</button></form>`);
+ $('#quiz').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),answers=[0,1,0].map((n,i)=>+f.get('q'+i)),score=answers.filter((n,i)=>n===[0,1,0][i]).length;
+ submitWork('quiz',{value:`${score}/3 · ${answers.map((n,i)=>qs[i][n+1]).join('、')}`},()=>pop('QUIZ','测验完成',tip(6,'一共答对 '+score+' 道。答案是 ILLIT、Magnetic 和 2 月 4 日。去课桌旁盖 R 章吧！')+btn('hunt','查看集章卡')))}
+}
+const stamps=[
+ ['I','学园校门','抽出今日幸运签和幸运座位号，寻找入口的贝扣，和校门拍张照。',4],
+ ['R','教室课桌','做完 IROHA 小测，在课桌边寻找那只紧张得冒汗的贝扣。',5,'quiz','去答题'],
+ ['O','学园公告板','找到藏着幸运物的通知纸，写下一件今天的小幸运。',2,'lucky','写幸运小事'],
+ ['H','生日展示区','投递一张生日纸条，找到抱着爱心的贝扣。',3,'note','写生日纸条'],
+ ['A','学园摄影角','跟着参考图复刻 IROHA 的拍照姿势，留下你的校园纪念照。',1,'photo','挑一个姿势']
+];
+function hunt(){
+ const found=db.works.hunt?.value||'',seed=parseInt(db.id.slice(-6),16);
+ const wish=['今天会遇到一个同样喜欢这首歌的人。','下一张照片，记得把自己也放进去。','抬头看看，或许有一朵像贝扣的云。','把喜欢的事说出口，会得到一份小惊喜。','你来这里，就是贝扣今天的好运。'][seed%5];
+ pop('LUCKY GIRL','贝扣的幸运探索',`${tip(2,'糟糕！我把 IROHA 的五枚字母磁铁弄丢了。跟着卡片上的线索，去校园找找看吧。')}
+ <div class="luckSlip"><b>今日幸运签　·　座位 ${String(seed%50+1).padStart(2,'0')}</b><br>${wish}<small>纪念号码，不指定实际座位</small></div>
+ <div class="stampRow">${stamps.map(([letter,,,n],i)=>`<button data-act="stop:${i}" class="${found.includes(letter)?'stamped':''}" aria-label="${letter} 章 · ${found.includes(letter)?'已找到':'看线索'}">${found.includes(letter)?tigerPic(n):''}<b>${letter}</b></button>`).join('')}</div>
+ <p>已找到 ${found.length} / 5　·　一天可以全部集齐</p>
+ ${stamps.map(([l,t],i)=>`<button class="clubRow" data-act="stop:${i}"><b>${l}　${t}</b><span>${found.includes(l)?'已打卡':'查看线索'}</span></button>`).join('')}
+ <h3>放课后 · 领小贴纸</h3>
+ <p>集齐五枚现场印章，凭纸质集章卡兑换贝扣限定贴纸。在小红书或微博带 #IROHA生日学园# 发布打卡内容，向工作人员出示可再领一枚贴纸。</p>
+ <small>电子卡记录探索进度，兑换以现场盖章和工作人员核验为准。发布时记得遮住个人信息。</small>`)
+}
+function clue(i){
+ const [l,t,clue,n,act,label]=stamps[i],found=(db.works.hunt?.value||'').includes(l);
+ pop('LUCKY GIRL',l+'　'+t,`${tip(n,clue)}<p>找到现场字母磁铁，完成任务后在纸卡盖章，再来这里记录。</p>
+ <div class="choices">${act?btn(act,label,'light',''):''}${found?btn('hunt','已打卡 · 返回集章卡'):btn('stamp:'+i,'记录 '+l+' 章')}</div>`)
+}
+
 function room(){
  render('room','desk',`<div class="seat">${btn('table','坐下，展开选课表','light')}</div>`);
  pending=setTimeout(()=>{if(!modal.open)table()},1850);
 }
 const days=['01.29 周五','01.30 周六','01.31 周日','02.01 周一','02.02 周二'];
 const periods=['11:00 – 12:30','13:00 – 14:30','15:00 – 16:30','17:00 – 18:30'];
-const sampleSeats=[[28,42,50,33],[49,50,36,17],[50,39,35,8],[12,20,10,25],[11,36,41,43]];
+const special=(d,p)=>d===2&&p===2;
+const lesson=(d,p)=>special(d,p)?'生日特别场':'普通场';
 const active=()=>db.tickets.filter(t=>!t.cancelled);
-const left=(d,p)=>Math.max(0,50-sampleSeats[d][p]-active().filter(t=>t.d===d&&t.p===p).length);
+const left=(d,p)=>Math.max(0,(db.capacity||50)-(db.seats.find(s=>s.d===d&&s.p===p)?.n||0));
 let day=0,period=0;
-function table(){
- const rows=periods.map((time,p)=>`<div class="r r${p}"><b>${time.replaceAll(' ','')}</b>${days.map((date,d)=>{
+function paintSeats(){
+ if(screen!=='table')return;
+ stage.querySelectorAll('[data-slot]').forEach(el=>{
+ const [d,p]=el.dataset.slot.split('-').map(Number);
  const mine=active().find(t=>t.d===d&&t.p===p),count=left(d,p);
- return `<button class="${mine?'mine':count<=5?'low':''}" ${!mine&&!count?'disabled':''} data-slot="${d}-${p}" aria-label="${date} ${time} ${mine?'已预约':count?'余 '+count+' 席':'已约满'}">${mine?'已预约':count?'余 '+count+' 席':'已约满'}</button>`;
- }).join('')}</div>`).join('');
+ el.className=[mine?'mine':count<=5?'low':'',special(d,p)?'partyCell':''].join(' ');
+ el.disabled=!synced||(!mine&&!count);
+ const text=(!synced?'同步中':mine?'已预约':count?'余 '+count+' 席':'已约满');
+ el.innerHTML=(special(d,p)?'<em>切蛋糕</em>':'')+text;
+ el.setAttribute('aria-label',days[d]+' '+periods[p]+' '+lesson(d,p)+' '+text)
+ });
+ if($('#syncState'))$('#syncState').textContent=synced?'上海时间 · 联网试约，不作入场凭证':'未能同步 · 点此重试'
+}
+function table(){
+ const rows=periods.map((time,p)=>`<div class="r r${p}"><b>${time.replaceAll(' ','')}</b>${days.map((date,d)=>`<button data-slot="${d}-${p}"></button>`).join('')}</div>`).join('');
  render('table','desk',`<div class="tableScene">
  <div class="timetable"><span class="klass">IROHA</span><span class="signed">${name()}</span>
  <div class="head r"><b></b>${days.map(x=>`<span>${x.replace(' ','<br>')}</span>`).join('')}</div>
- <div class="advice">点击余位选课　·　每场 50 人　·　每天限一场</div>${rows}
- <div class="after">放课后　／　自由参加</div>
- <button class="extra row5" data-act="note">班刊编辑部　·　写一张生日纸条 ↗</button>
- <button class="extra row6" data-act="gift">值日生手册　·　申请进阶礼 ↗</button>
- <button class="extra row7" data-act="home">查看我的课桌 ↗</button>
- <button class="extra row8" data-act="board">回到公告板 ↗</button></div>
+ <div class="advice">每场 50 席　·　每日限一场　·　先到先得</div>${rows}
+ <div class="after">放课后　／　每天开放</div>
+ <button class="extra row5" data-act="hunt">贝扣的幸运探索　·　集齐 I R O H A</button>
+ <button class="extra row6" data-act="clubs">常驻课程　·　摄影社／广播部／舞台研究社</button>
+ <button class="extra row7" data-act="party">1 月 31 日 15:00　·　生日特别场说明</button>
+ <button class="extra row8" data-act="gift">值日生手册　·　申请进阶礼</button></div>
  <div class="choices">${btn('board','公告板','light','back')}${btn('home','我的课桌')}</div>
- <p class="caption">演示课表 · 上海时间 · 实际场次待公布</p></div>`);
+ <button class="caption" data-act="sync" id="syncState"></button></div>`);
+ paintSeats();refresh(true)
 }
 function ticket(t,controls=false){
- return `<article class="ticket ${t.cancelled?'old':''}"><small>CLASS PASS　/　${esc(t.id)}</small><strong>${t.cancelled?'已取消':'已预约'}</strong><h3>${days[t.d]}　${periods[t.p]}</h3><p>普通场 · 本人 1 位　${esc(t.mask)}</p>${controls&&!t.cancelled?btn('cancel:'+t.id,'取消预约','link',''):''}</article>`;
+ return `<article class="ticket ${t.cancelled?'old':''}"><small>${esc(t.id)}</small><strong>${t.cancelled?'已取消':'已预约'}</strong><h3>${days[t.d]}　${periods[t.p]}</h3><p>${lesson(t.d,t.p)} · 本人 1 位　${esc(t.mask)}</p>${controls&&!t.cancelled?btn('cancel:'+t.id,'取消预约','link',''):''}</article>`
 }
 function choose(d,p){
  day=d;period=p;
+ if(!synced){refresh();return}
  const mine=active().find(t=>t.d===d);
- if(mine)return pop('COURSE RECORD','这一天已经选过课啦',ticket(mine,true)+'<p>同一天限约一次。想换时间，可以先取消，再重新选择。</p>');
- if(!left(d,p))return;
- pop('ENROLLMENT','确认选课',`<p class="lead">${days[d]}　${periods[p]}</p><p>上海 · 普通场 · 仅限本人　/　余 ${left(d,p)} 席</p>
+ if(mine)return pop('COURSE RECORD','当天已有预约',ticket(mine,true)+'<p>同一天限约一次，取消后原名额会立即释放。</p>');
+ if(!left(d,p))return pop('ENROLLMENT','已约满','<p>这场没有余位了，其他场次也可以参加幸运探索与常驻社团。</p>'+btn('table','查看课表'));
+ pop('ENROLLMENT','确认选课',`${tip(special(d,p)?6:4,'<b>'+days[d]+'　'+periods[p]+'</b><br>'+lesson(d,p)+' · 余 '+left(d,p)+' 席')}
+ <p>${special(d,p)?'含猜歌、自由随舞、唱生日歌和一起切蛋糕。无需额外申请。':'普通场自由体验课程、社团与集章，不含切蛋糕或集体活动。'}</p>
  <form id="book" autocomplete="off"><div class="line"><b>联系方式</b><div class="modes"><label><input type="radio" name="mode" value="mail" checked>邮箱</label><label><input type="radio" name="mode" value="sms">手机号</label></div></div>
  <input id="contact" aria-label="邮箱" maxlength="100" type="email" placeholder="iroha@example.com" required>
- <p class="fine">任选一项，无需验证码。提交后可随时取消。校务来信会按所选方式在站内模拟送达。</p>
- <p class="notice">仅为演示，请使用虚拟信息。不会发送真实邮件或短信。</p>
+ <p class="fine">试约信息同步至校务处，授权审核员可查看联系方式。来信仅在学园信箱模拟送达。</p>
+ <p class="notice">联网试约，请使用虚拟信息。暂不发真实邮件或短信，也不作为正式入场凭证。</p>
  <p id="error" role="alert"></p><button class="primary">确认预约 ${icon('arrow')}</button></form>`);
  const input=$('#contact');
  $('#book').onchange=e=>{if(e.target.name==='mode'){
  const sms=e.target.value==='sms';input.type=sms?'tel':'email';input.setAttribute('aria-label',sms?'手机号':'邮箱');input.value='';input.placeholder=sms?'11 位演示手机号':'iroha@example.com';$('#error').textContent=''}};
- $('#book').onsubmit=reserve;
-}
-async function reserve(e){
- e.preventDefault();
- const input=$('#contact'),v=input.value.trim().toLowerCase(),phone=input.type==='tel',form=e.currentTarget,d=day,p=period;
- if(phone?!/^1[3-9]\d{9}$/.test(v):!/^\S+@[^@\s]+\.[^@\s]+$/.test(v)){
- $('#error').textContent=phone?'请填写 11 位手机号。':'请填写完整的邮箱地址。';return;
+ $('#book').onsubmit=e=>{
+ e.preventDefault();const contact=input.value.trim();
+ if(input.type==='tel'&&!/^1[3-9]\d{9}$/.test(contact))return $('#error').textContent='请填写 11 位手机号。';
+ change('book',{contact,d,p},()=>{
+ const t=active().find(t=>t.d===d&&t.p===p);
+ pop('CLASS PASS','选课成功',ticket(t)+tip(3,'回执已经夹进课本。下课后，记得来学园信箱看看。')+'<p class="fine">联网试约 · 请保存转校码以便换设备。</p><div class="choices">'+btn('transfer','我的转校码','light','')+btn('home','回到我的课桌')+'</div>')
+ })
  }
- const mask=phone?v.slice(0,3)+'****'+v.slice(-4):v[0]+'***@'+v.split('@')[1];
- const hash=crypto.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).join('-'):null;
- if(!form.isConnected||!modal.open||active().some(t=>t.d===d)||!left(d,p))return;
- const at=Date.now(),t={d,p,hash,mask,at,id:'IR'+String(db.tickets.length+1).padStart(4,'0')};
- db.tickets.unshift(t);
- db.post??={due:at+DELAY,channel:phone?'短信':'邮件',mask};
- save();table();
- pop('CLASS PASS','选课成功',ticket(t)+`<p>回执已夹进课本。下课后，记得看看学园信箱。</p><p class="fine">本机演示回执，不作为入场凭证。</p>${btn('home','回到我的课桌')}`);
 }
+const unlocked=()=>!!db.post&&Date.now()+skew>=db.post.due;
 
-
-const unlocked=()=>!!db.post&&Date.now()>=db.post.due;
 function home(){
  render('home','desk',`<div class="onDesk">
- <div class="objects">${[['table','時間割表','选课预约'],['records','履修記録','我的预约'],['mail','学園通信','学园信箱'],['gift','当番日誌','进阶礼'],['note','手紙','写纸条']].map(([a,ja,zh],i)=>`<button class="object ob${i}" data-act="${a}"><i>${ja}</i><b>${zh}</b></button>`).join('')}</div>
- <div class="choices">${btn('board','公告板','light','back')}${btn('card','学生证','light','card')}${btn('clubs','社团记录','light','')}</div></div>`);
+ <div class="objects">${[['table','時間割表','选课预约'],['records','履修記録','我的预约'],['mail','学園通信','学园信箱'],['gift','当番日誌','进阶礼'],['hunt','幸運手帖','探索集章']].map(([a,ja,zh],i)=>`<button class="object ob${i}" data-act="${a}"><i>${ja}</i><b>${zh}</b></button>`).join('')}</div>
+ <div class="choices">${btn('board','公告板','light','back')}${btn('card','学生证','light','card')}${btn('clubs','常驻活动','light','')}</div></div>`);
  checkPost();
 }
 function records(){
  const past=db.tickets.filter(t=>t.cancelled);
  pop('COURSE RECORD','我的预约',`${active().map(t=>ticket(t,true)).join('')||'<p>课本还没有夹进回执。去选一节课，和 IROHA 做同学吧。</p>'}
  ${past.length?`<details><summary>已取消的预约（${past.length}）</summary>${past.map(t=>ticket(t)).join('')}</details>`:''}
- <p class="fine">仅本机可见 · 演示记录不作为入场凭证。</p>${btn('table','打开选课表')}`);
+ <p class="fine">联网试约 · 仅用于测试。</p>${btn('table','打开选课表')}`);
 }
 function cancel(id,confirmed){
  const t=active().find(t=>t.id===id);if(!t)return;
  if(!confirmed)return pop('CHANGE OF PLAN','确定取消这节课？',ticket(t)+`<div class="line">${btn('records','保留预约','link','')}${btn('yes:'+t.id,'确认取消')}</div>`);
- t.cancelled=true;save();if(screen==='table')table();records();
-}
-function clubs(){
- pop('CLUB NOTES','社团记录',`<p class="lead">${name()} · ${esc(db.student.club)}</p>
- <h3>轻音部</h3><p>${esc(db.part||'还没有选择声部。')}</p>${btn('band','去排练','link')}
- <h3>甜品研究社</h3><p>${esc(db.flavor||'给你喜欢的甜点取个名字吧。')}</p>${btn('cafe','看菜单','link')}
- <h3>班刊编辑部</h3><p>${esc(db.note||'还有一页留白，等你写下祝福。')}</p>${btn('note','写纸条','link')}`);
-}
-function note(){
- pop('CLASS JOURNAL','给 IROHA 的纸条',`<p>如果这张纸条不用打分，你想写下什么？</p>
- <form id="note"><textarea aria-label="生日纸条" placeholder="Dear IROHA, ..." maxlength="240" rows="6">${esc(db.note)}</textarea>
- <small>最多 240 字，保存在这台设备的课桌里。</small>
- <button class="primary">夹进课本</button></form>`);
- $('#note').onsubmit=e=>{e.preventDefault();db.note=$('textarea').value.trim();save();home();toast('课本合上了。纸条可以随时再翻出来。')};
+ change('cancel',{id},records);
 }
 function gift(){
  const g=db.gift;
  pop('DUTY LOG','值日生手册 · 进阶礼',`
- <p>最后一节课结束了，谁愿意和小白虎一起留下来，把散落的心意装订成册？在值日簿签个名，向学生会申领一份纪念礼。</p>
- <p class="notice">进阶礼由校务处单独审核，不影响选课。具体条件和礼物待公布，当前只演示流程。</p>
- ${g?`<article class="ticket"><strong>${esc(g.status)}</strong><h3>${esc(g.name)}</h3><p>${esc(g.comment||'已签名')}</p></article>`:''}
- ${!g||g.status==='已驳回'?`<form id="gift">
- <label>值日生签名<input maxlength="20" required pattern=".*\\S.*" value="${name()}"></label>
- <label>值日记录（选填）<textarea maxlength="150" rows="3" placeholder="例如 我想负责装订生日班刊。">${esc(g?.comment)}</textarea></label>
+ ${tip(4,'放课后，和我一起把大家的心意装订成册吧。来值日簿签个名，就可以申请纪念礼。')}
+ <p class="notice">校务处单独审核，礼物和具体领取条件待公布。申请结果不影响任何场次的预约。</p>
+ ${g?`<article class="ticket"><strong>${esc(g.status)}</strong><h3>${esc(g.name)}</h3><p>${esc(g.comment||'已签名')}</p><small>${esc(g.reply||'')}</small></article>`:''}
+ ${!g||g.status==='已退回'?`<form id="gift"><label>值日生签名<input maxlength="20" required value="${name()}"></label>
+ <label>值日记录（选填）<textarea maxlength="150" rows="3" placeholder="我想负责装订生日班刊。">${esc(g?.comment)}</textarea></label>
  <button class="primary">${g?'重新申请':'签名并申请进阶礼'}</button></form>`:''}
- <div class="line lower">${btn('home','回到课桌','link')}${btn('admin','模拟审核','link')}</div>`);
+ <div class="line lower">${btn('home','回到课桌','link')}${btn('checkGift','刷新审核结果','link','')}</div>`);
  if($('#gift'))$('#gift').onsubmit=e=>{
- e.preventDefault();db.gift={name:$('#gift input').value.trim(),comment:$('textarea').value.trim(),status:'待审核'};save();gift();
- };
-}
-function admin(){
- const g=db.gift;
- pop('FACULTY OFFICE','校务处 · 本机演示',`
- <h3>进阶礼审核</h3>
- ${g?`<article class="ticket"><strong>${esc(g.status)}</strong><h3>${esc(g.name)}</h3><p>${esc(g.comment||'已签名')}</p></article>
- ${g.status==='待审核'?'<div class="line"><button class="link" data-act="reject">驳回申请</button><button class="primary" data-act="approve">通过申请</button></div>':btn('gift','查看结果','link')}`:'<p>值日簿上还没有申请。</p>'}
- <h3>学园通信</h3><p>${db.post?`首份回执已登记。${unlocked()?'来信已送达。':'距离来信还有 <span id="clock"></span>。'}`:'第一次选课后，信箱会在五分钟后收到校务来信。'}</p>
- ${unlocked()?btn('mail','查看信箱','link'):''}
- <p class="fine">这里的操作仅作用于本浏览器。没有连接真实收件人或通知服务。</p>`);
- checkPost();
-}
-function review(status){
- if(db.gift?.status==='待审核'){db.gift.status=status;save();admin()}
+ e.preventDefault();submitWork('gift',{name:$('#gift input').value.trim(),comment:$('#gift textarea').value.trim()},gift)
+ }
 }
 function checkPost(){
- if(!db.post)return;
+ if(!db.post){$('#arrival').hidden=true;return}
  const due=unlocked(),unread=due&&!db.opened;
- const seconds=Math.max(0,Math.ceil((db.post.due-Date.now())/1000));
+ const seconds=Math.max(0,Math.ceil((db.post.due-Date.now()-skew)/1000));
  if($('#clock'))$('#clock').textContent=`${Math.floor(seconds/60)} 分 ${seconds%60} 秒`;
  document.querySelectorAll('[data-act=mail]:not(#arrival)').forEach(b=>b.classList.toggle('dot',unread));
  const arrive=$('#arrival');
@@ -379,7 +475,7 @@ function checkPost(){
 function mail(){
  const m=db.post;
  if(!unlocked()){
- pop('INBOX','学园信箱',`<p class="lead">还没有新信件。</p>${m?`<p id="waiting">小白虎正沿着走廊送信。你可以先去社团逛逛，稍后回到这里。</p>`:'<p>先去教室选一节课，校务处就知道该把回信送到哪里了。</p>'}${btn(m?'board':'room',m?'去公告板':'去选课')}`);return;
+ pop('INBOX','学园信箱',`<p class="lead">还没有新信件。</p>${m?`<p id="waiting">贝扣正沿着走廊送信。你可以先去社团逛逛，稍后回到这里。</p>`:'<p>先去教室选一节课，校务处就知道该把回信送到哪里了。</p>'}${btn(m?'board':'room',m?'去公告板':'去选课')}`);return;
  }
  const sms=m.channel==='短信';
  pop('INBOX','学园信箱',`<p class="fine">模拟${esc(m.channel)} · 收件人 ${esc(m.mask)} · ${new Date(m.due).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</p>
@@ -389,47 +485,43 @@ function mail(){
 }
 function returned(){
  if(!unlocked())return mail();
- db.opened=true;save();checkPost();
+ if(!db.opened){db.opened=true;checkPost();call('opened').catch(()=>{db.opened=false})}
  pop('FILE Nº 0204','生日会申请退件通知',`<article class="letter"><b>致 IROHA 生日筹备委员会</b><div class="stamp">退 件</div>
  <p>申请事项　为 IROHA 举办生日班会</p><p>退件理由　“预期成绩”一栏留空，无法核算学分。请补充活动成果后再次申报。</p><p class="sign">伊利特学园校务处</p></article>
- <h3>小白虎在纸背上写了两行字</h3>
+ ${tip(5,"贝扣在纸背上写了两行字")}
  <p>“如果一首歌唱完，大家还想留下来，再唱一遍呢？<br>我们就把这些没法打分的事，一件一件写给他们看吧。”</p>
  ${btn('material',db.entry?'查看我的申报页':'一起补交申报材料')}<div class="lower">${btn('archive','查看班级申报册','link')}</div>`);
 }
 function material(){
  if(!unlocked())return mail();
  const entry=db.entry;
- pop('CLASS APPLICATION','不计分的活动申报表',`<p>全班一起补齐第 0204 号申请。每人写一件想为 IROHA 做的事，和一个无法用分数衡量的结果。</p>
- <form id="apply"><label>想和大家一起做的事<input maxlength="50" required placeholder="例　把全班的祝福折成纸飞机" value="${esc(entry?.plan)}"></label>
- <label>我们期待的结果<textarea required maxlength="240" rows="4" placeholder="例　等她拆到最后一架，还能听见大家的笑声。">${esc(entry?.result??db.note)}</textarea></label>
- <p class="fine">署名 ${name()} · 演示版先收进本机申报册。可导出这一页交给筹备组汇编。</p><button class="primary">${entry?'更新':'提交'}我的一页</button></form>`);
+ if(entry?.status==='已通过')return archive();
+ pop('CLASS APPLICATION','不计分的活动申报表',`<p>每人写一件想为 IROHA 做的事，和一个无法用分数衡量的结果。这份材料只用于生日班刊，不影响特别场抢票。</p>
+ ${entry?'<p class="notice">'+esc(entry.status)+'　'+esc(entry.reply)+'</p>':''}
+ <form id="apply"><label>想和大家一起做的事<input maxlength="50" required placeholder="把全班的祝福折成纸飞机" value="${esc(entry?.plan)}"></label>
+ <label>我们期待的结果<textarea required maxlength="240" rows="4" placeholder="等她拆到最后一架，还能听见大家的笑声。">${esc(entry?.result??db.note)}</textarea></label>
+ <label class="radio"><input type="checkbox" name="share" ${entry?.share?'checked':''}>审核通过后，同意在班级申报册展示昵称与本页内容</label>
+ <p class="fine">署名 ${name()} · 默认只交给校务处审核。请勿填写私人联系方式。</p><button class="primary">${entry?'更新':'提交'}我的一页</button></form>`);
  $('#apply').onsubmit=e=>{
- e.preventDefault();
- const plan=$('#apply input').value.trim(),result=$('#apply textarea').value.trim();if(!plan||!result)return;
- db.entry={plan,result,name:db.student.name,id:db.id};save();archive();
- };
-}
-function archive(){
- if(!unlocked())return mail();
- const entries=[...(db.entry?[db.entry]:[]),...(db.imports||[])];
- pop('CLASS ALBUM','班级申报册',`<p class="lead">本次生日，不计入总分。</p><p>第 0204 号申请 · 本机已收录 ${entries.length} 页</p>
- ${entries.map(x=>`<div class="letter"><h3>${esc(x.plan)}</h3><p>${esc(x.result)}</p><p class="sign">—— ${esc(x.name)}</p></div>`).join('')}
- <div class="choices">${btn('material',db.entry?'修改我的一页':'提交我的一页')}${db.entry?btn('export','导出我的一页','light','down'):''}</div>
- <p class="fine">暂不跨设备同步。导出文件只含署名、学号和两项申报内容。筹备组可将大家分享的文件在此合并。</p>
- <label class="link">${icon('card')}合并同学的申报页<input id="imports" type="file" multiple accept="application/json,.json"></label>
- <p id="report" role="status"></p>`);
- $('#imports').onchange=async e=>{
- const list=db.imports??=[];let n=0;
- for(const f of e.target.files){
- try{if(f.size>10000||list.length>=250)continue;
- const {plan,result,name,id}=JSON.parse(await f.text());
- if(!/^27-0204-\d{4}$/.test(id)||![plan,result,name,id].every((x,i)=>typeof x==='string'&&x.trim()&&x.length<=[50,240,12,16][i])||id===db.id)continue;
- const at=list.findIndex(v=>v.id===id&&v.name===name);list[at===-1?list.length:at]={plan,result,name,id};n++;
- }catch{}
+ e.preventDefault();submitWork('entry',{plan:$('#apply input').value.trim(),result:$('#apply textarea').value.trim(),share:$('#apply [name=share]').checked},archive)
  }
- save();archive();$('#report').textContent=`合并了 ${n} 份申报材料。`;
- };
 }
+async function archive(){
+ if(!unlocked())return mail();
+ pop('CLASS ALBUM','班级申报册','<p>贝扣正在收齐大家的材料…</p>');
+ const tag=$('#title');
+ try{
+ const {pages,total}=await call('album');await refresh(true);
+ if(tag!==$('#title')||!modal.open)return;
+ const entry=db.entry;
+ const letter=x=>`<div class="letter"><h3>${esc(x.plan)}</h3><p>${esc(x.result)}</p><p class="sign">—— ${esc(x.name)}</p></div>`;
+ pop('CLASS ALBUM','班级申报册',`<p class="lead">本次生日，不计入总分。</p><p>第 0204 号申请 · 已收到 ${total} 页</p>
+ ${entry?letter({...entry,name:db.student.name})+'<p class="notice">我的一页　'+esc(entry.status)+'　'+esc(entry.reply)+'</p>':''}
+ ${entry?.status!=='已通过'?btn('material',entry?'修改我的一页':'提交我的一页'):''}
+ <h3>同学们的答卷</h3><p class="fine">只展示已同意公开、经校务处审核的最新 100 页。</p>${pages.map(letter).join('')}${btn('archive','刷新申报册','link','')}`)
+ }catch(e){if(tag===$('#title'))pop('CLASS ALBUM','暂时无法同步',esc(e.message)+btn('archive','重试'))}
+}
+
 function enter(){
  if(noMotion)return card();
  if(screen!=='invite')return;
@@ -439,35 +531,40 @@ function enter(){
 }
 const actions={
  intro,skip:invite,invite,next:()=>intro(introIndex+1),enter,card,edit:()=>card(true),tiger,download:studentPNG,
- campus,board,room,home,table,records,clubs,editors,band,cafe,party,note,rules,gift,admin,
- approve:()=>review('已通过'),reject:()=>review('已驳回'),map,sound:play,mail,return:returned,material,archive,
- export:()=>{if(db.entry&&unlocked())download('data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(db.entry)),db.id+'.json')}
+ campus,board,room,home,table,records,clubs,party,quiz,rules,gift,hunt,transfer,copy:copyCode,signout,
+ checkGift:async()=>{await refresh(true);if(modal.open)gift()},sync:()=>refresh(),special:()=>choose(2,2),
+ map,sound:play,mail,return:returned,material,archive,
+ ...Object.fromEntries(Object.keys(activities).map(k=>[k,()=>activity(k)]))
 };
 document.addEventListener('click',e=>{
  if(screen==='invite'&&!modal.open&&e.target===stage)return enter();
  const target=e.target.closest('[data-act],[data-slot]');if(!target||target.disabled)return;
  if(target.dataset.slot)return choose(...target.dataset.slot.split('-').map(Number));
  const [a,id]=target.dataset.act.split(':');
+ if(a==='stop')return clue(+id);
+ if(a==='stamp')return submitWork('hunt',{value:stamps[+id][0]},hunt);
  if(a==='cancel'||a==='yes')return cancel(id,a==='yes');
  if(a==='next'&&stage.classList.contains('leaving'))return;
  actions[a]?.();
 });
-function start(){
- save();
- if(db.student){
+async function start(){
+ let old;
+ try{old=JSON.parse(localStorage.getItem(key))}catch{}
+ if(!old?.code||!old.student){intro();return}
+ code=old.code;db.student=old.student;db.last=old.last;db.id=old.id;
  const last=['campus','board','room','home'].includes(db.last)?db.last:'home';
+ render('loading','gate','<div class="caption">贝扣正在翻找你的课本…</div>');
+ $('nav [data-act=map]').disabled=true;
+ $('nav [data-act=mail]').disabled=true;
+ await refresh(true);
+ if(screen!=='loading')return;
  actions[last]();
- if(location.hash==='#post'||(unlocked()&&!db.opened))mail();
- }else intro();
- checkPost();
+ if(!synced)toast('尚未连上校务处，请在手册中刷新云端记录。');
+ if(!modal.open&&(location.hash==='#post'||(unlocked()&&!db.opened)))mail()
 }
 addEventListener('hashchange',()=>{if(location.hash==='#post'&&db.student)mail()});
-addEventListener('storage',e=>{if(e.key===key&&e.newValue){db=JSON.parse(e.newValue);checkPost()}});
-addEventListener('pageshow',checkPost);
-document.addEventListener('visibilitychange',checkPost);
+addEventListener('storage',e=>{if(e.key===key&&(!e.newValue||JSON.parse(e.newValue).code!==code))location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh(true);checkPost()}});
 setInterval(checkPost,1000);
+setInterval(()=>{if(!document.hidden&&db.student)refresh(true)},18000);
 start();
-
-
-
-
