@@ -26,27 +26,36 @@ function pop(tag,title,content,style=''){
 function close(){if(modal.open)modal.close()}
 $('#closeDialog').onclick=close;
 modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}};
-let screen='',pending,chapterTimer,music,playing=false,beat,tick=0;
+let screen='',pending,chapterTimer;
+const music=$('#bgm'), track='ILLIT《Magnetic》· 校园纯音乐版';
+music.volume=.72;
 const noMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('#flurry').innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(i*29)%109}%;animation-delay:-${i*2.855}s;animation-duration:${9+(i*7)%10}s;scale:${.52+i%5*.15}"></i>`).join('');
 function toolbar(){
  $('nav').innerHTML=(screen==='intro'?btn('skip','跳过序章','pill','skip'):'')+
  (db.student&&screen!=='intro'?round('mail','mail','学园信箱'):'')+
- round('sound',playing?'music':'muted',playing?'关闭音乐':'开启音乐')+round('map','menu','学园手册');
+ round('sound','muted','播放音乐')+round('map','menu','学园手册');
+ syncMusic();
  $('nav [data-act=mail]')?.classList.toggle('dot',unlocked()&&!db.opened);
 }
-function play(){
- music??=new AudioContext();
- music.resume();playing=!playing;toolbar();clearInterval(beat);
- if(!playing){music.suspend();return}
- const melody=[76,79,81,83,0,79,76,74,72,76,79,74,0,72,71,67,69,72,76,79,0,76,74,72,67,71,74,76,0,74,72,0];
- const chime=(pitch,level)=>{
- const o=music.createOscillator(),g=music.createGain(),now=music.currentTime;
- o.frequency.value=440*2**((pitch-69)/12);
- g.gain.setValueAtTime(.00001,now);g.gain.exponentialRampToValueAtTime(level,now+.03);g.gain.exponentialRampToValueAtTime(.00001,now+2.5);
- o.connect(g);g.connect(music.destination);o.start();o.stop(now+2.6)};
- const step=()=>{const n=tick++%32;if(n%4===0)chime([48,55,53,55,45,52,53,55][n/4],.041);if(melody[n])chime(melody[n],.052)};
- step();beat=setInterval(step,440);
+function syncMusic(){
+ const b=$('nav [data-act=sound]');
+ if(!b)return;
+ b.title=(music.paused?'播放':'暂停')+track;
+ b.setAttribute('aria-label',b.title);
+ b.querySelector('use').setAttribute('href',music.paused?'#muted':'#music');
+}
+for(const event of ['play','pause','ended','error'])music.addEventListener(event,syncMusic);
+async function play(){
+ if(!music.paused){music.pause();return}
+ if(music.error)music.load();
+ try{
+  await music.play();
+  if(!music.paused)toast(track);
+ }catch(err){
+  if(err.name!=='AbortError')toast('音乐暂时无法播放，请稍后再试。');
+  syncMusic();
+ }
 }
 function render(where,bg,html){
  if(where==='intro'&&introIndex===0){const letter=new Image();letter.src=assets.invite}
