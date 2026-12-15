@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>衣服挑人｜32 型审美人格测试</title>
-  <style>:root {
+  <style>
+:root {
   --paper:#fff; --paper-2:#f0f0e9; --accent:#e3ef3d; --ink:#171816; --muted:#565852; --line:#b8b9b2;
   --mono:"IBM Plex Mono","Courier New",monospace;
   --headline:Arial,"Microsoft YaHei","PingFang SC",sans-serif;
@@ -45,8 +46,7 @@ h2{font-size:clamp(1.06rem,2.2vw,1.35rem);line-height:1.3}
 .meter span{display:block;font-size:12px;color:var(--muted)}
 .meter .track{max-width:25%;margin-left:auto}
 .meter>strong{margin-left:auto;text-align:right}
-.resources summary{cursor:pointer;border-bottom:1px solid var(--line);padding-bottom:7px}
-.resources summary span{float:right}
+.resources summary{cursor:pointer;font-size:14px;padding-top:10px}
 .resource-copy{font-size:14px}
 .result-end{margin-top:13px;justify-content:flex-end}
 dialog{padding:0;max-height:88dvh;max-width:min(680px,94%);width:100%;border:1px solid var(--ink);color:var(--ink)}
@@ -166,10 +166,20 @@ dialog:has(.catalog){max-width:min(940px,94%)}
 .sheet .actions{gap:7px}
 .sheet .actions>*{flex:auto;white-space:nowrap;font-size:13px;padding:10px}
 .sheet .actions i{display:none}
-.profiles,.proof{width:min(100%,1150px);margin:auto}
+.profiles,.proof,.reading,.context{width:min(100%,1150px);margin:auto}
+.sheet .voice small{color:var(--muted);font:14px/1.6 var(--headline)}
+.voice strong{font-size:clamp(18px,1.55vw,23px);line-height:1.55;background:linear-gradient(transparent 65%,var(--accent) 65%,var(--accent) 95%,transparent 95%);text-wrap:pretty}
+.reading,.context>div,.proof>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(24px,3.4vw,52px)}
+.reading,.context{border-top:1px solid;padding:28px 0 34px}
+.reading{counter-reset:note}
+.reading h2,.context h2{font-size:19px;line-height:1.5}
+.reading h2:before{counter-increment:note;content:counter(note,decimal-leading-zero);display:inline-block;vertical-align:2px;font:700 13px/1.8 var(--mono);padding:0 6px;margin-right:10px;background:var(--accent)}
+.reading p,.context p{font-size:15px;color:#31332e;line-height:1.95;text-wrap:pretty;margin-top:12px}
+.context{margin-top:30px;padding-bottom:8px}
+.context strong{display:block;color:var(--ink);margin-bottom:4px}
 .profiles h2,.proof h2{font-size:17px}
 .proof{padding:20px 0}
-.proof>div{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:15px;font-size:14px}
+.proof>div{margin-top:15px;font-size:14px}
 .proof strong,.related small{display:block;margin-top:8px}
 .related{margin-top:16px}
 .related .look{width:85px;margin:auto}
@@ -195,7 +205,14 @@ dialog:has(.catalog){max-width:min(940px,94%)}
   .legend{font-size:9px;left:-9%}
   .caption p{max-width:310px}
   .catalog{grid-template-columns:repeat(2,1fr)}
-  .profiles,.profile,.proof>div{grid-template-columns:1fr}
+  .profiles,.profile{grid-template-columns:minmax(0,1fr)}
+  .proof>div,.reading,.context>div{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:18px}
+  .reading,.context{padding-top:20px}
+  .reading{padding-bottom:22px}
+  .reading h2,.context h2{font-size:17px}
+  .reading p,.context p{margin-top:7px;line-height:1.85}
+  .context>div{gap:6px}
+  .sheet .voice small{font-size:13px}
   .profile{gap:18px;padding:25px 0}
   .model .look{height:clamp(210px,34vh,320px);margin-bottom:4px}
   .sheet>*{padding:13px 15px}
@@ -225,6 +242,20 @@ dialog:has(.catalog){max-width:min(940px,94%)}
 @media(hover:none){.choices button:hover:not([aria-pressed=true]){background:white}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+.situation{max-width:730px;margin:0 auto;padding:36px 0 48px;font-size:1rem}
+.situation h1{margin:25px 0 12px;font-size:clamp(1.65rem,4vw,2.4rem)}
+.situation p{line-height:1.65;margin:8px 0 12px}
+.situation .situation-cue{padding:10px 12px;border-left:3px solid var(--ink);background:var(--paper-2)}
+.situation fieldset{border:0;padding:0;margin:23px 0;min-width:0}
+.situation legend{font-weight:700;margin-bottom:7px}
+.situation-options{display:flex;flex-wrap:wrap;gap:6px 14px}
+.situation-options label{display:inline-flex;align-items:center;gap:6px;min-height:38px;font-size:.92rem}
+.situation-options input{accent-color:var(--ink)}
+.situation .actions{margin-top:23px}
+.situation table{width:100%;border-collapse:collapse;margin:20px 0;text-align:left}
+.situation th,.situation td{padding:10px 8px;border-bottom:1px solid #d5d5d5}
+
+
 </style>
 </head>
 <body>
@@ -241,7 +272,6 @@ dialog:has(.catalog){max-width:min(940px,94%)}
   <dialog id="dialog" aria-label="详情"></dialog>
   <div id="toast" role="status"></div>
   <script>
-(()=>{"use strict";
 const bank = {
   "version": "2.0-draft",
   "axes": [
@@ -826,7 +856,7 @@ const bank = {
   ]
 };
 
-;
+
 // Each row is a situation, two direct answers, and a conditional answer.
 // The first three rows on each axis are also used for the short test.
 const scenes = {
@@ -965,33 +995,76 @@ const shortEnd={
  meaning:['知道出处会让你改观吗？','这个解释会让你改观吗？','这段来历会影响你选它吗？'],
  setting:['会想换一件吗？','会重新考虑穿什么吗？','会重新考虑穿这件吗？']
 }
-function scene(axis,index,short=false){
-  const [stem,a,b,c]=scenes[axis][index].split('|')
+const revisedScenes = {
+  body: {0:'两件外套照镜子一样好看。抬手时，原本想选的那件肩膀有点紧。|换另一件|照样选原来的|想试多做几个动作'},
+  meaning: {1:'你本来不喜欢外露的缝线。看到设计说明，发现制作者故意用缝线露出布料的拼接结构。|对外观改观了|对外观的看法没变|想看实物后再判断'},
+  setting: {2:'同一套亮色穿搭，聚会地点和到场的人都没变。原本合照只发小群，现在确定会公开发布。|会换一处穿搭|照原样出门|看公开到什么范围'},
+  budget: {2:'这条裤子好看、合腰，裤脚要改短三厘米才方便走路。付完改裤脚的费用，你的预算还能负担吗？|改完也负担得起|改完就超预算|看当月还能留多少'},
+  knowledge: {1:'网购两件白衬衫，看起来很相似。你能从细节图上指出至少一处影响上身效果的剪裁差别吗？|能指出具体差别|暂时看不出差别|放大细节后有时能看出'},
+  network: {0:'想试一种陌生的穿衣风格。要在两天内找到能帮你试穿、借穿或指路的人，你找得到吗？|能想到具体的人|身边找不到人|有人可问但要看情况'},
+  recognition: {1:'过去三个月，你向身边人提过穿搭建议后，有几次确认对方照着试穿、换搭配或改变了购买决定？|确认采纳 3 次或更多|提过建议，确认采纳 0 次|确认采纳 1 到 2 次'}
+}
+const revisedScales = {
+  budget: {2:['肯定负担不起','大概负担不起','要看最后的修改费','大概负担得起','肯定负担得起']},
+  knowledge: {1:['完全看不出','大概看不出','放大细节后有时能看出','大概能指出一处','肯定能指出至少一处']},
+  network: {0:['完全找不到人','大概找不到人','得先问问对方','大概能找到人','肯定能找到人']},
+  recognition: {1:['0 次','1 次','2 次','3 次','4 次或更多']}
+}
+const revisedShortEnd = {
+  body: '你会因为肩膀紧而改选吗？',
+  meaning: '这个解释会让你改看这件衣服的外观吗？',
+  setting: '只因为照片要公开，你会调整这套搭配吗？'
+}
+function scene(axis,index,short=false,legacy=false){
+  const revision = !legacy && revisedScenes[axis]?.[index]
+  const [stem,a,b,c]=(revision || scenes[axis][index]).split('|')
   const pair=axis==='form' && index!==10
-  const prompt=short ? stem+(shortEnd[axis]?.[index]||'') :
+  const ending = revision ? revisedShortEnd[axis] : shortEnd[axis]?.[index]
+  const prompt=short || (revision && ending) ? stem+(ending||'') :
     stem+(pair&&!stem.endsWith('？')?'你会挑哪一种？':'')
-  return {prompt,labels:[a,b,c||conditions[axis],pair?'暂时选不出':'没遇过或说不准'],points:pair?[100,100,0,null]:[100,0,50,null],pair}
+  const quickLabels=revision ? revisedScales[axis]?.[index] : undefined
+  return {prompt,labels:[a,b,c||conditions[axis],pair?'暂时选不出':'没遇过或说不准'],quickLabels,points:pair?[100,100,0,null]:[100,0,50,null],pair,revised:Boolean(revision)}
 }
 
-
-
-
-;
 
 
 
 
 const axisOrder = ['form', 'body', 'identity', 'meaning', 'setting', 'budget', 'knowledge', 'network', 'recognition'];
 const orderedAxes = axisOrder.map(id => bank.axes.find(axis => axis.id === id));
-const questions = orderedAxes.flatMap(axis => axis.questions.map((q,i) => ({
-  ...q, axis: axis.id, layer:axis.layer, ...scene(axis.id,i,true)
+const quickBank = legacy => orderedAxes.flatMap(axis => axis.questions.map((q,i) => ({
+  ...q, axis: axis.id, layer:axis.layer, ...scene(axis.id,i,true,legacy)
 })));
-const fullQuestions = [0,3].flatMap(start => orderedAxes.flatMap(axis =>
+const fullBank = legacy => [0,3].flatMap(start => orderedAxes.flatMap(axis =>
   Array.from({length:start?9:3},(_,i)=>({
     id:start ? axis.id+'_extended_'+(i+1) : axis.questions[i].id,
-    axis:axis.id, layer:axis.layer,...scene(axis.id,start+i)
+    axis:axis.id, layer:axis.layer,...scene(axis.id,start+i,false,legacy)
   }))
 ))
+const questions = quickBank(false);
+const fullQuestions = fullBank(false);
+const legacyQuestions = quickBank(true);
+const legacyFullQuestions = fullBank(true);
+const questionEdition = 3;
+
+function questionsForResult(entry) {
+  if (entry.edition === questionEdition) return entry.advanced ? fullQuestions : questions;
+  return entry.advanced ? legacyFullQuestions : legacyQuestions;
+}
+
+function migrateDraft(draft, list) {
+  if (draft.edition === questionEdition) return;
+  let firstChanged = list.length;
+  list.forEach((q, index) => {
+    if (!q.revised || !(q.id in draft.answers)) return;
+    delete draft.answers[q.id];
+    if (draft.picks) delete draft.picks[q.id];
+    delete draft.ties[q.axis];
+    firstChanged = Math.min(firstChanged, index);
+  });
+  draft.index = Math.min(draft.index, firstChanged);
+  draft.edition = questionEdition;
+}
 const scales = ['完全不会', '不太会', '有一点', '多半会', '肯定会'];
 const intensity = value => Number.isInteger(value) && value >= 0 && value <= 100;
 
@@ -1018,7 +1091,7 @@ function score(answers, ties, advanced = false) {
 
 
 
-;
+
 async function makeCard(result, colors, {sheet,cols,rows,col,row}) {
   const {type, fullCode, axes}=result
   const canvas=document.createElement('canvas')
@@ -1039,7 +1112,7 @@ async function makeCard(result, colors, {sheet,cols,rows,col,row}) {
   const wrap=(str,x,y,maxWidth)=>{
     let line=''
     ctx.font=`500 35px ${font}`
-    for(const char of str){
+    for(const char of str.match(/.[，。！？、”]*/gu)){
       if(ctx.measureText(line+char).width>maxWidth){
         text(line,x,y,35,500)
         y+=54
@@ -1067,7 +1140,9 @@ async function makeCard(result, colors, {sheet,cols,rows,col,row}) {
   ctx.translate(-119,0)
   text(type.name,72,645,65,900)
   text(fullCode,72,717,37)
-  wrap(type.line,72,810,927)
+  wrap(type.line,72,789,936)
+  text('听到「这件衣服很挑人」，你可能会想',72,915,28,500)
+  text('“'+type.voice+'”',72,971,35)
   rect(72,1011,936,2,'#171816')
   for(const [column,group] of [axes.slice(4),axes.slice(0,4)].entries()){
     const x=72+column*500
@@ -1084,7 +1159,311 @@ async function makeCard(result, colors, {sheet,cols,rows,col,row}) {
 }
 
 
-;
+
+const coatSetup = '你试了一件日常外套。整体合身，有明显的外露缝线。袖长可以按你的需要微调，店员给出的报价在预算内。你正在考虑要不要买。'
+const sharedReview = '“这件外套线条利落，日常也好搭。”'
+const situationItems = {
+  baseline: {title:'第一眼', cue:''},
+  cost: {title:'额外修改费', cue:'店员发现刚才的报价漏算了改袖费。加上这笔钱，外套就会超出你今天的预算。'},
+  detail: {title:'设计说明', cue:'吊牌写着，制作者故意把缝线留在外面，让人看见不同布片是怎么拼接的。'},
+  friend: {title:'熟悉你的朋友', cue:`你收到一条评价：${sharedReview} 这句话来自一位很了解你穿衣习惯的朋友。`},
+  stylist: {title:'受同行认可的造型师', cue:`你收到一条评价：${sharedReview} 这句话来自一位你不认识、但作品经常被同行推荐的造型师。`}
+}
+const measures = {
+  appearance: {question:'现在你觉得这件外套有多好看？', labels:['很不好看','不太好看','一般','比较好看','非常好看']},
+  purchase: {question:'如果由你决定，现在有多想买这件外套？', labels:['完全不想买','不太想买','有点想买','比较想买','非常想买']}
+}
+const situationKey = 'mini-wardrobe-situations-v1'
+
+function newSituationDraft() {
+  const order = Object.keys(situationItems).filter(id => id !== 'baseline');
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return {order:['baseline', ...order], index:0, answers:{}};
+}
+
+function readSituationDraft() {
+  try {
+    const entry = JSON.parse(localStorage.getItem(situationKey));
+    if (entry) return entry;
+  } catch {}
+  return newSituationDraft();
+}
+
+const situationDraft = readSituationDraft();
+
+function saveSituationDraft() {
+  try { localStorage.setItem(situationKey, JSON.stringify(situationDraft)); } catch {}
+}
+
+function changeLabel(before, after) {
+  if (before == null || after == null) return '说不清';
+  if (before === after) return `持平（${after}）`;
+  return `${before} → ${after}`;
+}
+
+function renderSituations(container, hasResult) {
+  const {index, order, answers} = situationDraft;
+  const id = order[index];
+  if (!id) {
+    container.innerHTML = `<section class="situation">
+      <h1>什么改变了你的选择？</h1><p>每一项都和你第一眼的打分相比，满分 5 分。情境答案仅保存在当前浏览器。</p>
+      <table><thead><tr><th scope="col">情境</th><th scope="col">好看评价</th><th scope="col">购买意愿</th></tr></thead>
+      <tbody>${order.slice(1).map(key => `<tr><th scope="row">${situationItems[key].title}</th>${Object.keys(measures).map(metric => `<td>${changeLabel(answers.baseline[metric], answers[key][metric])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="actions"><button class="smallbtn" type="button" data-situation-back>回看答案</button><a class="primary" href="${hasResult ? '#result' : '#quiz'}">${hasResult ? '查看审美人格' : '去测审美人格'}</a></div>
+    </section>`;
+  } else {
+    const {title, cue} = situationItems[id];
+    const context = id === 'baseline' ? '先记录你第一眼的判断。后面每次都从这个设定重新出发。' : '回到同一件外套的初始设定。这次只考虑下面这条新信息。';
+    container.innerHTML = `<section class="situation">
+      <div class="section-line"><h2>穿衣选择情境</h2><span class="mono">${index + 1} / ${order.length}</span></div>
+      <h1>${title}</h1><p>${context}</p><p>${coatSetup}</p>${cue ? `<p class="situation-cue">${cue}</p>` : ''}
+      <form>${Object.entries(measures).map(([metric, {question, labels}]) => `<fieldset><legend>${question}</legend>
+        <div class="situation-options">${[...labels, '说不清'].map((label, i) => {
+          const value = i < labels.length ? i + 1 : 'unknown';
+          const selected = answers[id] && (answers[id][metric] ?? 'unknown') === value;
+          return `<label><input name="${metric}" value="${value}" type="radio" required ${selected ? 'checked' : ''}>${label}</label>`;
+        }).join('')}</div></fieldset>`).join('')}
+        <div class="actions">${index ? '<button class="smallbtn" type="button" data-situation-back>上一步</button>' : '<a class="smallbtn" href="#home">返回首页</a>'}
+        <button class="primary" type="submit">${index === order.length - 1 ? '查看对比' : '下一步'}</button></div>
+      </form></section>`;
+    container.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      answers[id] = Object.fromEntries(Object.keys(measures).map(metric => {
+        const value = form.get(metric);
+        return [metric, value === 'unknown' ? null : Number(value)];
+      }));
+      situationDraft.index++;
+      saveSituationDraft();
+      renderSituations(container, hasResult);
+    });
+  }
+  container.querySelector('[data-situation-back]')?.addEventListener('click', () => {
+    situationDraft.index--;
+    saveSituationDraft();
+    renderSituations(container, hasResult);
+  });
+  container.focus({preventScroll:true});
+  window.scrollTo(0, 0);
+}
+
+
+
+// The dialogue is an illustrative inner voice, never a reported test answer.
+const portraits = {
+  FBIMS: {
+    voice:'等一下，你说的是这件衣服，还是今晚那桌人？',
+    habit:'看中一件绣花衬衫，你已经想到外婆家那块旧桌布。发现绣的是家乡的花，连周末家宴坐在哪儿、伸手夹菜时袖口会垂到哪儿，你都顺带想了一遍。别人还在挑颜色，你差不多把这顿饭吃完了。',
+    influence:'一句“有点隆重”会让你停下来。家人说这话，你想知道大家准备穿什么。店员说这话，你可能更想试试把领子敞开。你在意的是哪条信息会改变今晚的感受。',
+    tryOn:'每个顾虑都有道理时，最后留下的常常是最没人反对的那件。下次先说出一个最舍不得换掉的细节，给自己的那一票留个位置。'
+  },
+  FBIMU: {
+    voice:'那就挑我吧，我连配它的旧裤子都想好了。',
+    habit:'一件乐队外套，你想要海报原版的褪色红，袖子要能卷到手肘，里面还得装得下那件穿了很多年的卫衣。找到差不多的款，你愿意换扣子、拆抽绳，一点点把它调成自己的。',
+    influence:'朋友说“现在都没人这样穿了”，你可能正好喜欢它过了流行期。倒是有人从旧照片里认出那排扣子的出处，你会放大照片，重新琢磨刚才的改法。',
+    tryOn:'喜欢一件衣服改完以后的样子，很容易让你忘了它现在穿着怎样。动手前先照原样穿半天，看看哪处值得改，哪处其实已经刚好。'
+  },
+  FBILS: {
+    voice:'你先帮我拍段视频，我想看看走过去的样子。',
+    habit:'试衣镜里站得笔直当然好看，可你还想知道背上包、推门、坐到一群人中间会怎样。你很会发现照片里看不出的别扭，比如那条漂亮的半裙，让你每次坐下都得伸手整理。',
+    influence:'听到“今天大家都穿得很随意”，你可能把成套的西装拆开，留外套，换回平时的牛仔裤。你想象得出别人看见你的第一眼，也知道自己得在这身衣服里待上几小时。',
+    tryOn:'预演太多次，可能连一个还没发生的尴尬都能劝退你。把有明确要求的场合和自己猜的规矩分开，后者可以等到了再看。'
+  },
+  FBILU: {
+    voice:'镜子里是我，坐下来也舒服。还要谁点头？',
+    habit:'同款白衬衫试了三件，你偏偏挑走肩线往下落一点的那件。袖口能推上去，手插进口袋时衣摆自然垂下，镜子里那个松松站着的人才是你熟悉的自己。',
+    influence:'造型师说“收腰更显比例”，你愿意看一眼。但如果收腰以后你得一直挺着背，哪怕合照确实更利落，你也可能松开腰带。你对好看的判断包括自己能不能自然地待在里面。',
+    tryOn:'你很快就能认出“我的款”，有时也太快认定“我穿不了”。下次选一件平时会略过的颜色，搭回常穿的裤子，再给镜子和身体各一次机会。'
+  },
+  FBAMS: {
+    voice:'今天我要站在灯下，还得蹲下去接电线呢。',
+    habit:'给展览开幕挑衣服，你会想到灯下会不会反光、胸前的图案跟展览有什么关系，甚至试试蹲下来贴地标时衣摆会不会拖地。一身衣服能把现场好几个小问题一起解决，你就很满意。',
+    influence:'策展人说“这块图案来自旁边那栋老楼”，你可能马上改选。朋友说“可这不像你平常的风格”，倒未必让你犹豫。今天这身有今天的任务。',
+    tryOn:'把现场照顾周全以后，留五分钟想想散场。脱下工作证、走去吃夜宵时，这一身里还有哪一件是你想继续穿的？'
+  },
+  FBAMU: {
+    voice:'它挑人？我还想看看它这道缝经不经得起抬手。',
+    habit:'斜着拐到背后的接缝会让你停下来。你把外套翻过来，看看腋下多出来的那块布，再背上包往前伸手。发现布料刚好在肩膀最紧的地方展开，这件衣服一下子就更好看了。',
+    influence:'你喜欢听懂行的人讲具体做法。比起一句“这是经典版型”，一句“你试着把两只手往前抱”更有说服力，因为你能亲自验证那道线的用处。',
+    tryOn:'有时一处巧妙的结构就让你想买下整件。走远两步，暂时看不见那道得意的缝线时，你还喜欢它整体的样子吗？'
+  },
+  FBALS: {
+    voice:'先让我背着电脑包走一趟，再看它挑不挑。',
+    habit:'你会一边照镜子一边往口袋里装手机。放进去以后裤线还直吗？快走时下摆往上跑吗？到了会议室，脱掉外套能直接坐下吗？一件衣服能让这些动作一气呵成，就值得常穿。',
+    influence:'同事说“明天客户也来”，你会重新考虑那双鞋。店员说“这是本季主推”，你更想知道坐完一小时地铁，裤子膝盖那里会不会鼓出两个包。',
+    tryOn:'按最忙的一天买衣服，连周末也容易穿得像在赶车。翻一翻被你以“不方便通勤”为由放回去的衣服，挑一件只需要陪你吃顿饭的。'
+  },
+  FBALU: {
+    voice:'我蹲下去捡个东西，它要是裂了，算谁挑谁？',
+    habit:'阔腿裤走起来有漂亮的折线，你会想试。进了试衣间，系鞋带、跨一大步、坐上矮凳，才是你的重头戏。你知道自己最容易在哪个动作里，突然对一件漂亮衣服失去耐心。',
+    influence:'朋友说“忍一下，拍照特别好看”，你可能先把手机递过去，等拍完就换回来。要是对方说“试大一码，裤腿垂得更好”，你倒很愿意再跑一趟试衣间。',
+    tryOn:'第一下不舒服时，先看看问题出在哪里。换个尺码、松一格腰扣，或者试试同样轮廓的另一种布料。喜欢的形状有时可以留下。'
+  },
+  FTIMS: {
+    voice:'我想知道，穿去今晚的首映，有几个人会看懂？',
+    habit:'同样是红裙子，一条只是颜色正，另一条的方领像极了你喜欢的电影里那个女主角。要去看这部片子的重映，你很可能选第二条。有人认出这个细节，散场后就多了一段可聊的话。',
+    influence:'如果朋友提醒你“那个角色最后穿的其实是黑色”，你可能回去再翻一遍电影。你想让衣服替自己说得准确，连别人会从哪个镜头想起你，都有点在意。',
+    tryOn:'要是现场没有一个人认出来呢？挑一个就算没人接话，你自己低头看到也会开心的细节，把它留在这套搭配里。'
+  },
+  FTIMU: {
+    voice:'这件的主角我早就想好了，今天轮到我演。',
+    habit:'你会存下一张专辑封面很久，直到某天在店里撞见一模一样的蓝。再找一副窄框眼镜，配一件有旧巡演日期的上衣，出门买杯咖啡也能穿成自己喜欢的那段前奏。',
+    influence:'“今天又没演出”很难让你换掉这套。倒是有人说起那张封面原来拍在海边，你会想把手里的黑色包换成银色，让整身多一点水面的反光。',
+    tryOn:'偶尔让设定少一件道具。把最能说明主题的印花拿掉，看看只靠颜色和轮廓，你还能不能认出今天想扮演的自己。'
+  },
+  FTILS: {
+    voice:'红可以留，看看今天是穿整件，还是只露个领子。',
+    habit:'你很会调整一身衣服里自己的存在感。第一次见面，把亮红针织衫穿在深色外套里面。见老朋友，外套一脱，红色从领口的一小截变成整身的主角。两种样子你都认得。',
+    influence:'听到“合照会发到公开账号”，你可能会打开相机看看自己站在人群里有多亮。具体会被谁看见，比这件衣服背后有什么设计理念更能影响你的选择。',
+    tryOn:'把你最初搭好的那一身也拍下来。对比出门前的最后一张，看看哪处改动让你更喜欢自己，哪处只是怕别人多看一眼。'
+  },
+  FTILU: {
+    voice:'可我刚才隔着马路，就认出它是我的了。',
+    habit:'你有时比店员更快找到目标。一排深色外套里，只有那件短到腰际、领尖微微翘起的款式，让你想起手机里存了很久的那个自己。穿上那一秒，脑子里连发型都换好了。',
+    influence:'朋友说“你以前从来没穿过这种”，你可能更想买了。别人拿过去的你做参照，你看到的却是最近刚想试试的样子。这两个人偶尔长得很不一样。',
+    tryOn:'一见钟情后，先把衣服配上今天穿来的鞋，走到自然光下看看。褪去店里的灯光和想象中的整套造型，还有哪一点让你心动？'
+  },
+  FTAMS: {
+    voice:'穿去别处也许有点怪，穿去那儿就刚刚好。',
+    habit:'去老厂房办的市集，你会看中一件把车间编号印在背后的夹克。数字的字体、油墨的颜色、人在门口一转身时跟旧招牌的呼应，都能给你带来一点发现暗号的快乐。',
+    influence:'主办方说“入口会保留原来的厂牌”，你立刻想穿它。朋友问“你什么时候开始走工装风了”，你可能愣一下，压根没想过要给自己换个风格。',
+    tryOn:'把这件衣服从特定的背景里拿出来，想想下周去买早餐时会怎么搭。你可能找到第二个好去处，也可能发现这次借来穿一天就够了。'
+  },
+  FTAMU: {
+    voice:'先别急着评价我，你看它把里子翻出来了。',
+    habit:'一件把锁边线翻到正面的上衣，第一眼你也可能觉得像穿反了。沿着线看下去，发现每块旧布的边界都留在外面，连补过的地方也看得清。刚才嫌乱的部分，忽然成了最耐看的地方。',
+    influence:'懂剪裁的朋友指给你看哪里拆过、哪里重新缝过，你会认真听。至于“这种衣服只有某种人才能穿”，那句话提供的细节太少，很难改变你对衣服本身的兴趣。',
+    tryOn:'下次先拍一张照片，读完说明再拍一张。找找两次镜头各自对准了哪里，你会知道自己究竟被哪一个解释打动了。'
+  },
+  FTALS: {
+    voice:'先把场地照片发来，我看看这抹绿会落在哪儿。',
+    habit:'看到聚餐地点是暖黄灯光、深木色长桌，你可能把原来选的棕色上衣换成浅绿。你挑衣服时，脑子里连背景、桌布和旁边几个人的颜色也一并摆进去了。',
+    influence:'“大家说好穿白色”比“白色今年很流行”更能让你改主意。你也未必全身跟着穿白，可能只换一双鞋，让合照里那一点呼应刚好看得见。',
+    tryOn:'地点临时变了，先别急着整套重换。试着只动面积最小的一块颜色，看看一条袜子、一只包能把画面改到什么程度。'
+  },
+  FTALU: {
+    voice:'我只知道这两块颜色放在一起，太好看了。',
+    habit:'隔着几排衣架，你会被露出来的一小截橙色吸引。抽出来一看，原来是深蓝外套的里衬。你来回翻了两次袖口，发现只露半指宽最漂亮。到这里，买它的理由已经很充分。',
+    influence:'“这个颜色很难驾驭”听起来有点抽象。有人把同一件外套移到窗边，蓝色一下偏紫，你却可能当场改选。眼前能看见的变化最能说服你。',
+    tryOn:'想买下一整件外套之前，拿一条橙色围巾搭搭家里的蓝衬衫。你可能想拥有这件衣服，也可能只是很想再看到这两个颜色挨在一起。'
+  },
+  NBIMS: {
+    voice:'可今天来的人里，刚好有人知道我为什么穿它。',
+    habit:'同学会前，你翻出当年社团一起做的卫衣。背后印着早已拆掉的活动室门牌，袖口也洗得很软。套上它去赴约，仿佛连进门后和老同学说的第一句话都有了。',
+    influence:'如果有人提醒“今晚还有一半是新同事”，你可能会想，那串只有老朋友看懂的数字，会让新人好奇还是插不上话？你很会借一件衣服拉近距离，也会留意谁还站在圈外。',
+    tryOn:'这件卫衣也可以穿去一个谁都不认识你的地方。看看少了那群能互相接话的人，衣服本身还给你留下了哪些感受。'
+  },
+  NBIMU: {
+    voice:'它跟了我这么多年，早就挑过了。',
+    habit:'家里人织的毛衣，袖口比另一边松一点，你知道那是自己从前总把手缩进去的缘故。摸到那圈软下来的线，你既想起织它的人，也想起每天穿着它等早班车的自己。',
+    influence:'别人说“都穿变形了”，你大概也看得出来。可换一件一模一样的新毛衣，袖子不会刚好停在你习惯的位置。一起过日子留下的痕迹，在你这里也算合身的一部分。',
+    tryOn:'有些旧衣值得留，却已经不适合穿一整天。给它换个位置收好，腾出衣架给现在穿得舒服的那件，也让新的回忆有机会长出来。'
+  },
+  NBILS: {
+    voice:'我想穿得像我自己，进去以后也能好好跟人聊天。',
+    habit:'第一次见对方的朋友，你可能选那件最熟悉的针织衫，再加一件稍正式的外套。坐下能自在地伸手拿菜，聊到兴头上不用分神拉衣摆，你才有余力慢慢认识这一桌人。',
+    influence:'朋友说“大家都会认真打扮”，你愿意多花点心思。可如果换上推荐的整套以后，你连平常爱做的手势都收起来了，那件熟悉的针织衫大概还会回来。',
+    tryOn:'出门前试着跟朋友打个视频电话。聊了几分钟，看看自己还会不会时不时盯着小窗里的衣领。那比端正地站在镜子前更接近今晚。'
+  },
+  NBILU: {
+    voice:'穿上这件，我终于不用一直想着自己穿了什么。',
+    habit:'衣柜里几件卫衣看起来差不多，你闭着眼也摸得出最常穿的那件。兜的位置刚好可以插手，窝进椅子里帽子也不会顶脖子。穿上它，你自然就恢复了平时坐着、走路和说话的样子。',
+    influence:'朋友夸你换了件挺括的外套以后特别精神，你可能挺开心。可一整天都得提醒自己坐直时，你会开始想念那件允许你随便靠一靠的旧衣服。',
+    tryOn:'下次想换个风格，先从常做的动作里挑一个必须保留的。只要还能把手舒舒服服插进口袋，也许你会愿意试一件完全不同的外套。'
+  },
+  NBAMS: {
+    voice:'今天去帮他们摆摊，这件穿去最有用了。',
+    habit:'去社区旧衣市集帮忙，你可能挑一件用往年活动横幅改成的围裙。口袋装得下零钱和笔，系带也不勒腰。有人来问旧布能做什么，你低头给他看一眼就能聊起来。',
+    influence:'听见组织者说“今天有不少人专程来看改造过程”，你会更想穿它。至于围裙看起来像不像平时的你，那天倒没那么要紧。',
+    tryOn:'活动结束后，试试把笔和零钱换成钥匙、耳机。看看离开摊位以后，这件衣服还有哪些地方用着顺手，哪些只适合那一天。'
+  },
+  NBAMU: {
+    voice:'让我试试，那块旧帆布现在还硬不硬？',
+    habit:'听说一件外套是旧帐篷改的，你很好奇它从前挡风的那面贴到皮肤上是什么感觉。披上有点沉，走起来却意外地松快。那些关于材料的介绍，到了肩膀和手肘这里才有了实感。',
+    influence:'制作者说“这条带子原本用来收帐篷”，你会想拉一拉，看看现在能不能调节腰围。旁边人说“这种风格最近很火”，你手上还在试那根带子。',
+    tryOn:'如果来历很动人，穿着却总有一处硌得慌，试着把故事讲给朋友听，再把衣服还给店员。喜欢它的经历，也可以到这里就很完整。'
+  },
+  NBALS: {
+    voice:'你说的是坐着吃饭那两小时，还是来回走的八千步？',
+    habit:'收到一张婚礼请柬，你可能先查草坪到宴会厅有多远。鞋底会不会陷进土里，入夜要不要加外套，坐下吃席时腰会不会勒，这些比试衣镜前那一分钟更能决定你穿什么。',
+    influence:'新人说“仪式后大家要沿河走一段”，你会把细跟鞋放回去。听到“别人都穿高跟鞋”，你可能改挑一双稳当的粗跟鞋，既顾到礼节，也顾到回程。',
+    tryOn:'别让路上最难走的那十分钟替整天选衣服。带一双可替换的鞋，或者到场再加件外套，你可能就能穿上原本最想穿的那套。'
+  },
+  NBALU: {
+    voice:'先别告诉我显不显瘦，我坐一会儿就知道了。',
+    habit:'你在试衣间里最有用的道具可能是那张小凳子。站着差不多的两条裤子，坐满一分钟，一条腰头开始往里折，另一条已经让你忘了它的存在。选择一下就变得很简单。',
+    influence:'店员说“这块料穿久会松”，你会想知道要穿多久。朋友说“照片里左边更好看”，你心里清楚，照片里的自己用不着坐着上三小时的课。',
+    tryOn:'第一次穿很舒服的衣服，也值得多试一个动作。把肩包背上，弯腰去拿地上的东西，看看那份自在能不能从试衣间一直跟到日常里。'
+  },
+  NTIMS: {
+    voice:'好啊，那我刚好想借它说句话。',
+    habit:'回母校做分享，你想穿第一次参加学生展时发的那件上衣。背后那句当年觉得有点傻的口号，现在倒很适合拿来开场。台下也许有人正为第一次交作品发愁，你想让他们知道你也经历过。',
+    influence:'朋友提醒你“今年新生可能不知道那个展”，你会把当年的照片加进第一页。别人能否读懂你穿它的用意，会改变你怎么穿、怎么介绍它，有时也会让你另选一件。',
+    tryOn:'你可以把那句精心准备的开场白先收起来。让一个没听过故事的人说说第一眼看到了什么，也许会出现另一种很有意思的理解。'
+  },
+  NTIMU: {
+    voice:'没关系，这个梗我自己看得懂就够了。',
+    habit:'旅行时买的纪念衫上印着一条已经停运的公交线。别人看到一个普通的数字，你记得末班车、坐过站的那晚，还有一起走回住处的人。后来知道这条线路的历史，你又多了一个留下它的理由。',
+    influence:'朋友说“这件看上去像赠品”，你可能笑着承认它当初确实很便宜。可有人发来一张旧站牌的照片，你第二天就想把它从柜子里翻出来。',
+    tryOn:'给这件衣服写一张只有自己看得懂的吊牌。记下它原来的故事，再补上你穿它以后发生的事。哪一行最让你想明天再穿一次？'
+  },
+  NTILS: {
+    voice:'我会照着请柬穿，可我也想让朋友一眼认出我。',
+    habit:'第一次以负责人的身份参加活动，你会认真读着装要求，又把那枚跟了自己好几年的小别针别回去。你想让新认识的人知道今天可以来找你，也想让老搭档看见熟悉的你。',
+    influence:'一句“今天得有点负责人的样子”可能让你换上外套。可对方要是顺手把别针也摘了，你会想问问，究竟是现场有规定，还是他心里的负责人恰好长这样。',
+    tryOn:'把“今天需要我做什么”和“别人觉得我该像谁”分开写下来。先满足前一条，再决定后一条里有哪些地方你也愿意认领。'
+  },
+  NTILU: {
+    voice:'可能和以前的我不搭，可我最近就想穿成这样。',
+    habit:'衣柜里有件买来一直没敢穿的外套。某天你换了份工作，或者终于开始独自出门旅行，再把它拿出来，忽然觉得时候到了。衣服原封不动，你跟它的关系却已经变了。',
+    influence:'熟人说“这件一点都不像你”，你可能反而想多试一会儿。那句话让你发现，对方记住的仍是几年前的你，而你已经在给自己挑下一阶段的衣服了。',
+    tryOn:'也留意一下自己说“我从来不穿这个”的时刻。找一件曾经这样评价过的衣服再试试，看看那句自我介绍今天还算不算数。'
+  },
+  NTAMS: {
+    voice:'同一句话，穿到这里来，意思可就变了。',
+    habit:'印着“今天不上班”的上衣，周五穿去办公室、周日穿去市集、加班时穿进会议室，你能读出三种语气。决定今天拿不拿它，得先知道这句话会落到谁的眼里。',
+    influence:'同事提醒“下午有外部来访”，你可能换一件。朋友说“你平时也不爱开玩笑啊”，你倒未必在意。你更关心的是对方会把这句玩笑当成邀请、抱怨，还是某种表态。',
+    tryOn:'你能想到好几种读法，别人也许只匆匆扫过一眼。下次把你最担心被误读的那件给朋友看一眼，先听听他实际读到了什么。'
+  },
+  NTAMU: {
+    voice:'你刚才说这块布以前是做什么的？',
+    habit:'逛旧衣店时，一件普通衬衫可能被你放回去两次。直到店主说起内侧那串手写数字是从前洗衣房用来认领衣服的编号，你才把袖子整个翻过来，开始好奇它去过多少地方。',
+    influence:'一句“限量款”未必能打动你，可一张老照片、一枚旧洗标，能让你愿意再站十分钟。哪怕最后没买，你也可能把这段来历讲给下一个逛店的人听。',
+    tryOn:'碰到特别动人的介绍，问问哪一部分能在衣服上找到痕迹，哪一部分只是店主的猜想。把空白留着，有时候比听到一个圆满的故事更有趣。'
+  },
+  NTALS: {
+    voice:'那你先告诉我，今天到底谁会来？',
+    habit:'群里约饭，你可能很快回一句“穿平常的就行吧？”得到回复后，衣服几分钟就挑好了。真正让你反复打开衣柜的，往往是那种只写了“稍微正式一点”、却没人说清多正式的邀请。',
+    influence:'一位去过现场的人发来去年的合照，可能比一屋子陪你试衣的朋友更有用。你能从里面看出大家把这次见面看得多郑重，也就知道自己大致可以穿到什么程度。',
+    tryOn:'再碰到含糊的邀请，先问清唯一必须遵守的要求。剩下的几件如果都合适，试试按你今天最想穿的那件来选。'
+  },
+  NTALU: {
+    voice:'也许吧。对了，这件洗完明早能干吗？',
+    habit:'有时你只花十秒就挑完了衣服，倒是解释“为什么偏偏选它”花得更久。颜色换了、朋友意见变了、标签上多了一段来历，都未必让你动摇。真正让你伸手的理由，可能压根没出现在题目里。',
+    influence:'别人把两套衣服的优缺点讲得头头是道，你听完仍然觉得都行。也许今天你更需要一个能放下钥匙的口袋，也许你就是不想再多做一道选择题。两种情况都说得通。',
+    tryOn:'明早留意一下伸手拿衣服前的最后一个动作。你看了天气，摸了摸晾衣架，还是直接拿了最上面那件？连续看三天，或许能找到这份测试漏问你的那一题。'
+  }
+}
+
+// Pair budget with knowledge, and access to help with whose advice gets heard.
+const alteration = {
+  RK:'喜欢的裤子长了三厘米，你有余地把修改费算进去，也更容易看出改短后裤脚会落在哪里。多出的这一步，能让一条原本要放回去的裤子继续留在备选里。',
+  RD:'修改费可能还在预算内，难的是想象剪掉三厘米以后，裤脚还会不会像现在这样垂下来。请人先把一边别起来，两条裤腿放在一起看，决定会容易些。',
+  PK:'你可能看得出裤脚该收在哪里，也知道怎么改，可加上修改费，整条裤子就超出了预算。最后选了另一条，也许只是因为它刚好有合适的裤长。',
+  PD:'当修改费得另外算，改完的样子又很难提前判断，一条要改短的裤子就多了两层顾虑。拿常穿的裤子量一下内侧裤长，先找现成的合适长度，能省掉一次猜测。'
+}
+const exchange = {
+  CV:'你想换种穿法时，身边有人能借你试试。等你穿出去，朋友也常会参考你的搭法。回想最近一起挑衣服的经历，有没有一件是朋友先借给你，后来却跟着你换了穿法？',
+  CQ:'你身边有可以问路、借穿的人，你的搭配意见却较少被大家拿去试。下回一起试衣服，可以留意一下，同一条建议由不同的人说出口，谁更容易让大家动手试一试？',
+  WV:'别人挑衣服时会来听你的意见，轮到你想借件衣服试试，却未必有现成的人可以问。下次朋友向你请教搭配时，也可以顺便说说自己正在找什么。',
+  WQ:'你较少有机会向熟人借穿，也较少收到别人照着你建议去试的反馈。这让有些尝试只能自己完成。拍下两种穿法，隔一天再看，也能给自己一次重新选择的机会。'
+}
+function resourceStory(code) {
+  return [alteration[code.slice(0,2)], exchange[code.slice(2)]]
+}
 
 
 
@@ -1094,7 +1473,7 @@ const lower = $('#lower')
 const modal = $('#dialog')
 const pages = [['home','首页'],['quiz','测试'],['gallery','图鉴'],['result','结果']]
 const colors = ['#f8a5cd','#f3a9a1','#b5ce6f','#a5c4e3','#e7ea50']
-const quickScale=q=>q.layer==='资源'?[q.labels[1],'很少','有时','多数时候',q.labels[0]]:scales
+const quickScale=q=>q.quickLabels??(q.layer==='资源'?[q.labels[1],'很少','有时','多数时候',q.labels[0]]:scales)
 const shortLabels = ['外形与材质','上身体感','个人表达','设计来历','场合氛围']
 const axisById = Object.fromEntries(bank.axes.map(axis => [axis.id, axis]))
 const lineByType = {
@@ -1133,9 +1512,9 @@ const lineByType = {
 }
 // Add a local photo path by type code when the installation images are ready.
 const typePhotos = {}
-const types = bank.classes.map((item, id) => ({...item, id, line:lineByType[item.code]}))
+const types = bank.classes.map((item, id) => ({...item, id, line:lineByType[item.code], ...portraits[item.code]}))
 const storageKey = 'mini-wardrobe-standalone-v1'
-const blank = () => ({answers:{}, ties:{}, index:0, order:2,edition:2})
+const blank = () => ({answers:{}, ties:{}, index:0, order:2,edition:questionEdition})
 function read(){
   try { return JSON.parse(localStorage.getItem(storageKey)) || {} }
   catch { return {} }
@@ -1147,7 +1526,6 @@ for(const entry of [saved.last,saved.advancedDraft]){
     for(const q of fullQuestions) if(!q.pair||q.id==='form_1') delete entry.picks[q.id]
   }
 }
-if(saved.advancedDraft) saved.advancedDraft.edition=2
 const drafts = {quiz:saved.draft || blank(), advanced:saved.advancedDraft || blank()}
 if(drafts.quiz.order!==2){
   const oldOrder = bank.axes.flatMap(axis=>axis.questions)
@@ -1155,6 +1533,8 @@ if(drafts.quiz.order!==2){
   drafts.quiz.index = oldQuestion ? questions.findIndex(q=>q.id===oldQuestion.id) : questions.length
   drafts.quiz.order=2
 }
+migrateDraft(drafts.quiz, questions)
+migrateDraft(drafts.advanced, fullQuestions)
 let last=saved.last, page, timer, toastTimer
 const isAdvanced = () => page==='advanced'
 const active = () => drafts[isAdvanced()?'advanced':'quiz']
@@ -1181,13 +1561,14 @@ function render(){
   if(modal.open) modal.close()
   const route=location.hash.slice(1)
   const detail=types.find(t=>route==='type/'+t.code)
-  page=detail?'gallery':route==='advanced'||pages.some(([id])=>id===route)?route:'home'
+  page=detail?'gallery':route==='advanced'||route==='situations'||pages.some(([id])=>id===route)?route:'home'
   $('#tabs').innerHTML=pages.map(([id,label])=>`<a href="#${id}" ${(page===id||page==='advanced'&&id==='quiz')?'aria-current="page"':''}>${label}</a>`).join('')
   document.body.dataset.page=page
   if(detail) typeDetail(detail.id)
   else if(page==='home') home()
   else if(page==='gallery') gallery()
   else if(page==='result') result()
+  else if(page==='situations') { lower.innerHTML=''; renderSituations(main,Boolean(last)) }
   else quiz()
   window.scrollTo(0,0)
   main.focus({preventScroll:true})
@@ -1234,6 +1615,7 @@ function home(){
     <h2>今天穿哪件？<em>测测你的审美人格</em></h2>
     <div class="actions">${startButton()}${advancedButton()}</div>
     <a class="indexLink" href="#gallery">浏览 32 型人格图鉴 ↗</a>
+    <a class="indexLink" href="#situations">做穿衣选择情境题</a>
   </div>`
   lower.innerHTML=''
 }
@@ -1288,10 +1670,15 @@ function profile(t,kicker,code,actions){
       <div class="section-line"><b>${kicker}</b><span class="mono">${code}</span></div>
       <h1>${t.name}</h1>
       <p>${t.description}</p>
-      <p><small>出门前一刻</small>${t.line}</p>
+      <p class="voice"><small>听到「这件衣服很挑人」，你可能会想</small><strong>“${t.voice}”</strong></p>
       <div class="actions">${actions}</div>
     </div>
-  </div>`
+  </div>
+  <section class="reading" aria-label="穿衣习惯与选择">
+    <div><h2>你挑衣服的方式</h2><p>${t.habit}</p></div>
+    <div><h2>谁的话有分量</h2><p>${t.influence}</p></div>
+    <div><h2>下次试衣时</h2><p>${t.tryOn}</p></div>
+  </section>`
 }
 function typeDetail(id){
   galleryIndex=id
@@ -1367,15 +1754,15 @@ function answer(btn){
   main.querySelector('[data-action=next]').disabled=false
   timer=setTimeout(next,210)
 }
-function answerLabel(q,entry){
+function answerLabel(q,entry,advanced=entry.advanced??isAdvanced()){
   const pick=entry.picks?.[q.id]
   if(pick!==undefined) return q.labels[pick]
   const value=entry.answers[q.id]
   if(value===undefined) return '待答'
   if(value===null) return '无法判断'
-  if(fullQuestions.includes(q) && value===100 && q.pair) return '在意款式差别'
-  if(fullQuestions.includes(q) && questions.some(item=>item.id===q.id)) return quickScale(q)[value/25]
-  return fullQuestions.includes(q)?['基本不会','','看情况','','通常会'][value/25]:quickScale(q)[value/25]
+  if(advanced && !entry.edition && value===100 && q.pair) return '在意款式差别'
+  if(advanced && questions.some(item=>item.id===q.id)) return quickScale(q)[value/25]
+  return advanced?['基本不会','','看情况','','通常会'][value/25]:quickScale(q)[value/25]
 }
 function questionList(){
   clearTimeout(timer)
@@ -1400,7 +1787,7 @@ function review(){
 function complete(){
   const draft=active(), advanced=isAdvanced()
   if(count(draft)!==items().length||score(draft.answers,draft.ties,advanced).fullCode.includes('?')) return
-  last={answers:draft.answers,ties:draft.ties,advanced,edition:2,picks:draft.picks}
+  last={answers:draft.answers,ties:draft.ties,advanced,edition:questionEdition,picks:draft.picks}
   drafts[advanced?'advanced':'quiz']=blank()
   persist()
   go('result')
@@ -1432,33 +1819,57 @@ const resourceCopy={
   V:'一起挑衣服时，身边人比较常来问你的意见，也可能照着你的建议试一试。',
   Q:'你在选衣时有自己的判断，平常收到的穿搭询问和被采纳的机会相对少。'
 }
-function answerDetail(){
-  if(!last?.advanced) return ''
-  const replies=fullQuestions.filter(q=>q.layer==='判断'&&last.picks?.[q.id]<3)
-  const details=replies.filter((q,i)=>replies.findIndex(o=>o.axis===q.axis)===i).slice(0,3)
-  if(!details.length)return ''
-  return `<section class="proof"><h2>你在试衣间的选择</h2><div>${details.map(q=>`<p>${q.prompt}<strong>「${answerLabel(q,last)}」</strong></p>`).join('')}</div></section>`
+function originalPrompt(q,entry,quick){
+  if(!entry.advanced || entry.picks?.[q.id]!==undefined) return q
+  return quick.find(item=>item.id===q.id)
+}
+function answerDetail(r){
+  if(!last) return ''
+  // Prefer direct responses. A quick rating carried forward to the advanced
+  // test retains its original prompt rather than implying a garment choice.
+  const quick=questionsForResult({...last,advanced:false})
+  const replies=questionsForResult(last).filter(q=>q.layer==='判断'&&Number.isInteger(last.answers[q.id]))
+    .map(q=>originalPrompt(q,last,quick))
+    .filter(Boolean)
+  const decisions=r.axes.slice(4).map((axis,i)=>{
+    const options=replies.filter(q=>q.axis===axis.id).sort((a,b)=>last.answers[b.id]-last.answers[a.id])
+    if(!options.length) return null
+    const [first]=options, end=options.at(-1)
+    const spread=last.answers[first.id]-last.answers[end.id]
+    return {label:shortLabels[i],spread,first,end,typical:axis.value>=50?first:end}
+  }).filter(Boolean).sort((a,b)=>b.spread-a.spread)
+  if(!decisions.length) return ''
+  const focus=decisions[0], contrast=focus.spread>=50
+  const details=contrast?[focus.first,focus.end]:decisions.slice(0,3).map(d=>d.typical)
+  const heading=contrast?`同样是「${focus.label}」，你的选择也会变`:'你在试衣间的选择'
+  return `<section class="proof"><h2>${heading}</h2><div>${details.map(q=>`<p>${q.prompt}<strong>「${answerLabel(q,last)}」</strong></p>`).join('')}</div></section>`
 }
 function result(){
   const r=currentResult(), type=r.type
   const actions=(last?'<button class="primary" data-action="save">保存结果卡 ↓</button>':startButton())+(!last?.advanced?advancedButton():'')+'<a class="smallbtn" href="#gallery">全部 32 型</a>'
-  main.innerHTML=profile(type,last?last.advanced?'进阶结果':'简易结果':'示例结果',r.fullCode,actions)+answerDetail()
+  main.innerHTML=profile(type,last?last.advanced?'进阶结果':'简易结果':'示例结果',r.fullCode,actions)+answerDetail(r)
   lower.innerHTML=`<div class="profiles"><div>
     <div class="section-line"><h2>五个字母怎么读</h2><span class="mono">${type.code}</span></div>${meters(r.axes.slice(4))}
-    </div><details class="resources" ${last?.advanced?'open':''}><summary><strong>我的选衣条件</strong><span class="mono">${r.resourceCode}</span></summary>
+    </div><div><div class="section-line"><h2>我的选衣条件</h2><span class="mono">${r.resourceCode}</span></div>
     ${meters(r.axes.slice(0,4),true)}
-    ${last?.advanced?`<ul class="resource-copy">${[...r.resourceCode].map(letter=>`<li>${resourceCopy[letter]}</li>`).join('')}</ul>`:''}</details></div>
-    <div class="result-end"><button class="textbtn" data-action="help">测试说明</button>${last?'<button class="textbtn" data-action="edit">回看我的答案</button>':''}</div>`
+    <details class="resources"><summary>四个字母怎么读</summary>
+    <ul class="resource-copy">${[...r.resourceCode].map(letter=>`<li>${resourceCopy[letter]}</li>`).join('')}</ul></details></div></div>
+    <section class="context"><h2>同样喜欢一件衣服，为什么会选得不一样？</h2>
+    <div>${resourceStory(r.resourceCode).map((copy,i)=>`<p><strong>${i?'和朋友一起挑衣服':'多付一笔修改费'}</strong>${copy}</p>`).join('')}</div></section>
+    <div class="result-end"><a class="textbtn" href="#situations">做穿衣选择情境题</a><button class="textbtn" data-action="help">测试说明</button>${last?'<button class="textbtn" data-action="edit">回看我的答案</button>':''}</div>`
 }
 function instructions(){
   showModal(`<h2>关于这份测试</h2>
     <p>简易测试 27 题，进阶测试 108 题。完成简易版后，可以带着原有答案继续做进阶题。</p>
     <p>五个字母描述你的穿衣判断，四个字母描述选衣时的资源条件。两种结果合在一起，共有 512 种组合。</p>
+    <p>人格档案中的独白和生活片段是举例，方便你和自己的经历对照。字母反映这次作答的倾向，不代表固定性格或审美高低。</p>
+    <p>穿衣选择情境题会分别记录同一件衣服的好看评价和购买意愿，用于个人对比。它独立于 32 型测试的分数。</p>
     <p>简易版用五档回答，进阶版提供两个主要选项和两个补充选项。选款式时，选中任一款代表在意区别，选“两件都行”代表差别不重要。选「没遇过或说不准」或「暂时选不出」会跳过该题，平均分为 50 时会再确认一次。答题进度和结果保存在当前浏览器。</p>`,'测试说明')
 }
 function startAdvanced(){
   if(!count(drafts.advanced)&&last&&!last.advanced){
-    drafts.advanced={answers:{...last.answers},ties:{...last.ties},index:questions.length,order:2,edition:2}
+    drafts.advanced={answers:{...last.answers},ties:{...last.ties},index:questions.length,order:2,edition:last.edition}
+    migrateDraft(drafts.advanced, fullQuestions)
     persist()
   }
   go('advanced')
@@ -1475,7 +1886,8 @@ const actions={
     } catch {notice('未能生成图片，请稍后重试。')}
   },
   edit:()=>{
-    const list=last.advanced?fullQuestions:questions
+    const quick=questionsForResult({...last,advanced:false})
+    const list=questionsForResult(last).map(q=>originalPrompt(q,last,quick)??q)
     showModal(list.map((q,i)=>`<p><b>${i+1}. ${q.prompt}</b><br>${answerLabel(q,last)}</p>`).join(''),'我的答案')
   }
 }
@@ -1497,7 +1909,6 @@ window.addEventListener('hashchange',render)
 render()
 
 
-})();
 </script>
 </body>
 </html>
