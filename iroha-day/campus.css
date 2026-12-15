@@ -216,7 +216,7 @@ details,summary{cursor:pointer}
  .sheet{width:94vw}
  .envelope{gap:30px}
  .letterCTA,.primary,.light{font-size:14px;min-height:42px;padding:10px 16px;gap:5px}
- .envelope:after{content:'2027.01.29 — 02.02　上海 · IROHA 生日班';background:#17294ccc;color:white;position:absolute;bottom:calc(var(--bottom) + 10px);font-size:13px;font-weight:500;padding:6px 14px;border-radius:5px}
+ .envelope:after{content:'2027.01.29 — 02.02　上海 · IROHA 生日班';background:#17294ccc;color:white;font-size:13px;font-weight:500;padding:6px 14px;border-radius:5px}
  .registration{width:min(100%,450px);padding:20px}
  .topline{margin-bottom:14px}
  .topline p{font-size:13px}
