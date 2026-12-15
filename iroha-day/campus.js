@@ -199,18 +199,26 @@ function card(edit=false){
  <form id="issue">${fields.map(([f,t,p])=>`<label>${t}<input type="text" id="${f}" required maxlength="${f==='name'?12:14}" placeholder="${p}" value="${esc(s?.[f]??(f==='name'?'':p))}"></label>`).join('')}
  <p class="fine">昵称和学籍将同步至校务处。照片可选，仅本机保存。请用测试资料。</p><button class="primary" id="seal">领取学生证 ${icon('arrow')}</button></form></div><div class="choices">${btn('transfer',db.student?'查看转校码':'已有学生证？用转校码登录','link','')}</div></div>`);
  raw=null;zoom=1;offset=[0,0];loadSequence++;
+ const seal=$('#seal'),label=seal.innerHTML;
+ let loadingBase=true,loadingPhoto=false;
+ function cardReady(){
+  seal.disabled=loadingBase||loadingPhoto||writing;
+  seal.innerHTML=loadingBase?'正在准备学生证…':loadingPhoto?'正在读取照片…':label;
+ }
+ cardReady();
+ $('[data-act=tiger]').onclick=()=>{loadingPhoto=false;cardReady()};
  $('#issue').oninput=drawCard;
  $('#issue').onsubmit=e=>{
  e.preventDefault();const data={};
  for(const [f] of fields){
  const el=$('#'+f);if(!el.value.trim()){el.value='';el.reportValidity();return}data[f]=el.value.trim()}
- if(!cardBase.naturalWidth){toast('学生证底图正在加载，请稍后再试');return}
+ if(loadingBase||loadingPhoto||!cardBase.naturalWidth){toast('学生证正在准备，请稍后再试');return}
  change('register',data,issued,raw?photoCrop().toDataURL('image/jpeg',.92):'');
  };
  $('#file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  const seq=++loadSequence;
- $('#seal').disabled=true;
+ loadingPhoto=true;cardReady();
  try{
  if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)||file.size>16*1024*1024)throw Error();
  const img=new Image();const url=URL.createObjectURL(file);
@@ -218,7 +226,7 @@ function card(edit=false){
  if(seq!==loadSequence||screen!=='card')return;
  raw=img;zoom=1;offset=[0,0];$('#adjust input').value=1;$('#adjust').hidden=false;$('#photoMsg').textContent='';drawCard();
  }catch{if(seq===loadSequence&&$('#photoMsg'))$('#photoMsg').textContent='请选择 16 MB 以内的 JPG、PNG 或 WebP 图片。'}
- finally{if(seq===loadSequence&&$('#seal'))$('#seal').disabled=false;e.target.value=''}
+ finally{if(seq===loadSequence&&seal.isConnected){loadingPhoto=false;cardReady()}e.target.value=''}
  };
  $('#adjust input').oninput=e=>{zoom=Number(e.target.value);drawCard()};
  const canvas=$('#idcard');let start;
@@ -231,14 +239,19 @@ function card(edit=false){
  const ratio=1578/canvas.getBoundingClientRect().width;
  offset=[start[2]+(e.clientX-start[0])*ratio,start[3]+(e.clientY-start[1])*ratio];drawCard()};
  canvas.onlostpointercapture=()=>start=null;
- prepareCard();
+ prepareCard().then(()=>{
+  if(!seal.isConnected)return;
+  loadingBase=!cardBase.naturalWidth;
+  drawCard();cardReady();
+  if(loadingBase)$('#photoMsg').textContent='学生证底图未能加载，请刷新页面再试。';
+ });
 }
 async function prepareCard(){
  const seq=loadSequence;
  try{await cardBase.decode();if(db.student?.photo){const img=new Image();img.src=db.student.photo;await img.decode();if(seq===loadSequence)raw=img}
  if(seq===loadSequence)drawCard()}catch{toast('学生证图片加载失败，请刷新后重试。')}
 }
-function tiger(){loadSequence++;raw=null;$('#seal').disabled=false;$('#adjust').hidden=true;$('#photoMsg').textContent='';drawCard()}
+function tiger(){loadSequence++;raw=null;$('#adjust').hidden=true;$('#photoMsg').textContent='';drawCard()}
 function photoCrop(){
  const out=document.createElement('canvas');out.width=529;out.height=549;
  const ctx=out.getContext('2d'),scale=Math.max(529/raw.width,549/raw.height)*zoom;
