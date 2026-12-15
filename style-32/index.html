@@ -1285,7 +1285,7 @@ function buildItems(axes) {
     for(const axis of judgement) (i<coreCount[axis.id]?first:more).push(item(axis,i))
     for(const axis of resources) conditions.push(item(axis,i))
   }
-  return [first,[...first,...more,...conditions]]
+  return [first,[...first,...more.map(q=>({...q,supplemental:true})),...conditions]]
 }
 
 ;
@@ -1314,8 +1314,9 @@ function score(answers,ties={},advanced=false,edition=questionEdition){
   const old=edition!==questionEdition
   const source=questionsForResult({edition,advanced})
   const axes=bank.axes.filter(a=>advanced||a.layer==='判断').map(axis=>{
-    const subset=source.filter(q=>q.axis===axis.id)
-    const required=advanced?9:old?2:Math.ceil(subset.length*0.75)
+    // The 33 extra scenarios inform the reading, never the five-letter type.
+    const subset=source.filter(q=>q.axis===axis.id&&!q.supplemental)
+    const required=old&&!advanced?2:Math.ceil(subset.length*0.75)
     const values=subset.map(q=>answers[q.id]).filter(v=>Number.isInteger(v)&&v>=0&&v<=100)
     const value=values.length>=required?values.reduce((sum,v)=>sum+v,0)/values.length:null
     let letter='?'
@@ -1335,6 +1336,21 @@ function score(answers,ties={},advanced=false,edition=questionEdition){
 function completed(entry){
   if(!entry?.answers || !questionsForResult(entry).every(q=>Object.hasOwn(entry.answers,q.id)))return false
   return !score(entry.answers,entry.ties,entry.advanced,entry.edition??0).fullCode.includes('?')
+}
+
+// Both routes use the same 27 answers and the same five tie decisions.
+function baseReport(entry){
+  const answers=Object.fromEntries(questions.map(q=>[q.id,entry.answers[q.id]]))
+  const ties=Object.fromEntries(bank.axes.filter(a=>a.layer==='判断'&&entry.ties?.[a.id])
+    .map(a=>[a.id,entry.ties[a.id]]))
+  return {answers,ties,advanced:false,edition:questionEdition}
+}
+function inheritBase(target,base){
+  const {answers,ties}=baseReport(base)
+  Object.assign(target.answers,answers)
+  target.ties=target.ties||{}
+  for(const a of bank.axes) if(a.layer==='判断') delete target.ties[a.id]
+  Object.assign(target.ties,ties)
 }
 
 ;
@@ -1405,7 +1421,7 @@ async function makeCard(result, {src,x,y,w,h}) {
   const groups=result.resourceCode?[axes.slice(4),axes.slice(0,4)]:[axes]
   for(const [column,group] of groups.entries()){
     const x=72+column*500
-    text(column?'我的选衣条件':'我的审美判断',x,1084,36,900)
+    text(column?'审美权力构成':'我的审美判断',x,1084,36,900)
     group.forEach((axis,i)=>{
       const y=1110+i*64
       rect(x,y,43,43,'#efefed')
@@ -1791,16 +1807,35 @@ const saved=read(storageKey)
 const drafts={quiz:saved.draft||blank(),advanced:saved.advancedDraft||blank()}
 const previous=saved.last||prior.last
 const reports=saved.reports||{}
-if(completed(previous))reports[previous.advanced?'advanced':'quiz']=previous
+if(previous?.answers)reports[previous.advanced?'advanced':'quiz']=previous
+const hasBase=()=>reports.quiz?.edition===questionEdition&&completed(reports.quiz)
+const sameAnswers=()=>hasBase()&&reports.advanced?.edition===questionEdition&&
+  questions.every(q=>reports.quiz.answers[q.id]===reports.advanced.answers[q.id])
+function linkedReports(){
+  if(!sameAnswers()||!completed(reports.advanced)) return false
+  return score(reports.quiz.answers,reports.quiz.ties).classCode===score(reports.advanced.answers,reports.advanced.ties).classCode
+}
+// Restore a previously dropped tie decision only for the same set of answers.
+if(!saved.hierarchy&&sameAnswers()) inheritBase(reports.advanced,reports.quiz)
+if(reports.advanced?.edition===questionEdition&&completed(reports.advanced)&&!hasBase()){
+  reports.quiz=baseReport(reports.advanced)
+}
+// Older direct runs could pass the 60-question threshold without enough
+// valid answers in the first 27. Keep all responses and ask only for gaps.
+if(previous?.advanced&&previous.edition===questionEdition&&!completed(previous)&&
+   fullQuestions.every(q=>Object.hasOwn(previous.answers,q.id))&&!Object.keys(drafts.advanced.answers).length){
+  drafts.advanced={...blank(),answers:{...previous.answers},ties:{...previous.ties},index:fullQuestions.length}
+}
 let last=completed(previous)?previous:null, page, timer, toastTimer
 const legacyDraft=Object.keys(prior.draft?.answers||{}).length+Object.keys(prior.advancedDraft?.answers||{}).length
 const isAdvanced = () => page==='advanced'
+const firstEditable = () => isAdvanced()&&hasBase()?questions.length:0
 const active = () => drafts[isAdvanced()?'advanced':'quiz']
 const items = () => isAdvanced()?fullQuestions:questions
 const count = draft => Object.keys(draft.answers).length
 const quizLabel = () => count(drafts.quiz)?'继续基础测试':'基础测试'
 function persist(){
-  try {localStorage.setItem(storageKey,JSON.stringify({draft:drafts.quiz,advancedDraft:drafts.advanced,last,reports}))}
+  try {localStorage.setItem(storageKey,JSON.stringify({draft:drafts.quiz,advancedDraft:drafts.advanced,last,reports,hierarchy:1}))}
   catch {notice('浏览器无法保存进度，请在本页完成测试。')}
 }
 function notice(message){
@@ -1829,7 +1864,14 @@ function render(){
   else if(page==='gallery') gallery()
   else if(page==='result') result()
   else if(page==='situations') { lower.innerHTML=''; renderSituations(main,Boolean(last)) }
-  else quiz()
+  else {
+    if(firstEditable()){
+      inheritBase(drafts.advanced,reports.quiz)
+      drafts.advanced.index=Math.max(questions.length,drafts.advanced.index)
+      persist()
+    }
+    quiz()
+  }
   window.scrollTo(0,0)
   main.focus({preventScroll:true})
 }
@@ -1908,7 +1950,7 @@ function home(){
     <h2>一件衣服适不适合你，谁说了算？</h2>
     <p>从试衣镜里的第一眼，到朋友和造型师的评价，看看什么会让你改主意。</p>
     <div class="actions">${startButton()}${advancedButton()}</div>
-    <div class="editions"><span>32 型 · 我的穿衣判断</span><span>512 型 · 穿衣判断与选衣条件</span></div>
+    <div class="editions"><span>32 型 · 我的穿衣判断</span><span>每型细分 16 种 · 共 512 型</span></div>
     <div class="doors">${last?'<a class="indexLink" href="#result">查看我的报告 ↗</a>':''}<a class="indexLink" href="#gallery">浏览 32 型人格图鉴 ↗</a>
     <a class="indexLink" href="#situations">做穿衣选择情境题</a></div>
     ${legacyDraft&&!saved.draft&&!last?'<p>题库已更新，旧版未完成的答案仍保存在本机。新测试从第一题开始。</p>':''}
@@ -2015,12 +2057,11 @@ function quiz(){
   }
   const q=list[draft.index], n=draft.index+1
   const resource=q.layer==='资源'
-  const advanced=isAdvanced()
   const options=q.labels
   const selection=draft.answers[q.id]
-  const hint=q.axis==='recognition'?'按实际次数选，没有相关机会可选「无法判断」':resource?'按实际条件选择':'选最接近你平时的反应'
+  const hint=q.supplemental?'用于解读具体情境，不改变基础人格':q.axis==='recognition'?'按实际次数选，没有相关机会可选「无法判断」':resource?'按实际条件选择':'选最接近你平时的反应'
   main.innerHTML=`<div class="question">
-    <div class="section-line"><h2>${isAdvanced()?'进阶测试':'基础测试'}</h2><span>${resource?'我的选衣条件':'我的穿衣选择'}</span><b class="num">${String(n).padStart(2,'0')} / ${list.length}</b></div>
+    <div class="section-line"><h2>${isAdvanced()?'进阶测试':'基础测试'}</h2><span>${resource?'审美权力构成':q.supplemental?'补充情境':'我的穿衣选择'}</span><b class="num">${String(n).padStart(2,'0')} / ${list.length}</b></div>
     <div class="track"><i style="width:${count(draft)/list.length*100}%"></i></div>
     <div class="chapter">${axisById[q.axis].cn}</div>
     <div class="question-box">
@@ -2028,7 +2069,7 @@ function quiz(){
       <h1>${q.prompt}</h1>
     </div>
     <div class="choices">${options.map((label,i)=>`<button data-value="${i*25}" aria-pressed="${selection===i*25}"><b>${String.fromCharCode(65+i)}</b><span>${label}</span></button>`).join('')}</div>
-    <div class="question-nav"><button class="smallbtn" data-action="back" ${!draft.index?'disabled':''}>上一题</button>
+    <div class="question-nav"><button class="smallbtn" data-action="back" ${draft.index<=firstEditable()?'disabled':''}>上一题</button>
       <div><button class="textbtn" data-action="list">全部题目</button><button class="textbtn" data-value="skip" aria-pressed="${selection===null}">无法判断</button></div>
       <button class="smallbtn" data-action="next" ${selection===undefined?'disabled':''}>${count(draft)===list.length?'完成答题':'下一题'}</button></div>
   </div>`
@@ -2036,7 +2077,7 @@ function quiz(){
 function jump(index){
   clearTimeout(timer)
   if(modal.open) modal.close()
-  active().index=index
+  active().index=Math.max(firstEditable(),index)
   persist()
   quiz()
   main.focus({preventScroll:true})
@@ -2052,7 +2093,7 @@ function answer(btn){
   clearTimeout(timer)
   const draft=active(), q=items()[draft.index]
   const reply=btn.dataset.value==='skip'?null:Number(btn.dataset.value)
-  if(draft.answers[q.id]!==reply) delete draft.ties[q.axis]
+  if(!q.supplemental&&draft.answers[q.id]!==reply) delete draft.ties[q.axis]
   draft.answers[q.id]=reply
   persist()
   main.querySelectorAll('[data-value], [data-pick]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)))
@@ -2075,20 +2116,21 @@ function answerLabel(q,entry,advanced=entry.advanced??isAdvanced()){
 }
 function questionList(){
   clearTimeout(timer)
-  const draft=active()
-  showModal(`<div class="question-list">${items().map((q,i)=>`<button data-question="${i}"><b>${i+1}</b><span>${q.prompt}</span><em>${answerLabel(q,draft)}</em></button>`).join('')}</div>`,'全部测试题')
+  const draft=active(), locked=firstEditable()
+  showModal(`${locked?'<p>前 27 题沿用基础报告的答案。想修改基础人格，可以重新做基础测试。</p>':''}
+    <div class="question-list">${items().map((q,i)=>`<button data-question="${i}" ${i<locked?'disabled':''}><b>${i+1}</b><span>${q.prompt}</span><em>${answerLabel(q,draft)}</em></button>`).join('')}</div>`,'全部测试题')
 }
 function review(){
   const draft=active(), list=items()
   lower.innerHTML=''
   const scores=score(draft.answers,draft.ties,isAdvanced())
   const missing=scores.axes.filter(a=>a.value===null)
-  const ties=scores.axes.filter(a=>a.value===50)
+  const ties=scores.axes.filter(a=>a.value===50&&!(a.layer==='判断'&&firstEditable()))
   const finished=scores.axes.every(a=>a.letter!=='?')
   if(!ties.length&&!missing.length) return complete()
   main.innerHTML=`<div class="review"><h1>再确认一下你的选择</h1>
     ${missing.length?`<p>有些维度的有效回答还不够，请点开下方题号补答。</p>`:''}
-    ${missing.map(a=>`<div class="missing"><h3>${a.name} · 还差 ${a.required-a.valid} 题</h3>${list.map((q,i)=>q.axis===a.id&&draft.answers[q.id]===null?`<button data-question="${i}" class="smallbtn">第 ${i+1} 题</button>`:'').join('')}</div>`).join('')}
+    ${missing.map(a=>`<div class="missing"><h3>${a.name} · 还差 ${a.required-a.valid} 题</h3>${list.map((q,i)=>!q.supplemental&&q.axis===a.id&&draft.answers[q.id]===null?`<button data-question="${i}" class="smallbtn">第 ${i+1} 题</button>`:'').join('')}</div>`).join('')}
     ${ties.length?'<p>以下项目的平均分刚好是 50。选一句更贴近你平时的情况。</p>':''}
     ${ties.map(a=>`<div class="tiebreak"><h3>${a.name}</h3>${[axisById[a.id].low,axisById[a.id].high].map(end=>`<button data-tie="${a.id}" data-letter="${end.letter}" aria-pressed="${a.letter===end.letter}">${end.meaning}</button>`).join('')}</div>`).join('')}
     <div class="actions"><button class="smallbtn" data-action="back">返回答题</button><button class="primary" data-action="finish" ${finished?'':'disabled'}>查看我的结果</button></div></div>`
@@ -2099,6 +2141,7 @@ function complete(){
   last={answers:draft.answers,ties:draft.ties,advanced,edition:questionEdition,picks:draft.picks}
   drafts[advanced?'advanced':'quiz']=blank()
   reports[advanced?'advanced':'quiz']=last
+  if(advanced) reports.quiz=baseReport(last)
   persist()
   go('result')
 }
@@ -2159,17 +2202,22 @@ function influencePair(){
 }
 function result(){
   if(!last){
+    if(count(drafts.advanced)===fullQuestions.length){
+      main.innerHTML=`<section class="empty"><h1>还有几项选择需要确认</h1><p>108 题的答案已保留。确认后即可查看基础人格和对应的进阶报告。</p><div class="actions">${advancedButton()}</div></section>`
+      lower.innerHTML=''
+      return
+    }
     main.innerHTML=`<section class="empty"><div class="mono">STYLE INDEX　/　00</div><h1>你的档案还在等你</h1><p>完成任一测试，查看个人报告并解锁 32 型人格图鉴。</p><div class="actions">${startButton()}${advancedButton()}</div></section>`
     lower.innerHTML=''
     return
   }
   const r=currentResult(),type=r.type,adv=last.advanced
   const judgment=r.axes.filter(a=>a.layer==='判断')
-  const other=adv?'quiz':'advanced'
   const buttons='<button data-action="save">保存结果卡 ↓</button>'+(adv?'':advancedButton())+'<a href="#gallery">全部 32 型 ↗</a>'
   main.innerHTML=profile(type,adv?'512 型 · 进阶报告':'32 型 · 基础报告',r.fullCode,buttons)
-  const detail=adv?`<div class="conditions"><div class="section-line"><h2>我的选衣条件</h2><span class="mono">后缀　${r.resourceCode}</span></div>
+  const detail=adv?`<div class="conditions"><div class="section-line"><h2>审美权力构成</h2><span class="mono">后缀　${r.resourceCode}</span></div>
     ${meters(r.axes.slice(0,4),true)}
+    ${last.edition===questionEdition?`<p class="legend-key">${r.classCode} 下有 16 种细分。你的四字母后缀 ${r.resourceCode} 依次对应预算、知识、关系和建议被采纳的情况。</p>`:''}
     <details class="resources"><summary>四个字母怎么读</summary><ul class="resource-copy">${[...r.resourceCode].map(letter=>`<li>${resourceCopy[letter]}</li>`).join('')}</ul></details></div>`:''
   const pref=judgment[1].letter==='B'?'裤脚会不会绊脚，走起来舒不舒服，会左右你对这条裤子的判断。':judgment[0].letter==='F'?'哪怕只改短三厘米，裤脚落在哪里也会影响你喜欢的轮廓。':'假如你已经选中这条裤子，临付款才发现裤长还要改。'
   const friends=judgment[4].letter==='S'?'你会把要见谁、在哪里穿放进考虑。提前打听大家的穿法，对你也有参考价值。':'换了场合，你也比较容易保留原来的选择。朋友能帮你找到衣服，和你会不会听从搭配建议，是两件事。'
@@ -2177,30 +2225,23 @@ function result(){
     <div>${resourceStory(r.resourceCode).map((copy,i)=>`<p><strong>${i?'和朋友一起挑衣服':'多付一笔修改费'}</strong>${i?friends:pref}${copy}</p>`).join('')}</div>${influencePair()}</section>`:''
   lower.innerHTML=`<div class="profiles ${adv?'':'basic'}"><div>
     <div class="section-line"><h2>我的穿衣判断</h2><span class="mono">${type.code}</span></div>${meters(judgment)}
-    <p class="legend-key">分数越高，这个因素越容易改变你的选择。50 分时按追问确定字母。</p>
+    <p class="legend-key">${last.edition===questionEdition?(adv?'五个字母和分数沿用前 27 题的结果。':'进阶测试会保留这五个字母，再加上四个字母的审美权力后缀。'):''}分数越高，这个因素越容易改变你的选择。50 分时按追问确定字母。</p>
     </div>${detail||answerDetail(r)}</div>${context}${adv?answerDetail(r):''}
-    <div class="result-end">${reports[other]?'<button class="textbtn" data-action="switchReport">查看上次'+(adv?'基础':'进阶')+'报告</button>':''}<a class="textbtn" href="#situations">做穿衣选择情境题</a><button class="textbtn" data-action="help">测试说明</button><button class="textbtn" data-action="edit">回看我的答案</button></div>`
+    <div class="result-end">${linkedReports()?'<button class="textbtn" data-action="switchReport">查看对应的'+(adv?'基础':'进阶')+'报告</button>':''}<a class="textbtn" href="#situations">做穿衣选择情境题</a><button class="textbtn" data-action="help">测试说明</button><button class="textbtn" data-action="edit">回看我的答案</button></div>`
 }
 function instructions(){
   showModal(`<h2>什么改变了你的穿衣选择？</h2>
     <p>基础测试用 27 题了解你对外形、体感、自我表达、设计含义和场合的反应，得到五字母的 32 型报告。完成任一测试后可以查看所有人格档案。</p>
-    <p>进阶版的前 27 题完全相同。可以沿用本版基础答案，再做 81 题。其中 33 题细化审美判断，可能改变你原来的分类。另 48 题了解预算、知识、关系和建议被采纳的情况。四字母后缀与五字母大类组合成 512 型。</p>
+    <p>进阶测试保留基础人格的名称、形象和前五个字母。做过基础测试就从第 28 题继续，直接做进阶测试也由前 27 题确定基础人格。</p>
+    <p>第 28 至 60 题用来解读你在不同情境里的选择，不改变人格分类。第 61 至 108 题从预算、知识、关系和建议被采纳的情况四个方面确定审美权力后缀。每个基础人格有 16 种细分，合计 512 型。</p>
     <p>按选项从左到右计 0、25、50、75、100 分。频次题按 0 到 4 次及以上分档。每个维度分别取有效回答的平均分，超过 50 取影响较大或条件较充足的一端，低于 50 取另一端。恰好 50 分由你再确认一次。</p>
-    <p>「无法判断」不计分。每个维度至少要有四分之三的题目有效。穿衣选择情境题独立计分。旧版完成记录沿用当时的题目和计分。</p>
+    <p>「无法判断」不计分。每个维度至少要有四分之三的计分题有效。首页的穿衣选择情境题独立计分。</p>
     <p>人物独白是示例，报告描述本次作答倾向，不能判定审美高低。进度和报告仅保存在当前浏览器。</p>`,'测试说明')
-}
-function startAdvanced(){
-  const base=reports.quiz
-  if(!count(drafts.advanced)&&base?.edition===questionEdition){
-    drafts.advanced={...blank(),answers:{...base.answers},index:questions.length}
-    persist()
-  }
-  go('advanced')
 }
 const actions={
   readMore:()=>{const section=$('.reading');section.focus({preventScroll:true});section.scrollIntoView({block:'start'})},
   switchReport:()=>{last=reports[last.advanced?'quiz':'advanced'];persist();go('result')},
-  advanced:startAdvanced, help:instructions, close:()=>modal.close(), list:questionList,
+  advanced:()=>go('advanced'), help:instructions, close:()=>modal.close(), list:questionList,
   back:()=>jump(Math.max(0,active().index-1)), next, finish:complete,
   catalog,
   save:async()=>{
