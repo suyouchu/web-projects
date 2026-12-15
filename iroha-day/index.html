@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<title>IROHA DAY 2027 · 本次生日，不计入总分</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23eb302a' d='M16 0L20 12H32L22 19L26 32L16 24L6 32L10 19L0 12H12Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12H21M13 4l8 8-8 8"/></symbol>
+<symbol id="diag" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4H20V19"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M4.5 16c1-4 6-4 7 0M14 10h5M14 14h4"/></symbol>
+<symbol id="star" viewBox="0 0 100 96"><path fill="currentColor" stroke="none" d="M50 0 62 36H100L69 59 81 96 50 73 19 96 31 59 0 36H38Z"/></symbol>
+<symbol id="scribble" viewBox="0 0 100 50"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.8" d="M68 4C25 2 -18 29 11 41C43 55 109 29 96 13C87 2 43 4 20 17"/></symbol>
+</defs>
+</svg>
+<header><div class="wrap nav">
+<a class="brand" href="#top" aria-label="IROHA DAY 首页"><svg><use href="#star"/></svg>IROHA DAY</a>
+<nav id="navigation">
+<a class="active" href="#top">学园首页<svg><use href="#scribble"/></svg></a>
+<a href="#news">学园公告<svg><use href="#scribble"/></svg></a>
+<button data-page="book">课程预约</button>
+<a href="#guide">活动指南<svg><use href="#scribble"/></svg></a>
+<button data-page="gift">进阶礼申请</button>
+</nav>
+<button class="desk" data-page="desk"><svg><use href="#card"/></svg>我的课桌<i hidden></i></button>
+<button class="hamb" aria-label="展开导航" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
+</div></header>
+<main>
+<section class="cover" aria-labelledby="title"><div class="wrap hero">
+<div class="copy">
+<div class="eyebrow"><b>2027</b> BIRTHDAY CAFÉ <span>✦</span> SHANGHAI</div>
+<h1 id="title">IROHA DAY</h1>
+<div class="slogan">本次生日，<strong>不计入总分<svg viewBox="0 0 248 21" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 Q69 0 242 6 Q169 5 57 18"/></svg></strong></div>
+</div>
+<div class="poster" aria-hidden="true">
+<svg class="blast"><use href="#star"/></svg>
+<img class="cover-photo" alt="" src="assets/cover.png" fetchpriority="high">
+<div class="wish">Happy<br>Birthday!
+<svg viewBox="0 0 120 65"><path d="M111 4C94 56 53 3 71 7C89 13 66 60 6 49M20 36 5 49 21 60"/></svg>
+</div>
+<svg class="doodle" viewBox="0 0 113 104"><path d="M13 95 49 5 64 95 4 35 106 46 12 96 23 74"/></svg>
+<svg class="spark"><use href="#star"/></svg>
+<svg class="seal" viewBox="0 0 148 148">
+<defs><path id="round" d="M74 74m-56 0a56 56 0 1 1 112 0a56 56 0 1 1-112 0"/></defs>
+<circle cx="74" cy="74" r="71" stroke-width="3"/><circle cx="74" cy="74" r="49" stroke-width="1.7"/>
+<text class="ring"><textPath href="#round" textLength="351">★ IROHA BIRTHDAY ★ ILLIT SCHOOL </textPath></text>
+<text x="74" y="88" text-anchor="middle" class="year">02.04</text>
+<path d="M55 44H93M55 103H93" stroke-width="2"/>
+</svg>
+</div>
+<div class="actions">
+<div class="dates">01.29<small>FRI</small><i></i>02.02<small>TUE</small></div>
+<div class="cta"><button class="primary" data-page="book">立即选课预约 <svg><use href="#arrow"/></svg></button>
+<button class="link" data-page="story">活动介绍 <svg><use href="#diag"/></svg></button></div>
+</div>
+</div></section>
+<div class="strip" aria-hidden="true"><div id="ribbon"></div></div>
+<section class="wrap section" id="news">
+<div class="heading"><h2>学园公告</h2><b>NEWS</b><button class="link" data-page="news">全部公告 <svg><use href="#arrow"/></svg></button></div>
+<div id="feed"></div>
+</section>
+<section class="wrap section" id="guide">
+<div class="heading"><h2>活动指南</h2><b>GUIDE</b></div>
+<div class="guides">
+<button data-page="story"><em>01 / STORY</em><strong>生日会退件通知</strong><img src="assets/letter.png" alt=""><svg><use href="#diag"/></svg></button>
+<button data-page="special"><em>02 / EVENT</em><strong>特别活动</strong><img src="assets/party.png" alt=""><svg><use href="#diag"/></svg></button>
+<button data-page="menu"><em>03 / MENU</em><strong>生咖菜单</strong><img src="assets/cafe.png" alt=""><svg><use href="#diag"/></svg></button>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><a href="#top" class="brand"><svg><use href="#star"/></svg>IROHA DAY</a><span>2027 · 上海  /  非官方粉丝生日企划</span><button data-page="admin">校务处 · 审核演示</button></div></footer>
+<dialog aria-labelledby="panelTitle"><div class="bar"><span id="kicker"></span><button aria-label="关闭" id="close">×</button></div><div id="panel"></div></dialog>
+</body></html>
