@@ -11,8 +11,8 @@ const key='iroha:campus:v2';
 const makeCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 let code=makeCode(),db={tickets:[],works:{},seats:[],id:'新生待注册'},canSave=true,skew=0,synced=false,revision=0;
 const name=()=>esc(db.student?.name||'新同学');
-const beikou=['','art/beikou1.png','art/beikou2.png','art/beikou3.png','art/beikou4.png','art/beikou5.png','art/beikou6.png','art/beikou7.png'];
-const tigerPic=n=>`<img class="tigerPic" src="${beikou[n]}" alt="贝扣">`;
+const beikou=['','捧花眨眼','提篮寻宝','抱着爱心','挥爪欢迎','紧张冒汗','举爪欢呼','抱枕小憩'];
+const tigerPic=n=>`<img class="tigerPic" src="art/beikou${n}.webp" alt="贝扣${beikou[n]}" width="1254" height="1254">`;
 const tip=(n,copy)=>`<div class="guideHead">${tigerPic(n)}<p>${copy}</p></div>`;
 let toastTimer;
 function toast(s){
@@ -150,7 +150,7 @@ function fade(fn){
 }
 function dialogue(speaker,copy,next,act,idx=0,total=0){
  return `<button class="talk" data-act="${act}">
- <span class="portrait">${tigerPic(total?[4,3,1][idx]:6)}</span>
+ <span class="portrait">${tigerPic(total?[4,3,2][idx]:4)}</span>
  <span class="label">${speaker}</span>
  <span class="words">${copy}</span>
  <span class="foot"><span class="steps">${Array.from({length:total},(_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('')}</span><span>${next} <em>▶</em></span></span></button>`;
@@ -321,10 +321,10 @@ function party(){
  ${btn('special','查看特别场余位')}`)
 }
 const activities={
- photo:['摄影社','把 IROHA 的经典姿势拍成一张同桌照。去摄影角挑一张参考图，选个动作自己拍，或者和朋友一起复刻。照片由你自己保存。','今天想复刻哪个姿势？',['双手托脸','脸颊比心','对镜头眨眼'],4],
- radio:['广播部','把一首想推荐给 IROHA 的歌留在放送室。贝扣会把大家的推荐交给值日生整理成歌单。','歌曲名和歌手',null,7],
+ photo:['摄影社','把 IROHA 的经典姿势拍成一张同桌照。去摄影角挑一张参考图，选个动作自己拍，或者和朋友一起复刻。照片由你自己保存。','今天想复刻哪个姿势？',['双手托脸','脸颊比心','对镜头眨眼'],1],
+ radio:['广播部','把一首想推荐给 IROHA 的歌留在放送室。贝扣会把大家的推荐交给值日生整理成歌单。','歌曲名和歌手',null,6],
  stage:['舞台研究社','从你最喜欢的 IROHA 舞台中选一个，写下舞台名或日期，把唯一的一颗星贴给它。改选会替代上一票。','★ 我最喜欢的舞台',null,6],
- lucky:['幸运小黑板','今天哪件小事，让你忍不住觉得自己特别幸运？写下它，也可以抄到现场黑板上。','我的幸运小事',null,1],
+ lucky:['幸运小黑板','今天哪件小事，让你忍不住觉得自己特别幸运？写下它，也可以抄到现场黑板上。','我的幸运小事',null,2],
  note:['国语课 · 生日纸条','如果这张纸条不用打分，你想对 IROHA 说些什么？','Dear IROHA,',null,3]
 };
 function activity(kind){
@@ -357,7 +357,7 @@ const stamps=[
 function hunt(){
  const found=db.works.hunt?.value||'',seed=parseInt(db.id.slice(-6),16);
  const wish=['今天会遇到一个同样喜欢这首歌的人。','下一张照片，记得把自己也放进去。','抬头看看，或许有一朵像贝扣的云。','把喜欢的事说出口，会得到一份小惊喜。','你来这里，就是贝扣今天的好运。'][seed%5];
- pop('LUCKY GIRL','贝扣的幸运探索',`${tip(2,'糟糕！我把 IROHA 的五枚字母磁铁弄丢了。跟着卡片上的线索，去校园找找看吧。')}
+ pop('LUCKY GIRL','贝扣的幸运探索',`${found.length===5?tip(6,'五枚字母磁铁都找到了！带上盖好章的纸卡，去领贝扣贴纸吧。'):tip(2,'贝扣的花篮里少了五枚字母磁铁。跟着卡片上的线索，去校园找找看吧。')}
  <div class="luckSlip"><b>今日幸运签　·　座位 ${String(seed%50+1).padStart(2,'0')}</b><br>${wish}<small>纪念号码，不指定实际座位</small></div>
  <div class="stampRow">${stamps.map(([letter,,,n],i)=>`<button data-act="stop:${i}" class="${found.includes(letter)?'stamped':''}" aria-label="${letter} 章 · ${found.includes(letter)?'已找到':'看线索'}">${found.includes(letter)?tigerPic(n):''}<b>${letter}</b></button>`).join('')}</div>
  <p>已找到 ${found.length} / 5　·　一天可以全部集齐</p>
@@ -435,7 +435,7 @@ function choose(d,p){
  if(input.type==='tel'&&!/^1[3-9]\d{9}$/.test(contact))return $('#error').textContent='请填写 11 位手机号。';
  change('book',{contact,d,p},()=>{
  const t=active().find(t=>t.d===d&&t.p===p);
- pop('CLASS PASS','选课成功',ticket(t)+tip(3,'回执已经夹进课本。下课后，记得来学园信箱看看。')+'<p class="fine">联网试约 · 请保存转校码以便换设备。</p><div class="choices">'+btn('transfer','我的转校码','light','')+btn('home','回到我的课桌')+'</div>')
+ pop('CLASS PASS','选课成功',ticket(t)+tip(6,'回执已经夹进课本。下课后，记得来学园信箱看看。')+'<p class="fine">联网试约 · 请保存转校码以便换设备。</p><div class="choices">'+btn('transfer','我的转校码','light','')+btn('home','回到我的课桌')+'</div>')
  })
  }
 }
@@ -458,10 +458,11 @@ function cancel(id,confirmed){
  if(!confirmed)return pop('CHANGE OF PLAN','确定取消这节课？',ticket(t)+`<div class="line">${btn('records','保留预约','link','')}${btn('yes:'+t.id,'确认取消')}</div>`);
  change('cancel',{id},records);
 }
+const reviewPose=item=>item?.status==='已通过'?6:item?.status==='已退回'?5:item?7:3;
 function gift(){
  const g=db.gift;
  pop('DUTY LOG','值日生手册 · 进阶礼',`
- ${tip(4,'放课后，和我一起把大家的心意装订成册吧。来值日簿签个名，就可以申请纪念礼。')}
+ ${tip(reviewPose(g),!g?'放课后，和我一起把大家的心意装订成册吧。来值日簿签个名，就可以申请纪念礼。':g.status==='已通过'?'申请通过啦！记得看看校务处的留言。':g.status==='已退回'?'值日簿退回来了。看看校务处的留言，改好后再交一次吧。':'值日簿已经交上去啦，贝扣陪你等回信。')}
  <p class="notice">校务处单独审核，礼物和具体领取条件待公布。申请结果不影响任何场次的预约。</p>
  ${g?`<article class="ticket"><strong>${esc(g.status)}</strong><h3>${esc(g.name)}</h3><p>${esc(g.comment||'已签名')}</p><small>${esc(g.reply||'')}</small></article>`:''}
  ${!g||g.status==='已退回'?`<form id="gift"><label>值日生签名<input maxlength="20" required value="${name()}"></label>
@@ -488,7 +489,7 @@ function checkPost(){
 function mail(){
  const m=db.post;
  if(!unlocked()){
- pop('INBOX','学园信箱',`<p class="lead">还没有新信件。</p>${m?`<p id="waiting">贝扣正沿着走廊送信。你可以先去社团逛逛，稍后回到这里。</p>`:'<p>先去教室选一节课，校务处就知道该把回信送到哪里了。</p>'}${btn(m?'board':'room',m?'去公告板':'去选课')}`);return;
+ pop('INBOX','学园信箱',`${tip(7,'信箱里静悄悄的，贝扣正抱着枕头打盹。')}${m?`<p id="waiting">回信还在路上。先去社团逛逛，稍后再回来看看吧。</p>`:'<p>先去教室选一节课，校务处就知道该把回信送到哪里了。</p>'}${btn(m?'board':'room',m?'去公告板':'去选课')}`);return;
  }
  const sms=m.channel==='短信';
  pop('INBOX','学园信箱',`<p class="fine">模拟${esc(m.channel)} · 收件人 ${esc(m.mask)} · ${new Date(m.due).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</p>
@@ -528,7 +529,7 @@ async function archive(){
  if(tag!==$('#title')||!modal.open)return;
  const entry=db.entry;
  const letter=x=>`<div class="letter"><h3>${esc(x.plan)}</h3><p>${esc(x.result)}</p><p class="sign">—— ${esc(x.name)}</p></div>`;
- pop('CLASS ALBUM','班级申报册',`<p class="lead">本次生日，不计入总分。</p><p>第 0204 号申请 · 已收到 ${total} 页</p>
+ pop('CLASS ALBUM','班级申报册',`${tip(reviewPose(entry),'本次生日，不计入总分。<br>第 0204 号申请 · 已收到 '+total+' 页')}
  ${entry?letter({...entry,name:db.student.name})+'<p class="notice">我的一页　'+esc(entry.status)+'　'+esc(entry.reply)+'</p>':''}
  ${entry?.status!=='已通过'?btn('material',entry?'修改我的一页':'提交我的一页'):''}
  <h3>同学们的答卷</h3><p class="fine">只展示已同意公开、经校务处审核的最新 100 页。</p>${pages.map(letter).join('')}${btn('archive','刷新申报册','link','')}`)
