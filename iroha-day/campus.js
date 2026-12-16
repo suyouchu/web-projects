@@ -9,7 +9,7 @@ const assets={gate:'art/gate.webp',campus:'art/campus.webp',desk:'art/desk.webp'
 const schoolOrigin='https://iroha-day-2027-campus.limitlessray128.chatgpt.site';
 const direct=location.origin===schoolOrigin||(/^localhost$|^127\.0\.0\.1$/.test(location.hostname)&&location.pathname.startsWith('/student/'));
 const endpoint=direct?'/api/campus':schoolOrigin+'/api/campus';
-const alternate=direct?'https://suyouchu.github.io/web-projects/iroha-day/':schoolOrigin+'/student/';
+const alternate=direct?'https://suyouchu.github.io/web-projects/iroha-day/?v=34':schoolOrigin+'/student/?v=34';
 const alternateLink=`<a class="link" target="_blank" rel="noopener noreferrer" href="${alternate}">${direct?'打开 GitHub 入口':'打开学生直连入口'}</a>`;
 const key='iroha:campus:v2';
 const makeCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -35,29 +35,86 @@ function connectionNotice(){
  el.hidden=synced||!connectionIssue;
  if(el.hidden){el.replaceChildren();continue}
  const draft=db.pending?(canSave?'学生证草稿已保存在本机。':'草稿仅保留在当前页面。')+'可先逛校园，恢复连接后会自动办理。':'';
- el.innerHTML=`<p>${esc(connectionIssue)}${draft}预约和提交需联网确认。</p><div>${btn('sync','重新连接','link','')}${alternateLink}</div><small>已办证的同学换入口时，请用转校码找回学籍。</small>`
+ el.innerHTML=`<p>${esc(connectionIssue)}${draft}预约和提交需联网确认。</p><div>${btn('sync','重新连接','link','')}${alternateLink}<a class="link" href="${formEndpoint}" target="_blank" rel="noreferrer">检测连接</a></div><small>已办证的同学换入口时，请用转校码找回学籍。</small>`
  }
 }
 const reconnectBox='<aside data-connection class="connection" role="status" hidden></aside>';
 function connectionFailed(e){
  synced=false;connectionIssue=e.message;paintSeats();connectionNotice()
 }
-async function call(action,body={},token=code){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),action==='register'||action==='sync'?9500:16000);
- let r,data;
+// Some embedded browsers can open the school but fail to send a Fetch request.
+// All transports use HTTPS POST bodies. Neither photos nor personal fields go in URLs.
+const formEndpoint=direct?'/admission':schoolOrigin+'/admission';
+const transportKey='iroha:connection:v1';
+let preferred=direct?'xhr':'fetch',reconnecting=null;
+try{
+ const saved=sessionStorage.getItem(transportKey);
+ if(saved==='fetch'||saved==='xhr'||(saved==='form'&&direct))preferred=saved
+}catch{}
+async function fetchRecord(payload){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
  try{
- r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...body,code:token}),signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
- data=await r.json();
- if(!data||typeof data!=='object'||(r.ok&&['sync','register'].includes(action)&&(!data.student||!data.id)))throw Error()
- }catch{
- if(navigator.onLine===false)throw new ConnectionError('当前设备已离线。');
- if(controller.signal.aborted)throw new ConnectionError('校务处响应超时。');
- if(r)throw new ConnectionError('校务处未返回有效数据（HTTP '+r.status+'）。');
- throw new ConnectionError('当前网络未能连接校务处。')
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:payload,signal:ctrl.signal,credentials:'omit',cache:'no-store'});
+  return [r.status,await r.text()]
+ }finally{clearTimeout(timer)}
+}
+function sendRecord(payload){
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();
+  xhr.open('POST',formEndpoint,true);
+  xhr.timeout=12000;
+  xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded;charset=UTF-8');
+  xhr.onload=()=>resolve([xhr.status,xhr.responseText]);
+  xhr.onerror=xhr.onabort=()=>reject(Error('network'));
+  xhr.ontimeout=()=>reject(Error('timeout'));
+  xhr.send('record='+encodeURIComponent(payload))
+ })
+}
+function nativeRecord(payload){
+ return new Promise((resolve,reject)=>{
+  const frame=document.createElement('iframe'),form=document.createElement('form'),field=document.createElement('input');
+  frame.hidden=form.hidden=true;
+  frame.name='admission'+makeCode();
+  frame.title='校务处回执';
+  form.action='/admission';form.method='post';form.target=frame.name;
+  field.name='record';field.value=payload;field.type='hidden';form.append(field);
+  const end=(err,value)=>{clearTimeout(timer);frame.onload=null;form.remove();frame.remove();if(err)reject(err);else resolve(value)};
+  const timer=setTimeout(()=>end(Error('timeout')),12000);
+  frame.onload=()=>{
+   try{
+    const doc=frame.contentDocument;
+    if(!doc)return end(Error('network'));
+    if(doc.URL==='about:blank')return;
+    end(null,[200,doc.body.textContent])
+   }catch(e){end(e)}
+  };
+  document.body.append(frame,form);
+  try{form.submit()}catch(e){end(e)}
+ })
+}
+async function call(action,body={},token=code){
+ const payload=JSON.stringify({action,...body,code:token});
+ const safe=['sync','seats','register','album'].includes(action);
+ const ways=[...new Set([preferred,'xhr','fetch',...(direct?['form']:[])])];
+ const failures=[];
+ for(const method of ways){
+  let status=0,raw,data;
+  try{
+   [status,raw]=await ({xhr:sendRecord,form:nativeRecord,fetch:fetchRecord})[method](payload);
+   data=JSON.parse(raw);
+   if(!status||!data||typeof data!=='object'||(!data.error&&!['seats','album','erase'].includes(action)&&(!data.student||!data.id)))throw Error('format')
+  }catch(err){
+   failures.push(method[0].toUpperCase()+(method==='form'?'M':'')+(status||(['timeout','AbortError'].includes(err.message)||err.name==='AbortError'?'T':'0')));
+   if(!safe||navigator.onLine===false)break;
+   continue
+  }
+  preferred=method;
+  try{sessionStorage.setItem(transportKey,method)}catch{}
+  if(status<200||status>=300||data.error)throw Error(data.error||'暂时无法同步，请重试。');
+  return data
  }
- finally{clearTimeout(timer)}
- if(!r.ok||data.error)throw Error(data.error||'暂时无法同步，请重试。');
- return data
+ const reason=navigator.onLine===false?'当前设备已离线。':'未能收到校务处回执。';
+ throw new ConnectionError(reason+'（'+failures.join(' · ')+'）')
 }
 function applyState(data,token=code,photo=db.student?.photo||''){
  const {works,student,...state}=data;
@@ -67,7 +124,15 @@ function applyState(data,token=code,photo=db.student?.photo||''){
  save();checkPost();paintSeats();connectionNotice()
 }
 let writing=false;
-async function refresh(silent=false){
+function refresh(silent=false){
+ if(!db.student||writing)return;
+ if(reconnecting&&reconnecting.token===code&&reconnecting.seq===revision)return reconnecting.promise;
+ const token=code,promise=refreshNow(silent);
+ reconnecting={token,promise,seq:revision};
+ promise.finally(()=>{if(reconnecting?.promise===promise)reconnecting=null});
+ return promise
+}
+async function refreshNow(silent){
  if(!db.student||writing)return;
  const seq=++revision,wasDraft=!!db.pending;
  try{
@@ -98,7 +163,7 @@ async function change(action,body,onDone,photo){
  const buttons=[...form.querySelectorAll('button:not(:disabled)')];buttons.forEach(x=>x.disabled=true);
  let done=false;
  try{
- const state=await call(action,body);applyState(state,code,photo);done=true
+ const state=await call(action,action==='register'&&!db.student?{...body,createOnly:true}:body);applyState(state,code,photo);done=true
  }catch(e){
  if(e instanceof ConnectionError){
   connectionFailed(e);
