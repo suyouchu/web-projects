@@ -1,4 +1,13 @@
 *{box-sizing:border-box}
+.opening,.connection{background:#fffcf4;padding:16px;border:1px solid #ae7959;border-radius:9px;color:#152b4b;box-shadow:0 4px 15px #4d240c25;font-size:14px;text-align:left}
+.opening{margin:auto;max-width:380px}
+.opening a{color:inherit;text-decoration:underline}
+.opening p+p{margin-top:12px}
+.connection{margin:16px auto 6px;max-width:540px}
+.connection div{display:flex;gap:4px 20px;flex-wrap:wrap;margin:5px 0 7px}
+.connection .link{min-height:38px}
+.connection .link:first-child{color:#ab2426}
+.connection small{display:block}
 :root{--ink:#152b4b;--red:#c8282b;--paper:#fffcf4;--serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--shadow:0 9px 30px #39110535,0 3px 4px #2f141331;--top:max(22px,env(safe-area-inset-top));--bottom:max(20px,env(safe-area-inset-bottom))}
 body{margin:0;color:var(--ink);font:16px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;background:#e9dbc2;height:100vh;height:100dvh;overflow:hidden}
 [hidden]{display:none!important}

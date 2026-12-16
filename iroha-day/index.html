@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="image" href="art/gate.webp" media="(min-aspect-ratio: 1/1)">
 <link rel="preload" as="image" href="art/portrait.webp" media="(max-aspect-ratio: 1/1)">
-<link rel="stylesheet" href="campus.css?v=32">
-<script src="campus.js?v=32" defer></script>
+<link rel="stylesheet" href="campus.css?v=33">
+<script src="campus.js?v=33" defer></script>
 </head>
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true">
@@ -39,7 +39,13 @@
 <div class="brand"><svg><use href="#bloom"/></svg><div><b>イリット学園</b><small>IROHA DAY · 2027</small></div></div>
 <nav aria-label="学园工具栏"></nav>
 </header>
-<main id="stage" tabindex="-1"><noscript>请开启 JavaScript 进入伊利特学园。</noscript></main>
+<main id="stage" tabindex="-1"><div class="opening" id="opening">
+<p>伊利特学园 · 正在打开校门…</p>
+<noscript>请在启用了 JavaScript 的浏览器中打开。</noscript>
+<p id="slow" hidden>加载时间有点长。请在手机浏览器中打开，或换一个入口试试。<br>
+<a href="https://iroha-day-2027-campus.limitlessray128.chatgpt.site/student/">学生直连入口</a>　<a href="https://suyouchu.github.io/web-projects/iroha-day/">GitHub 入口</a></p>
+</div></main>
+<script>setTimeout(function(){var el=document.getElementById('slow');if(el)el.hidden=false},7500)</script>
 <dialog aria-labelledby="title"><div id="panel"></div><button id="closeDialog" class="round" aria-label="关闭"><svg><use href="#close"/></svg></button></dialog>
 <button id="arrival" data-act="mail" hidden></button>
 <div id="status" role="status" hidden></div>

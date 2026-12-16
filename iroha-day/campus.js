@@ -6,7 +6,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const btn=(a,t,c='primary',i='arrow')=>`<button type="button" class="${c}" data-act="${a}">${t}${i?icon(i):''}</button>`;
 const round=(a,n,t)=>`<button type="button" class="round" data-act="${a}" aria-label="${t}" title="${t}">${icon(n)}</button>`;
 const assets={gate:'art/gate.webp',campus:'art/campus.webp',desk:'art/desk.webp',board:'art/board.webp',invite:'art/invite.webp',register:'art/register.webp',schedule:'art/schedule.webp',cake:'assets/cake.png',cream:'assets/cream.png',soda:'assets/soda.png'};
-const endpoint='https://iroha-day-2027-campus.limitlessray128.chatgpt.site/api/campus';
+const schoolOrigin='https://iroha-day-2027-campus.limitlessray128.chatgpt.site';
+const direct=location.origin===schoolOrigin||(/^localhost$|^127\.0\.0\.1$/.test(location.hostname)&&location.pathname.startsWith('/student/'));
+const endpoint=direct?'/api/campus':schoolOrigin+'/api/campus';
+const alternate=direct?'https://suyouchu.github.io/web-projects/iroha-day/':schoolOrigin+'/student/';
+const alternateLink=`<a class="link" target="_blank" rel="noopener noreferrer" href="${alternate}">${direct?'打开 GitHub 入口':'打开学生直连入口'}</a>`;
 const key='iroha:campus:v2';
 const makeCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 let code=makeCode(),db={tickets:[],works:{},seats:[],id:'新生待注册'},canSave=true,skew=0,synced=false,revision=0;
@@ -21,16 +25,36 @@ function toast(s){
 }
 function save(){
  if(!db.student)return;
- try{localStorage.setItem(key,JSON.stringify({code,last:db.last,student:db.student,id:db.id}));canSave=true}
- catch{canSave=false;toast('请保管好转校码，本浏览器无法保存登录。')}
+ try{localStorage.setItem(key,JSON.stringify({code,last:db.last,student:db.student,id:db.id,pending:!!db.pending}));canSave=true}
+ catch{canSave=false;toast(db.pending?'此浏览器无法保存草稿，请不要关闭页面。':'请保管好转校码，本浏览器无法保存登录。')}
+}
+class ConnectionError extends Error{}
+let connectionIssue='';
+function connectionNotice(){
+ for(const el of document.querySelectorAll('[data-connection]')){
+ el.hidden=synced||!connectionIssue;
+ if(el.hidden){el.replaceChildren();continue}
+ const draft=db.pending?(canSave?'学生证草稿已保存在本机。':'草稿仅保留在当前页面。')+'可先逛校园，恢复连接后会自动办理。':'';
+ el.innerHTML=`<p>${esc(connectionIssue)}${draft}预约和提交需联网确认。</p><div>${btn('sync','重新连接','link','')}${alternateLink}</div><small>已办证的同学换入口时，请用转校码找回学籍。</small>`
+ }
+}
+const reconnectBox='<aside data-connection class="connection" role="status" hidden></aside>';
+function connectionFailed(e){
+ synced=false;connectionIssue=e.message;paintSeats();connectionNotice()
 }
 async function call(action,body={},token=code){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),action==='register'||action==='sync'?9500:16000);
  let r,data;
  try{
  r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...body,code:token}),signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
- data=await r.json()
- }catch{throw Error('校务处未连接，请检查网络后重试。')}
+ data=await r.json();
+ if(!data||typeof data!=='object'||(r.ok&&['sync','register'].includes(action)&&(!data.student||!data.id)))throw Error()
+ }catch{
+ if(navigator.onLine===false)throw new ConnectionError('当前设备已离线。');
+ if(controller.signal.aborted)throw new ConnectionError('校务处响应超时。');
+ if(r)throw new ConnectionError('校务处未返回有效数据（HTTP '+r.status+'）。');
+ throw new ConnectionError('当前网络未能连接校务处。')
+ }
  finally{clearTimeout(timer)}
  if(!r.ok||data.error)throw Error(data.error||'暂时无法同步，请重试。');
  return data
@@ -38,37 +62,54 @@ async function call(action,body={},token=code){
 function applyState(data,token=code,photo=db.student?.photo||''){
  const {works,student,...state}=data;
  if(!student)throw Error('请重新输入转校码。');
- code=token;skew=data.now-Date.now();synced=true;
+ code=token;skew=data.now-Date.now();synced=true;connectionIssue='';
  db={...state,last:db.last,works,student:{...student,photo},gift:works.gift,entry:works.entry,note:works.note?.value||''};
- save();checkPost();paintSeats()
+ save();checkPost();paintSeats();connectionNotice()
 }
 let writing=false;
 async function refresh(silent=false){
  if(!db.student||writing)return;
- const seq=++revision;
+ const seq=++revision,wasDraft=!!db.pending;
  try{
- const data=await call('sync');
+ const {name,subject,club}=db.student;
+ const data=wasDraft?await call('register',{name,subject,club,createOnly:true}):await call('sync');
  if(seq===revision){
  const prevGift=db.gift?.status,prevEntry=db.entry?.status,prevTickets=JSON.stringify(db.tickets);
  applyState(data);
- if(modal.open&&$('#title')?.textContent==='我的预约'&&prevTickets!==JSON.stringify(db.tickets))records();
+ if(wasDraft){
+  if(screen==='issued')drawCard();
+  if(modal.open&&$('#pendingTransfer'))transfer();
+  toast('已连上校务处，学生证办理成功。')
+ }
+ if(modal.open&&$('#title')?.textContent==='我的预约'&&($('#panel [data-connection]')||prevTickets!==JSON.stringify(db.tickets)))records();
  if(modal.open&&$('#title')?.textContent==='值日生手册 · 进阶礼'&&!$('#gift')&&prevGift!==db.gift?.status)gift();
- if(!silent)toast('已同步最新记录。');
+ if(!silent&&!wasDraft)toast('已同步最新记录。');
  else if(prevGift&&prevGift!==db.gift?.status)toast('进阶礼有新结果，请查看值日生手册。');
  else if(prevEntry&&prevEntry!==db.entry?.status)toast('申报材料有新结果，请查看学园信箱。')
  }
  }catch(e){
- if(seq===revision){synced=false;paintSeats();if(!silent)toast(e.message)}
+ if(seq===revision){connectionFailed(e);if(!silent)toast(e.message)}
  }
 }
 async function change(action,body,onDone,photo){
+ if(db.pending&&action!=='register')return toast('学生证尚未同步，本次操作未提交。请重新连接后再试。')
  if(writing)return;writing=true;revision++;
  const currentScreen=screen,title=$('#title'),form=modal.open?panel:stage;
  const buttons=[...form.querySelectorAll('button:not(:disabled)')];buttons.forEach(x=>x.disabled=true);
  let done=false;
  try{
  const state=await call(action,body);applyState(state,code,photo);done=true
- }catch(e){toast(e.message)}
+ }catch(e){
+ if(e instanceof ConnectionError){
+  connectionFailed(e);
+  if(action==='register'&&(!db.student||db.pending)&&screen===currentScreen){
+   db={...db,student:{...body,photo},id:'待联网确认',pending:true};
+   save();issued();return
+  }
+  if(action==='register'&&$('#photoMsg'))$('#photoMsg').textContent='修改尚未确认，请重新连接后再提交。';
+  toast(e.message+(action==='book'?'预约结果未知，请先查看「我的预约」。':'未收到确认，请重连后核对。'))
+ }else toast(e.message)
+ }
  finally{writing=false;buttons.forEach(x=>x.disabled=false);paintSeats()}
  if(done&&screen===currentScreen&&title===$('#title'))onDone?.();
  if(!done&&db.student)refresh(true)
@@ -76,9 +117,14 @@ async function change(action,body,onDone,photo){
 function submitWork(kind,content,done){return change('submit',{kind,content},done)}
 const prettyCode=()=>code.toUpperCase().match(/.{4}/g).join('-');
 function transfer(){
+ if(db.pending){
+ pop('TRANSFER','学生证等待同步',`<div id="pendingTransfer">${tip(7,'办证资料还在本机，连上校务处后就能领取转校码。')}${reconnectBox}</div>`);
+ connectionNotice();return
+ }
  pop('TRANSFER','转校手续',`${tip(4,'我是贝扣。用转校码就能在另一台设备上找回学生证、预约和申报记录。照片只留在原设备。')}
  ${db.student?`<details><summary>查看我的转校码</summary><code class="transfer">${prettyCode()}</code>${btn('copy','复制转校码','link','')}<p class="notice">持码者可以查看和修改个人记录，请勿截图公开。</p></details>`:''}
  <form id="transfer"><label>在此输入已有的转校码<input id="pin" required maxlength="56" placeholder="粘贴转校码" autocomplete="off" spellcheck="false"></label><button class="primary">找回学籍</button></form>
+ <div id="transferProblem" class="connection" role="alert" hidden></div>
  ${db.student?`<hr><p class="fine">退出前请先保存转校码，退出后会清除本机照片。</p>${btn('signout','退出当前学籍','link','')}`:''}`);
  $('#transfer').onsubmit=async e=>{
  e.preventDefault();
@@ -88,7 +134,12 @@ function transfer(){
  const form=e.target;form.querySelector('button').disabled=true;
  try{const data=await call('sync',{},token);if(!form.isConnected||!modal.open)return;
  revision++;applyState(data,token,token===code?db.student?.photo||'':'');home();toast('欢迎回来，'+db.student.name+'！')}
- catch(err){toast(err.message)}finally{form.querySelector('button').disabled=false}
+ catch(err){
+ if(form.isConnected){
+ const box=$('#transferProblem');box.hidden=false;
+ box.innerHTML=`<p>${esc(err.message)}</p>${err instanceof ConnectionError?alternateLink:''}`
+ }
+ }finally{form.querySelector('button').disabled=false}
  }
 }
 async function copyCode(){try{await navigator.clipboard.writeText(prettyCode());toast('转校码已复制，请妥善保管。')}catch{toast('请长按上方转校码复制。')}}
@@ -141,6 +192,7 @@ function render(where,bg,html){
  screen=where;document.body.dataset.scene=where;
  scene.style.backgroundImage=`url("${assets[bg]}")`;
  stage.innerHTML=html;stage.scrollTop=0;stage.focus({preventScroll:true});toolbar();
+ connectionNotice();
  if(db.student&&['campus','board','room','home'].includes(where)){db.last=where;save()}
 }
 function fade(fn){
@@ -178,8 +230,9 @@ function map(){
  clearTimeout(chapterTimer);
  pop('SCHOOL GUIDE','学园手册',`<div class="guideHead">${tigerPic(3)}<div><b>本次生日，不计入总分</b><p>上海 · 2027.01.29 — 02.02</p></div></div>
  <div class="links">${[['intro','重温序章'],['invite','入学通知书'],['card',db.student?'我的学生证':'办理学生证'],['transfer',db.student?'我的转校码':'转校码登录'],...(db.student?[['campus','走进校园'],['board','教学楼公告板'],['room','去教室选课'],['home','我的课桌'],['gift','值日生纪念礼'],['mail','学园信箱'],['note','生日纸条'],['hunt','幸运探索集章'],['clubs','常驻社团']]:[])].map(([a,t])=>btn(a,t,'item')).join('')}</div>
- <p class="fine">IROHA DAY · 联网试约。已提交的内容同步至校务处，照片仅在本机保存。</p>
+ <p class="fine">IROHA DAY · 联网试约。已提交的内容同步至校务处，照片仅在本机保存。</p>${db.student?reconnectBox:''}
  <div class="line">${btn('rules','到场须知','link','')}${db.student?btn('sync','刷新云端记录','link',''):''}</div>`);
+ connectionNotice()
 }
 modal.addEventListener('close',()=>{if(screen==='intro'&&!modal.open){clearTimeout(chapterTimer);chapterTimer=setTimeout(()=>intro(introIndex+1),5200)}if(!modal.open){if(screen==='arrival')card();checkPost()}});
 
@@ -197,7 +250,7 @@ function card(edit=false){
  <div id="adjust" hidden><label>缩放 <input type="range" aria-label="头像大小" min="1" max="3" step=".02" value="1"></label><small>拖动照片调整位置</small></div>
  <div id="photoMsg" role="alert"></div></div>
  <form id="issue">${fields.map(([f,t,p])=>`<label>${t}<input type="text" id="${f}" required maxlength="${f==='name'?12:14}" placeholder="${p}" value="${esc(s?.[f]??(f==='name'?'':p))}"></label>`).join('')}
- <p class="fine">昵称和学籍将同步至校务处。照片可选，仅本机保存。请用测试资料。</p><button class="primary" id="seal">领取学生证 ${icon('arrow')}</button></form></div><div class="choices">${btn('transfer',db.student?'查看转校码':'已有学生证？用转校码登录','link','')}</div></div>`);
+ <p class="fine">昵称和学籍同步至校务处，照片仅留本机。断线时暂存新生草稿，联网后自动重试。请用测试资料。</p><button class="primary" id="seal">领取学生证 ${icon('arrow')}</button></form></div><div class="choices">${btn('transfer',db.student?'查看转校码':'已有学生证？用转校码登录','link','')}</div></div>`);
  raw=null;zoom=1;offset=[0,0];loadSequence++;
  const seal=$('#seal'),label=seal.innerHTML;
  let loadingBase=true,loadingPhoto=false;
@@ -213,7 +266,8 @@ function card(edit=false){
  for(const [f] of fields){
  const el=$('#'+f);if(!el.value.trim()){el.value='';el.reportValidity();return}data[f]=el.value.trim()}
  if(loadingBase||loadingPhoto||!cardBase.naturalWidth){toast('学生证正在准备，请稍后再试');return}
- change('register',data,issued,raw?photoCrop().toDataURL('image/jpeg',.92):'');
+ seal.textContent='正在连接校务处…';
+ change('register',data,issued,raw?photoCrop().toDataURL('image/jpeg',.92):'').finally(()=>{if(seal.isConnected)cardReady()});
  };
  $('#file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
@@ -271,7 +325,7 @@ function drawCard(){
 }
 function issued(){
  ++loadSequence;raw=null;offset=[0,0];zoom=1;
- render('issued','campus',`<div class="issued"><canvas id="idcard" width="1578" height="996" aria-label="我的学生证"></canvas>
+ render('issued','campus',`<div class="issued"><canvas id="idcard" width="1578" height="996" aria-label="我的学生证"></canvas>${reconnectBox}
  <div class="choices">${btn('edit','修改','light','')}${btn('transfer','转校码','light','')}${btn('download','下载学生证','light','down')}${btn(db.last==='home'?'home':'campus',db.last==='home'?'回到课桌':'进入校园')}</div></div>`);
  $('[data-act=download]').disabled=true;prepareCard().then(()=>{if($('[data-act=download]'))$('[data-act=download]').disabled=!cardBase.naturalWidth});
 }
@@ -355,7 +409,7 @@ const stamps=[
  ['A','学园摄影角','跟着参考图复刻 IROHA 的拍照姿势，留下你的校园纪念照。',1,'photo','挑一个姿势']
 ];
 function hunt(){
- const found=db.works.hunt?.value||'',seed=parseInt(db.id.slice(-6),16);
+ const found=db.works.hunt?.value||'',seed=parseInt((db.pending?code:db.id).slice(-6),16);
  const wish=['今天会遇到一个同样喜欢这首歌的人。','下一张照片，记得把自己也放进去。','抬头看看，或许有一朵像贝扣的云。','把喜欢的事说出口，会得到一份小惊喜。','你来这里，就是贝扣今天的好运。'][seed%5];
  pop('LUCKY GIRL','贝扣的幸运探索',`${found.length===5?tip(6,'五枚字母磁铁都找到了！带上盖好章的纸卡，去领贝扣贴纸吧。'):tip(2,'贝扣的花篮里少了五枚字母磁铁。跟着卡片上的线索，去校园找找看吧。')}
  <div class="luckSlip"><b>今日幸运签　·　座位 ${String(seed%50+1).padStart(2,'0')}</b><br>${wish}<small>纪念号码，不指定实际座位</small></div>
@@ -390,7 +444,7 @@ function paintSeats(){
  const mine=active().find(t=>t.d===d&&t.p===p),count=left(d,p);
  el.className=[mine?'mine':count<=5?'low':'',special(d,p)?'partyCell':''].join(' ');
  el.disabled=!synced||(!mine&&!count);
- const text=(!synced?'同步中':mine?'已预约':count?'余 '+count+' 席':'已约满');
+ const text=(!synced?(connectionIssue?'待联网':'同步中'):mine?'已预约':count?'余 '+count+' 席':'已约满');
  el.innerHTML=(special(d,p)?'<em>切蛋糕</em>':'')+text;
  el.setAttribute('aria-label',days[d]+' '+periods[p]+' '+lesson(d,p)+' '+text)
  });
@@ -408,7 +462,7 @@ function table(){
  <button class="extra row7" data-act="party">1 月 31 日 15:00　·　生日特别场说明</button>
  <button class="extra row8" data-act="gift">值日生手册　·　申请进阶礼</button></div>
  <div class="choices">${btn('board','公告板','light','back')}${btn('home','我的课桌')}</div>
- <button class="caption" data-act="sync" id="syncState"></button></div>`);
+ <button class="caption" data-act="sync" id="syncState"></button>${reconnectBox}</div>`);
  paintSeats();refresh(true)
 }
 function ticket(t,controls=false){
@@ -444,14 +498,15 @@ const unlocked=()=>!!db.post&&Date.now()+skew>=db.post.due;
 function home(){
  render('home','desk',`<div class="onDesk">
  <div class="objects">${[['table','時間割表','选课预约'],['records','履修記録','我的预约'],['mail','学園通信','学园信箱'],['gift','当番日誌','进阶礼'],['hunt','幸運手帖','探索集章']].map(([a,ja,zh],i)=>`<button class="object ob${i}" data-act="${a}"><i>${ja}</i><b>${zh}</b></button>`).join('')}</div>
- <div class="choices">${btn('board','公告板','light','back')}${btn('card','学生证','light','card')}${btn('clubs','常驻活动','light','')}</div></div>`);
+ <div class="choices">${btn('board','公告板','light','back')}${btn('card','学生证','light','card')}${btn('clubs','常驻活动','light','')}</div>${reconnectBox}</div>`);
  checkPost();
 }
 function records(){
  const past=db.tickets.filter(t=>t.cancelled);
- pop('COURSE RECORD','我的预约',`${active().map(t=>ticket(t,true)).join('')||'<p>课本还没有夹进回执。去选一节课，和 IROHA 做同学吧。</p>'}
+ pop('COURSE RECORD','我的预约',`${synced?active().map(t=>ticket(t,true)).join('')||'<p>课本还没有夹进回执。去选一节课，和 IROHA 做同学吧。</p>':reconnectBox}
  ${past.length?`<details><summary>已取消的预约（${past.length}）</summary>${past.map(t=>ticket(t)).join('')}</details>`:''}
  <p class="fine">联网试约 · 仅用于测试。</p>${btn('table','打开选课表')}`);
+ connectionNotice()
 }
 function cancel(id,confirmed){
  const t=active().find(t=>t.id===id);if(!t)return;
@@ -565,7 +620,10 @@ async function start(){
  let old;
  try{old=JSON.parse(localStorage.getItem(key))}catch{}
  if(!old?.code||!old.student){intro();return}
- code=old.code;db.student=old.student;db.last=old.last;db.id=old.id;
+ code=old.code;db.student=old.student;db.last=old.last;db.id=old.id;db.pending=!!old.pending;
+ if(db.pending){
+ connectionIssue='正在连接校务处。';issued();refresh(true);return
+ }
  const last=['campus','board','room','home'].includes(db.last)?db.last:'home';
  render('loading','gate','<div class="caption">贝扣正在翻找你的课本…</div>');
  $('nav [data-act=map]').disabled=true;
@@ -577,6 +635,8 @@ async function start(){
  if(!modal.open&&(location.hash==='#post'||(unlocked()&&!db.opened)))mail()
 }
 addEventListener('hashchange',()=>{if(location.hash==='#post'&&db.student)mail()});
+addEventListener('online',()=>refresh(true));
+addEventListener('offline',()=>connectionFailed(new ConnectionError('当前设备已离线。')));
 addEventListener('storage',e=>{if(e.key===key&&(!e.newValue||JSON.parse(e.newValue).code!==code))location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh(true);checkPost()}});
 setInterval(checkPost,1000);
