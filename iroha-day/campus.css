@@ -68,7 +68,7 @@ nav{pointer-events:auto}
 .envelope{width:100%;margin:auto;display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vh,35px);flex-direction:column;animation:appear .7s both}
 .sheet,.issued,.boardScene,.registration,.tableScene{margin:auto;display:block}
 .sheet{position:relative;width:min(92vw,1040px,114vh);box-shadow:var(--shadow);margin:0;container-type:inline-size;rotate:-1deg}
-.sheet img,.savePic,canvas{width:100%;display:block}
+.sheet img,.savePic,canvas{width:100%;display:block;height:auto}
 .sheet span,.sheet b{position:absolute;top:38%;font:bold 1.75cqw/1.6 var(--serif);left:29%;width:20%;white-space:nowrap}
 .sheet b{left:55%;width:21%;overflow:hidden}
 .letterCTA{padding:12px 28px;letter-spacing:.09em;animation:bob 2.2s infinite}
@@ -368,7 +368,7 @@ dialog #status{position:sticky;inset:auto 0 10px;translate:none;margin:0 auto 12
 .sheet5 b{font-size:2.27cqw}
 .sheet5 .cakepic{height:42%;max-width:88%;object-fit:contain;scale:1.75;pointer-events:none}
 @media(max-width:720px){
- .boardScene{width:min(95vw,57dvh);min-width:min(94vw,350px)}
+ .boardScene{width:min(100%,57dvh);min-width:min(100%,350px)}
  .flyer{padding:3.6cqw 1.3cqw 1.4cqw;gap:.69cqw}
  .flyer:before{inset:1.2cqw}
  .flyer .magnet{font-size:7.45cqw;top:-4cqw;left:44%;width:8cqw;-webkit-text-stroke:.14cqw #fff9e5}
@@ -401,4 +401,126 @@ dialog #status{position:sticky;inset:auto 0 10px;translate:none;margin:0 auto 12
  .guideHead .tigerPic{width:clamp(60px,18vw,76px);height:auto}
  .clubRow b{font-size:14px}
  .clubRow span{max-width:39%}
+}
+
+/* The native language picker stays usable inside the dialog's top layer. */
+.langPick{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;height:46px;min-width:78px;padding:0 14px;border-radius:30px;background:var(--paper);color:var(--ink);border:1px solid #1d34554f;box-shadow:0 3px 10px #28162224;font:700 14px/1.25 system-ui,sans-serif;white-space:nowrap}
+.langPick svg{height:19px;width:19px;color:var(--red);stroke-width:1.7}
+.langPick:after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-1px) rotate(45deg);margin-left:2px}
+.langPick:focus-within{outline:2px solid var(--red);outline-offset:2px}
+.langPick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;appearance:none;font:16px system-ui,sans-serif}
+.panelHeader{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 8px;padding:17px 14px 9px 26px;background:var(--paper)}
+#sectionName{flex:1;min-width:0;letter-spacing:.09em}
+#panelLang{display:flex}
+#panelLang .langPick{height:34px;min-width:72px;padding:0 10px;font-size:13px;box-shadow:none}
+#closeDialog{position:static;flex:none}
+#panel{padding-top:3px}
+#title{margin-top:5px}
+.head span[data-copy]{white-space:pre-line}
+.paperLabel{display:none}
+.envelope:after{display:none}
+.noticeCaption{background:#122849e6;border:1px solid #ffffff8c;box-shadow:0 3px 10px #28162225;display:none;color:white;border-radius:6px;font-size:14px;line-height:1.65;padding:9px 17px;text-align:center}
+.noticeCaption span,.noticeCaption strong{display:block}
+html:lang(en) .noticeCaption,html:lang(ko) .noticeCaption{display:block}
+html:lang(en) .words,html:lang(ko) .words{letter-spacing:0;line-height:1.6;text-wrap:pretty}
+:is(html:lang(en),html:lang(ko)) .birthdayName{margin-left:.25em}
+html:lang(ko){--serif:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+html:lang(ja){--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+html:lang(en){--serif:Georgia,"Times New Roman",serif}
+html:lang(en) :is(.primary,.light,.letterCTA,.link,.words){letter-spacing:normal}
+html:lang(en) .words{font-family:Georgia,serif}
+html:lang(en) .sheet .summary{letter-spacing:0}
+html:not(:lang(zh)) .links .item{gap:5px;text-align:left;line-height:1.35}
+.links{grid-template-columns:repeat(2,minmax(0,1fr))}
+html:not(:lang(zh)) .clubRow b{flex:1;line-height:1.45}
+.clubRow>span>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(:lang(zh)) .ticket strong{position:static;float:right;margin:-3px -3px 5px 4px;display:block;font-size:13px}
+.ticket h3{clear:both}
+.ticket>small{overflow-wrap:anywhere}
+html:not(:lang(zh)) .stamp{position:static;width:fit-content;margin:8px 0 10px auto}
+.line,.lower{flex-wrap:wrap}
+.langPick,label.langPick{margin:0}
+html:lang(en) .flyer .tag{letter-spacing:.04em}
+html:lang(en) .flyer b{letter-spacing:0}
+html:lang(en) .flyer .summary{line-height:1.12}
+html:not(:lang(zh)) .sheet5 .cakepic{scale:1.45}
+.object{min-width:0}
+.object b{line-height:1.3;overflow-wrap:anywhere}
+html:not(:lang(zh)) .object b{padding:3px 5px}
+@media(min-width:721px){
+ :is(html:lang(en),html:lang(ko)) .paperLabel,
+ :is(html:lang(en),html:lang(ko)) .head b:before{display:grid;place-items:center;background:#fff6ee;margin:2px;line-height:1.15;font:700 1.59cqw/1.15 var(--serif);grid-column:2}
+ :is(html:lang(en),html:lang(ko)) .head b{display:grid;align-self:stretch;padding:0}
+ :is(html:lang(en),html:lang(ko)) .head b:before{content:attr(data-label);grid-column:1;font-size:2.12cqw}
+ .paperLabel.rollCall{grid-row:3}
+ .paperLabel.lunchBreak{grid-row:8}
+ .paperLabel.homeroom{grid-row:11}
+ .paperLabel.duty{grid-row:12}
+ :is(html:lang(en),html:lang(ko)) .paperLabel:is(.className,.studentName){position:absolute;grid-column:auto;left:4.6%;top:7.9%;width:6%;height:4.7%;margin:0;background:#fffdfa}
+ :is(html:lang(en),html:lang(ko)) .paperLabel.studentName{left:74.6%;width:5.3%}
+ :is(html:lang(en),html:lang(ko)) .timetable:before{content:attr(data-label);position:absolute;top:3%;left:34%;width:32%;height:9.5%;display:grid;place-items:center;background:#fffdfa;color:#c72826;font:700 3.95cqw/1 var(--serif)}
+ html:lang(en) .flyer b{font-size:2.04cqw}
+ html:lang(en) .sheet1 b{font-size:1.74cqw}
+ html:lang(en) .sheet2 b{font-size:2.6cqw}
+ html:lang(en) .sheet3 b{font-size:1.98cqw}
+ html:lang(en) .sheet5 b{font-size:1.88cqw}
+ html:not(:lang(zh)) .sheet4 .tag{display:none}
+ html:lang(ko) .sheet5 b{font-size:1.9cqw}
+ html:not(:lang(zh)) .r button{font-family:system-ui,sans-serif;font-size:1.65cqw}
+ html:not(:lang(zh)) .timetable .r .partyCell{font-size:1.45cqw}
+ html:not(:lang(zh)) .extra{font-size:1.78cqw}
+ html:lang(en) .envelope,html:lang(ko) .envelope{gap:14px}
+ :is(html:lang(en),html:lang(ko)) .sheet{width:min(92vw,1040px,96dvh)}
+}
+@media(max-width:720px){
+ .langPick{height:36px;padding:0 9px;gap:4px;font-size:13px;min-width:65px}
+ .langPick svg{width:16px;height:16px}
+ .panelHeader{padding:13px 7px 8px 12px;gap:8px}
+ #sectionName{line-height:1.3}
+ .timetable:before,.head b:before{content:attr(data-label)}
+ .noticeCaption{display:block;max-width:92%;font-size:13px}
+ .envelope{gap:17px}
+ html:lang(en) .object b{font-size:12px}
+ html:lang(en) .sheet5 b{font-size:4cqw}
+ html:lang(en) .flyer .summary{font-size:2.88cqw}
+ html:lang(en) .sheet4 .summary{font-size:2.6cqw}
+ html:lang(ko) .sheet5 b{font-size:4cqw}
+ html:not(:lang(zh)) .r button{font-family:system-ui,sans-serif;font-size:3.03cqw;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere}
+ html:not(:lang(zh)) .r button.partyCell{font-size:2.92cqw}
+ html:not(:lang(zh)) .head span{font-family:system-ui,sans-serif}
+ html:not(:lang(zh)) .extra{font-size:3.44cqw;line-height:1.32;padding:6px}
+ html:lang(en) .advice{font-family:system-ui,sans-serif;font-size:3cqw;letter-spacing:-.02em}
+ .advice{padding:3px 2px;line-height:1.35}
+ html:not(:lang(zh)) .caption{font-size:12px;line-height:1.4;padding:6px 10px}
+ .ticket h3{font-size:14px}
+ html:not(:lang(zh)) .clubRow span{max-width:34%}
+ html:not(:lang(zh)) .clubRow>span>span{max-width:100%}
+ .guideHead>*:last-child{min-width:0}
+}
+@media(max-width:430px){
+ header{inset-inline:10px}
+ .brand{padding:7px 12px}
+ .brand svg{display:none}
+ nav{gap:5px}
+ .pill{padding:0 9px}
+ .pill svg{display:none}
+ .langPick{min-width:57px}
+}
+@media(max-width:369px){
+ .brand{padding:7px 8px}
+ .brand b{font-size:13px}
+ .brand small{font-size:6.5px}
+ header{inset-inline:7px}
+ .langPick{padding:0 7px}
+ nav .langPick svg{display:none}
+ nav .pill{padding:0 7px}
+ nav{gap:4px}
+ nav .pill,nav .round,nav .langPick{height:34px}
+ nav .round{width:34px}
+ .modes{gap:7px}
+ .object i{font-size:12px}
+ .object b{max-width:100%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .noticeCaption,html:lang(en) .noticeCaption,html:lang(ko) .noticeCaption{display:none}
 }
