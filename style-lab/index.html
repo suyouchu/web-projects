@@ -1251,8 +1251,25 @@ body[data-page=home] .j-cover{width:min(91%,1260px,142vh);margin:auto;position:r
 
 
 .j-lead br{display:none}
+.j-colophon+.ticker{width:100%;flex:none}
+html:not(.calm) .j-colophon+.ticker div{animation-duration:112.5s}
+html:not(.calm) .j-colophon+.ticker:hover div{animation-play-state:paused}
 .j-story:focus{outline:none}
 @media(max-width:760px){.j-cover .j-lead{max-width:none}.j-lead br{display:block}}
+
+
+@media(min-width:761px) and (max-height:990px){
+ body[data-page=home] .j-cover{padding:0 0 1.5vh}
+ .j-cover .lineup{margin-top:4.7vh}
+ .j-colophon{padding-block:11px}
+}
+@media(min-width:761px) and (max-height:830px){
+ .j-cover h1{font-size:min(9vw,10.5vh)}
+ .j-whisper{min-height:5.7vh}
+ .j-cover .j-lead{margin-bottom:13px}
+ .j-extra{margin-top:8px}
+ .j-start{padding-block:12px}
+}
 
 </style>
 </head>
@@ -3329,6 +3346,8 @@ const research=(()=>{
     <div class="j-extra">${ctx.r&&next!=='result'?'<a href="#result">先看已有报告</a>':next==='result'?'<a href="#quiz">重新测试</a>':'<a href="#advanced">进阶版 · 108 题</a>'}</div>
    </div>
    <div class="j-colophon"><span>STYLE INDEX　/　32</span><nav><a href="#pair">测逛街搭子 ↗</a><a href="#wall">调研展墙 ↗</a>${ctx.r?'<a href="#advanced">进阶测试 ↗</a>':''}</nav><span>衣服挑人　/　VOL. 03</span></div>`)
+  const ticker='钱包拥有最终解释权　✳　请勿过度解读他人眼神　✳　本人意见仅供参考　✳　今日穿搭仍需审批　✳　试衣间内禁止自我攻击　✳　'.repeat(5)
+  root.insertAdjacentHTML('beforeend',`<div class="ticker" aria-hidden="true"><div><span>${ticker}</span><span>${ticker}</span></div></div>`)
   ctx.runway(get('.lineup'),voices)
  }
  function guide(){
