@@ -359,6 +359,144 @@ dialog:has(.catalog){max-width:min(940px,94%)}
  .record-top{padding:10px}
  .record-actions>*{font-size:11px}
 }
+
+/* Fitting room */
+.stamp,.collection{display:inline-flex;align-items:center;gap:12px;font:700 12px/1.4 var(--mono);letter-spacing:.05em}
+.stamp{background:var(--accent);padding:4px 10px;gap:7px}
+.stamp:before{content:'';width:6px;height:6px;border:1px solid;border-radius:50%;background:white}
+.cover{padding-block:clamp(20px,3vh,60px)}
+.cover h1{margin-top:12px;font-size:clamp(52px,min(9vw,11vh),132px)}
+.cover mark{color:inherit;background:linear-gradient(transparent 68%,var(--accent) 68% 91%,transparent 91%)}
+.lineup{margin:clamp(26px,4vh,55px) 3% 16px}
+.lineup a{transform-origin:center bottom;transition:transform .25s,filter .25s,opacity .25s}
+.lineup a.spot{transform:scale(1.13);z-index:1}
+.lineup:has(.spot) a:not(.spot){filter:grayscale(1);opacity:.52}
+.feedback{margin:0 auto clamp(18px,3vh,44px)}
+.feedback span{display:inline-block;background:var(--ink);color:white;padding:6px 13px;font-size:14px;position:relative;transform:rotate(-1deg)}
+.feedback span:before{content:'';position:absolute;top:-7px;left:48%;border:8px solid transparent;border-top:none;border-bottom-color:var(--ink)}
+.cover .doors{margin-top:17px}
+.cover p{margin-top:5px}
+.question{max-width:850px}
+.bands{display:flex;gap:6px;margin:15px 0}
+.band{flex:1;font:12px/1.8 var(--headline);color:var(--muted)}
+.band.now{font-weight:bold;color:var(--ink)}
+.band i,.band b{display:block;height:5px;background:#eee}
+.band.now i{background:var(--accent)}
+.band b{background:var(--ink)}
+.chapter-title{font-weight:bold;font-size:15px}
+.chapter-title b{background:var(--accent);padding:3px 6px;font-size:12px}
+.question-box{border:0;border-radius:0;padding:clamp(28px,5vh,64px) 0 8px;max-width:690px}
+.question-box h1{font-size:clamp(18px,2vw,27px);line-height:1.55}
+.swatches{display:flex;gap:24px;justify-content:center;margin:0 auto 20px}
+.swatches figure,.trial-art figure{text-align:center;font-size:12px}
+.swatches svg,.trial-art svg{display:block;width:clamp(105px,18vh,182px);margin:0 auto 5px}
+.question-box:after,.choices:before,.choices button:before{display:none}
+.choices{gap:8px;padding:0;margin:25px 0 14px}
+.choices button{margin:0;border:1px solid #aaa;padding:14px 3px;font-size:15px}
+.choices button:hover:not([aria-pressed=true]){background:#f6f6f3;border-color:var(--ink)}
+.choices button[aria-pressed=true]{background:var(--accent);border-color:var(--ink)}
+.autosave{text-align:center;font-size:12px;color:var(--muted)}
+.question-nav{margin-top:24px}
+.tiebreak button{border:1px solid;background:white;padding:11px;margin:8px 6px 0 0}
+.tiebreak button[aria-pressed=true]{background:var(--accent)}
+body[data-page=result] .dossier{grid-template-columns:34% minmax(0,1fr);max-width:1080px;--spread:clamp(330px,45vh,430px);padding:34px 0}
+body[data-page=result] .record{grid-template-rows:auto}
+body[data-page=result] .strap{background:var(--ink);color:var(--accent)}
+body[data-page=result] #lower{max-width:1080px}
+.summary-code{padding:15px 22px;background:var(--accent);font-size:14px;line-height:1.7}
+.proof .stamp{margin-bottom:10px}
+body[data-page=result] .proof{border-top:0;padding:0 0 35px}
+.proof>div p{padding-left:14px;border-left:2px solid var(--ink);line-height:1.85}
+.proof strong{display:table;background:var(--accent);padding:1px 6px}
+.pair{margin:0 0 28px;border:0;padding:22px;background:var(--stock);line-height:1.9;font-size:14px}
+.pair p:last-child{font-size:13px;color:var(--muted)}
+body[data-page=result] .profiles{border-top:1px solid var(--line);padding:28px 0 32px;column-gap:7%}
+.radar{width:min(100%,360px);margin:20px auto;display:block;font:600 13px var(--headline)}
+.ruler{margin:27px 0}
+.ruler>div{display:flex;justify-content:space-between;font-size:15px}
+.ruleline{margin:14px 6px;height:8px;background:repeating-linear-gradient(90deg,#999 0 1px,transparent 1px 5%);border-bottom:1px solid;position:relative}
+.ruleline i{position:absolute;bottom:-7px;transform:translateX(-50%);width:15px;height:15px;border:1px solid;background:var(--accent);border-radius:50%}
+.forward{background:var(--stock);padding:clamp(18px,3vw,42px);align-self:center;display:grid;gap:18px;line-height:1.9}
+.forward small{color:var(--muted);font-size:12px}
+.context{margin:0;padding-bottom:28px}
+.lab{max-width:1080px;margin:0 auto;padding:5px 0 28px}
+.lab-top,.explore{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:28px;border-top:1px solid;margin-bottom:18px;flex-wrap:wrap}
+.lab-top small{color:var(--muted);font-size:12px}
+.lab h2{font-size:clamp(23px,3vw,36px);letter-spacing:-.04em;margin-bottom:16px}
+.lab p{line-height:1.85;font-size:15px}
+.trial{display:grid;grid-template-columns:1fr 1.22fr;gap:5%;margin:24px 0;align-items:center}
+.trial-art,.simulation{padding:30px;background:#f5f5f2}
+.trial-art{display:grid;justify-items:center;gap:16px}
+.trial-art b{font-size:18px}
+.trial-art figcaption{display:none}
+.trial-form>p:first-child{margin-bottom:10px}
+.vote{display:flex;align-items:center;gap:6px;padding:8px 0;font-size:14px}
+.vote b{width:5em}
+.vote button{flex:1;padding:10px 0;border:1px solid #aaa;background:white}
+.vote button:hover{border-color:var(--ink)}
+.vote button[aria-pressed=true]{background:var(--accent);border-color:var(--ink);font-weight:bold}
+.lab .vote-result{font-size:14px;margin-top:12px;font-weight:bold}
+.simulation p{margin-top:12px}
+.explore .related{width:min(100%,390px);margin-top:0}
+.explore .sibling{padding:0}
+.explore .look{height:110px;width:66px;margin:8px auto}
+body[data-page=lab] .lab-top:first-child{border:0}
+body[data-page=lab] #lower .actions{justify-content:center}
+@media(max-width:760px){
+ .collection{font-size:11px}
+ .cover h1{font-size:11.6vw;margin-top:20px}
+ .lineup{margin:38px 0 13px}
+ .feedback{margin-bottom:32px}
+ .feedback span{font-size:13px}
+ .cover .doors{gap:10px 14px}
+ .cover .doors .indexLink{font-size:12px}
+ .question{padding:16px 0}
+ .bands{margin:9px 0}
+ .band{font-size:11px}
+ .chapter-title{font-size:13px}
+ .question-box{padding:23px 0 4px}
+ .question-box h1{text-align:left;text-wrap:pretty}
+ .question-box p{text-align:left;font-size:11px;margin-bottom:5px}
+ .swatches{margin-bottom:12px}
+ .swatches svg{width:clamp(76px,12vh,110px)}
+ .choices{grid-template-columns:1fr;gap:6px;margin:15px 0 9px}
+ .choices button{min-height:44px;padding:8px 14px;font-size:14px}
+ .choices b{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--muted)}
+ .question-nav{margin-top:12px;padding-top:10px}
+ .autosave{font-size:11px}
+ body[data-page=result] .dossier{grid-template-columns:100%;--spread:clamp(175px,27vh,245px);padding:18px 0;gap:12px}
+ body[data-page=result] .figure .look{width:calc(var(--spread)*.6)}
+ .trial{grid-template-columns:minmax(0,1fr);gap:16px}
+ .trial-art{display:flex;justify-content:center;gap:8px;padding:12px 4px}
+ .trial-art svg{width:82px}
+ .trial-art b{font-size:15px}
+ .simulation,.pair,.summary-code{padding:16px}
+ .vote{font-size:13px;gap:4px}
+ .vote button{min-height:44px}
+ .explore{justify-content:center;gap:22px}
+ .lab-top{padding-top:22px}
+ .lab{padding-bottom:0}
+ .ruler{margin:20px 0}
+ .record-actions>*{white-space:nowrap}
+}
+@media(max-width:370px){
+ .question-nav .smallbtn{min-width:50px}
+ .question-nav button{padding:4px}
+ .vote b{width:4.4em}
+ .record-actions>*{font-size:10px}
+ .lab-top small{font-size:11px}
+}
+
+
+.cover mark{position:relative;background:none;isolation:isolate}
+.cover mark:after{content:"";position:absolute;inset:68% -.03em 6% 0;background:var(--accent);z-index:-1}
+.handoff{font-size:13px;line-height:1.65;padding:8px 12px;border-left:4px solid var(--accent);background:#f7f7f3;margin-top:9px}
+.trial-art.quotation{display:flex;justify-content:center;align-items:center;text-align:left;margin-bottom:14px;padding:10px}
+.quotation small{display:block}
+.quotation svg{width:92px}
+@media(max-width:760px){.handoff{font-size:12px}.quotation svg{width:68px}.question-box:has(.swatches){padding-top:14px}}
+@media(hover:none){.choices button:hover:not([aria-pressed=true]){background:white;border-color:#aaa}}
+
 </style>
 </head>
 <body>
@@ -1368,72 +1506,69 @@ const frames={"0":["d",59,7,392,764],"2":["d",556,7,302,764],"3":["d",117,803,31
 const symbols=["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"108\" height=\"108\" viewBox=\"0 0 108 108\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(4 4)\"><g transform=\"rotate(-16 50 50)\"><path d=\"M7 37C17 11 34 17 48 26C61 35 75 22 89 33L82 55L17 63Z\" fill=\"#090909\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M7 37C13 24 28 17 42 28C21 27 23 54 7 57Z\" fill=\"#FF4CBD\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M7 37Q22 17 46 33Q70 51 89 33L88 55Q74 87 44 72Q21 60 10 77L18 53Q23 39 7 37Z\" fill=\"#FFFFFF\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M7 37Q22 17 46 33L40 43Q24 32 17 42Q14 37 7 37Z\" fill=\"#FF4CBD\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M46 33Q57 40 68 41L63 52Q50 51 40 43Z\" fill=\"#090909\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M68 41Q78 41 89 33L88 45Q77 53 63 52Z\" fill=\"#FF4CBD\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M17 42Q24 32 40 43L35 55Q21 49 18 55Q20 48 17 42Z\" fill=\"#090909\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M40 43Q50 51 63 52L57 65Q47 63 35 55Z\" fill=\"#FF4CBD\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M63 52Q78 53 88 45L88 55Q79 68 57 65Z\" fill=\"#090909\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M18 55Q24 49 35 55L30 67Q17 66 10 77Z\" fill=\"#FF4CBD\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M35 55Q47 63 57 65L51 75Q45 71 30 67Z\" fill=\"#090909\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M57 65Q77 68 88 55Q77 82 51 75Z\" fill=\"#FF4CBD\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M7 37Q22 17 46 33Q70 51 89 33L88 55Q74 87 44 72Q21 60 10 77L18 53Q23 39 7 37Z\" fill=\"none\" stroke=\"#090909\" stroke-width=\"2.6\"/></g></g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"108\" height=\"108\" viewBox=\"0 0 108 108\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(4 4)\"><g transform=\"rotate(-9 51 51)\"><path d=\"M23 38L16 24Q14 19 17 15L28 8Q32 6 35 9L46 18Q50 21 47 25L42 31L39 40Z\" fill=\"#FFFFFF\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M20 14L27 21M26 10L32 16\" fill=\"none\" stroke=\"#090909\" stroke-width=\"2.2\"/><path d=\"M21 30L31 17Q34 14 38 16L47 21Q48 29 39 34L40 42L26 42Z\" fill=\"#FFFFFF\" stroke=\"#090909\" stroke-width=\"2.5\"/><path d=\"M30 27L35 23L40 26\" fill=\"none\" stroke=\"#090909\" stroke-width=\"2.4\"/><path d=\"M17 43L43 35L52 60Q62 55 65 41L91 54Q85 81 46 89Q30 92 28 81Z\" fill=\"#FF3526\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M17 43L14 34L41 26L44 35Z\" fill=\"#FFFFFF\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M65 41Q80 40 91 54Q78 58 65 41Z\" fill=\"#090909\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M52 59Q46 64 40 75L63 54Q55 57 52 59Z\" fill=\"#090909\" stroke=\"none\" stroke-width=\"0\"/><path d=\"M86 65Q70 65 59 54\" fill=\"none\" stroke=\"#090909\" stroke-width=\"2.3\"/><path d=\"M20 38L20.8 41M26 36L26.8 39M32 34L32.8 37M38 32L38.8 35\" fill=\"none\" stroke=\"#090909\" stroke-width=\"1.8\"/></g><path d=\"M14 67L7 71M18 76L12 82M25 83L22 91\" fill=\"none\" stroke=\"#090909\" stroke-width=\"3\"/></g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"108\" height=\"108\" viewBox=\"0 0 108 108\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(4 4)\"><path d=\"M42 73L27 87H77L60 73Z\" fill=\"#090909\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M30 83H65L76 89H20Z\" fill=\"#83F637\" stroke=\"#090909\" stroke-width=\"2.6\"/><g transform=\"rotate(14 50 47)\"><ellipse cx=\"57\" cy=\"46\" rx=\"30\" ry=\"37\" stroke=\"#090909\" stroke-width=\"2.5\" fill=\"#090909\"/><ellipse cx=\"49\" cy=\"45\" rx=\"31\" ry=\"37\" stroke=\"#090909\" stroke-width=\"2.6\" fill=\"#83F637\"/><ellipse cx=\"49\" cy=\"45\" rx=\"25\" ry=\"31\" stroke=\"#090909\" stroke-width=\"2.4\" fill=\"#FFFFFF\"/><ellipse cx=\"40\" cy=\"41\" rx=\"3.5\" ry=\"7.6\" stroke=\"#090909\" stroke-width=\"0\" fill=\"#090909\"/><ellipse cx=\"56\" cy=\"41\" rx=\"3.5\" ry=\"7.6\" stroke=\"#090909\" stroke-width=\"0\" fill=\"#090909\"/><path d=\"M34 53Q48 76 64 52\" fill=\"none\" stroke=\"#090909\" stroke-width=\"3.2\"/></g><path d=\"M79 8Q80 22 92 23Q80 25 79 37Q77 25 65 23Q77 21 79 8Z\" fill=\"#83F637\" stroke=\"#090909\" stroke-width=\"2.1\"/></g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"108\" height=\"108\" viewBox=\"0 0 108 108\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(4 4)\"><g transform=\"rotate(-7 50 50)\"><path d=\"M6 32Q27 25 50 37Q71 25 94 32V83Q71 76 50 89Q29 76 6 83Z\" fill=\"#090909\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M10 26L50 32L90 25V77Q72 71 50 84Q29 71 10 77Z\" fill=\"#20ADFF\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M14 20Q36 18 50 31Q65 18 86 20V70Q67 68 50 81Q34 68 14 70Z\" fill=\"#FFFFFF\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M50 31V81\" fill=\"none\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M21 34Q32 34 42 41M21 42Q32 42 42 49M21 50Q28 50 34 54\" fill=\"none\" stroke=\"#090909\" stroke-width=\"2.3\"/><g transform=\"rotate(14 70 39)\"><path d=\"M54 25L64 15H80L88 25V62H54Z\" fill=\"#20ADFF\" stroke=\"#090909\" stroke-width=\"2.6\"/><ellipse cx=\"71\" cy=\"23\" rx=\"3.1\" ry=\"3.1\" stroke=\"#090909\" stroke-width=\"2\" fill=\"#FFFFFF\"/><path d=\"M71 23C59 20 57 6 69 6Q78 6 78 15\" fill=\"none\" stroke=\"#090909\" stroke-width=\"2.4\"/><g transform=\"translate(71 44) scale(1.3)\"><path d=\"M0 -10Q1 -1 10 0Q1 1 0 10Q-1 1 -10 0Q-1 -1 0 -10Z\" fill=\"#090909\" stroke=\"none\" stroke-width=\"0\"/></g></g></g></g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"108\" height=\"108\" viewBox=\"0 0 108 108\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"translate(4 4)\"><g transform=\"rotate(-5 50 50)\"><path d=\"M38 23Q38 9 54 9H79Q94 9 94 24V37Q94 50 82 51L77 63L65 51H53Q38 51 38 37Z\" fill=\"#090909\" stroke=\"#090909\" stroke-width=\"2.6\"/><ellipse cx=\"56\" cy=\"24\" rx=\"3.2\" ry=\"3.2\" stroke=\"#090909\" stroke-width=\"0\" fill=\"#FFF124\"/><ellipse cx=\"67\" cy=\"24\" rx=\"3.2\" ry=\"3.2\" stroke=\"#090909\" stroke-width=\"0\" fill=\"#FFF124\"/><ellipse cx=\"78\" cy=\"24\" rx=\"3.2\" ry=\"3.2\" stroke=\"#090909\" stroke-width=\"0\" fill=\"#FFF124\"/><path d=\"M6 55Q6 32 30 32H47Q71 32 71 55Q71 78 48 78H38L20 91L22 77Q6 74 6 55Z\" fill=\"#FFF124\" stroke=\"#090909\" stroke-width=\"2.6\"/><path d=\"M14 55Q38 26 63 55Q38 83 14 55Z\" fill=\"#FFFFFF\" stroke=\"#090909\" stroke-width=\"2.6\"/><ellipse cx=\"43\" cy=\"54.7\" rx=\"11.9\" ry=\"13.5\" stroke=\"#090909\" stroke-width=\"0\" fill=\"#090909\"/><ellipse cx=\"47.5\" cy=\"50.4\" rx=\"3.3\" ry=\"3.3\" stroke=\"#090909\" stroke-width=\"0\" fill=\"#FFFFFF\"/></g></g></svg>"]
 
 ;
-async function makeCard(result, {src,x,y,w,h}) {
-  const {type, fullCode, axes}=result
+async function makeCard(result,{src,x,y,w,h}){
+  const {type,axes,fullCode,resourceCode}=result
   const canvas=document.createElement('canvas')
   canvas.width=1080
   canvas.height=1500
-  const ctx=canvas.getContext('2d')
-  const font='"Microsoft YaHei","PingFang SC",sans-serif'
-  const rect=(x,y,w,h,color)=>{
-    ctx.fillStyle=color
-    ctx.fillRect(x,y,w,h)
+  const c=canvas.getContext('2d'),ink='#171816',lime='#e3ef3d'
+  const rect=(x,y,w,h,color=ink)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
+  function label(value,x,y,size,weight=700,width=920,align='left'){
+    c.textAlign=align
+    c.fillStyle=ink
+    c.font=`${weight} ${size}px Arial,"Microsoft YaHei","PingFang SC",sans-serif`
+    c.fillText(value,x,y,width)
   }
-  const text=(str,x,y,size,weight=700,align='left')=>{
-    ctx.fillStyle='#171816'
-    ctx.textAlign=align
-    ctx.font=`${weight} ${size}px ${font}`
-    ctx.fillText(str,x,y)
-  }
-  const wrap=(str,x,y,maxWidth)=>{
-    let line=''
-    ctx.font=`500 35px ${font}`
-    for(const char of str.match(/.[，。！？、”]*/gu)){
-      if(ctx.measureText(line+char).width>maxWidth){
-        text(line,x,y,35,500)
-        y+=54
-        line=''
-      }
-      line+=char
-    }
-    text(line,x,y,35,500)
-  }
-  rect(0,0,1080,1500,'#fff')
-  rect(0,0,1080,12,'#e3ef3d')
-  text('衣服挑人   /   STYLE INDEX',72,116,36)
-  rect(72,148,936,2,'#171816')
+  rect(0,0,1080,1500,lime)
+  rect(36,36,1008,1428,'#fff')
+  c.strokeStyle=ink;c.lineWidth=3
+  c.strokeRect(36,36,1008,1428)
+  c.beginPath();c.arc(108,112,24,0,Math.PI*2);c.fillStyle=lime;c.fill();c.stroke()
+  label('衣服挑人  /  STYLE INDEX',166,127,38)
+  label('N° '+String(type.id+1).padStart(2,'0')+'  /  32',996,127,31,600,250,'right')
+  rect(78,176,924,3)
   const img=new Image()
-  img.src=src
-  await img.decode()
-  const width=390*w/h
-  ctx.imageSmoothingQuality='high'
-  ctx.drawImage(img,x,y,w,h,223-width/2,182,width,390)
-  ctx.translate(119,0)
-  text(type.code,540,359,112,800,'center')
-  text('LOOK N° '+String(type.id+1).padStart(2,'0')+'   /   32',540,437,30,500,'center')
-  ctx.translate(-119,0)
-  text(type.name,72,645,65,900)
-  text((result.resourceCode?'512 型进阶报告':'32 型基础报告')+'   /   '+fullCode,72,717,37)
-  wrap(type.line,72,789,936)
-  text('听到「这件衣服很挑人」，你可能会想',72,915,28,500)
-  text('“'+type.voice+'”',72,971,35)
-  rect(72,1011,936,2,'#171816')
-  const groups=result.resourceCode?[axes.slice(4),axes.slice(0,4)]:[axes]
-  for(const [column,group] of groups.entries()){
-    const x=72+column*500
-    text(column?'审美权力构成':'我的审美判断',x,1084,36,900)
-    group.forEach((axis,i)=>{
-      const y=1110+i*64
-      rect(x,y,43,43,'#efefed')
-      text(axis.letter,x+21,y+33,28,700,'center')
-      text(axis.name,x+57,y+33,26,500)
-      text(String(Math.round(axis.value)),x+427,y+33,27,700,'right')
-      if(groups.length===1) text(axis.label,x+490,y+33,25,500)
+  img.src=src;await img.decode()
+  const width=Math.min(430,578*w/h),height=width*h/w
+  c.imageSmoothingQuality='high'
+  c.drawImage(img,x,y,w,h,295-width/2,500-height/2,width,height)
+  rect(530,252,442,55,lime)
+  label(resourceCode?'512 画像  /  进阶报告':'32 型  /  基础报告',548,291,31)
+  label(type.name,530,408,72,900,470)
+  label(fullCode,530,489,58,700,470)
+  let row='',line=0
+  for(const ch of ('“'+type.voice+'”').match(/.[，。！？、”]*/gu)){
+    c.font='500 34px "Microsoft YaHei","PingFang SC",sans-serif'
+    if(c.measureText(row+ch).width>445){label(row,530,587+line*52,34,500,465);row='';line++}
+    row+=ch
+  }
+  label(row,530,587+line*52,34,500,465)
+  c.setLineDash([10,8]);c.beginPath();c.moveTo(36,827);c.lineTo(1044,827);c.stroke()
+  const groups=resourceCode?[axes.slice(4),axes.slice(0,4)]:[axes]
+  groups.forEach((group,i)=>{
+    const left=80+498*i
+    label(i?'审美权力构成':'审美成分说明',left,905,36,800)
+    group.forEach((axis,j)=>{
+      const top=942+58*j
+      rect(left,top,42,42,lime)
+      label(axis.letter,left+21,top+32,28,700,35,'center')
+      label(axis.name,left+60,top+32,28,500,280)
+      label(String(Math.round(axis.value)),left+418,top+32,29,700,80,'right')
+      if(!resourceCode)label(axis.label,560,top+32,27,500,436)
     })
+  })
+  rect(80,1255,920,3)
+  const care=['不宜长时间浸泡于他人评价中。','请勿使用他人的标准进行熨烫。','允许自然褪去不属于自己的风格。','建议与主流审美分开洗涤。']
+  label('洗护说明',80,1324,30)
+  label(care[type.id%4],80,1394,36,600,650)
+  let pos=770
+  for(let i=0;pos<985;i++){
+    const width=2+(fullCode.charCodeAt(i%fullCode.length)+i)%6
+    rect(pos,1302,width,93)
+    pos+=width+3+i%4
   }
   return canvas.toDataURL('image/png')
 }
-
 
 ;
 const coatSetup = '你试了一件日常外套。整体合身，有明显的外露缝线。袖长可以按你的需要微调，店员给出的报价在预算内。你正在考虑要不要买。'
@@ -1745,6 +1880,119 @@ function resourceStory(code) {
 ;
 
 
+const chapters=['你喜欢什么？','什么会让你改变主意？','你有多少选择的余地？']
+function progressBand(n,draft,all,advanced){
+  const limits=[0,27,60,108], current=n<=27?0:n<=60?1:2
+  const bands=limits.slice(1,advanced?4:2).map((end,i)=>{
+    const group=all.slice(limits[i],end), done=group.filter(q=>q.id in draft.answers).length
+    return `<div class="band ${current===i?'now':''}"><span>0${i+1}　${['穿衣判断','补充情境','现实条件'][i]}</span><i><b style="width:${100*done/group.length}%"></b></i></div>`
+  }).join('')
+  const count=all.slice(0,limits[current]).filter(q=>q.id in draft.answers).length
+  const transition=count===n-1&&current>0&&n===limits[current]+1
+  const note=current===1?'前 27 题已保留。接下来的 33 个情境只补充解读，不改变基础人格。':'已完成 60 题。最后 48 题，看看你有多少条件把喜欢的衣服穿出门。'
+  return `<div class="bands">${bands}</div><div class="chapter-title">${chapters[current]}</div>${transition?'<p class="handoff">'+note+'</p>':''}`
+}
+
+// Fashion flats share a single outline per pair. Only the feature named in the question varies.
+const jacket='M37 14 20 22 5 79 19 83 29 50 26 95 94 95 91 50 101 83 115 79 100 22 83 14 72 10H48Z'
+const pants='M34 7H86L93 96H65L60 40 55 96H27Z'
+const skirt='M41 9H79Q84 54 103 90Q60 102 17 90Q36 54 41 9Z'
+const flats={
+  1:[jacket,'番茄红','炭黑'],2:[jacket,'利落','圆润'],3:[pants,'平滑','纹理'],4:[jacket,'小尖领','圆领'],5:[jacket,'同色扣','撞色扣'],
+  6:[skirt,'哑光','微光'],10:[pants,'无裤线','有裤线'],11:[jacket,'店内','窗边'],12:[jacket,'无明线','有明线']
+}
+function flat(k,i){
+  let [path,...labels]=flats[k]
+  if(k===2&&i)path='M35 14Q13 14 8 45L5 79 19 83 30 46Q16 97 40 96H80Q104 97 90 46L101 83 115 79 112 45Q107 14 85 14L72 10H48Z'
+  const fill=({1:['#e7422b','#313336'],3:['#aeaa9b','url(#weave)'],5:['#405367','#405367'],6:['#232323','url(#shine)'],11:['#8daac2','#9ea5ae'],12:['#c5b495','#c5b495']})[k]?.[i]||'#fff'
+  const body=k===6?'<path d="M40 16H80M43 26L32 85M77 26L88 85M60 38V91"/>':path===pants?
+   `<path d="M34 14H86M42 8V16M78 8V16M60 14V33Q65 32 65 24V14M33 29L44 15M87 29L76 15M28 92H55M65 92H92${k===10&&i?'M46 21L42 96M74 21L78 96':''}"/>`:
+   `<path d="M48 10 60 24 72 10M25 20Q35 32 29 50M95 20Q85 32 91 50M60 24V95M7 74L20 78M113 74L100 78M27 90H93"/>
+   <path fill="${fill}" d="${k===4&&i?'M48 10 41 14Q38 38 60 24Q82 38 79 14L72 10 60 24Z':'M48 10 40 13 45 31 60 24 75 31 80 13 72 10 60 24Z'}"/>
+   ${k===12?`<path d="M69 42H85V59H69Z"/>${i?'<path stroke="#fff" stroke-width="2" stroke-dasharray="2 1" d="M70 43V58H84V43Z"/>':''}`:''}
+   ${[33,46,59,72,85].map(y=>`<circle cx="60" cy="${y}" r="${k===5?2.7:1.45}" fill="${k===5&&i?'#ffbc41':fill}"/>`).join('')}`
+  return `<figure><svg aria-hidden="true" viewBox="0 0 120 104">${i&&k===3?'<defs><pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#aeaa9b"/><path stroke="#757063" d="M0 4L4 0"/></pattern></defs>':''}${i&&k===6?'<defs><linearGradient id="shine"><stop stop-color="#202020"/><stop offset=".35" stop-color="#575757"/><stop offset=".58" stop-color="#161616"/><stop offset=".76" stop-color="#424242"/><stop offset="1" stop-color="#202020"/></linearGradient></defs>':''}
+  <g stroke="#161715" stroke-width="1.15" fill="none" stroke-linejoin="round"><path d="${path}" fill="${fill}"/>${body}</g></svg><figcaption>${labels[i]}</figcaption></figure>`
+}
+function swatch(id){
+  if(['v4_setting_8','v4_setting_11'].includes(id)){
+    return `<div class="trial-art quotation">${flat(1,0)}<div><small>${id.endsWith('_8')?'熟悉你的朋友':'受同行认可的造型师'}</small><b>“这件不太适合你。”</b></div></div>`
+  }
+  if(id==='v4_setting_1'||id==='v4_body_1'){
+    const pose=id==='v4_body_1'
+    return '<div class="swatches">'+[0,1].map(i=>{
+      const labels=pose?['自然站立','抬手试穿']:['小馆','正式餐厅']
+      const sleeve='M33 17 19 22 5 79 19 83 31 45'
+      const drawing=pose?
+        `<g fill="#b4c4d3"><path d="${sleeve}" transform="rotate(${i?110:0} 28 26)"/><path d="${sleeve}" transform="translate(120 0) scale(-1 1) rotate(${i?110:0} 28 26)"/><path d="M31 17 48 10Q60 28 72 10L89 17 94 95H26Z"/></g><path d="M60 19V95M28 85H92M34 52L49 64M86 52L71 64"/>`:
+        `<path fill="#eee" d="M15 51H105V58H15Z"/><path d="M23 58V94M97 58V94M21 45Q38 57 55 45ZM65 45Q82 57 99 45Z"/>${i?'<path fill="#fafafa" d="M15 51H105L113 88H7Z"/><path d="M27 25H43Q43 44 27 25M35 34V44M30 44H40M77 25H93Q93 44 77 25M85 34V44M80 44H90M60 51V22"/><path fill="#e3ef3d" d="M60 22Q52 19 60 7Q68 19 60 22Z"/>':'<path fill="#e3ef3d" d="M13 9H107L116 27H4Z"/><path d="M23 9L17 27M40 9L38 27M60 9V27M80 9L82 27M97 9L103 27"/>'}`
+      return `<figure><svg aria-hidden="true" viewBox="${pose?'-24 -28 168 130':'0 0 120 104'}"><g stroke="#171816" stroke-width="1.6" fill="none">${drawing}</g></svg><figcaption>${labels[i]}</figcaption></figure>`
+    }).join('')+'</div>'
+  }
+  const k=Number(id.split('v4_form_')[1])
+  return flats[k]?`<div class="swatches" aria-label="服装示意图">${flat(k,0)}${flat(k,1)}</div>`:''
+}
+function radar(axes,labels){
+  const pt=(i,r)=>[175+Math.sin(i*Math.PI*.4)*r,140-Math.cos(i*Math.PI*.4)*r]
+  const polygon=(r,data=false)=>`<polygon points="${axes.map((a,i)=>pt(i,data?r*a.value/100:r).join(',')).join(' ')}"/>`
+  return `<svg class="radar" viewBox="0 0 350 275" aria-hidden="true"><g fill="none" stroke="#c8c8c3">${[25,50,75,100].map(r=>polygon(r)).join('')}${axes.map((a,i)=>`<path d="M175 140L${pt(i,100).join(' ')}"/>`).join('')}</g>
+  <g fill="#e3ef3dbb" stroke="#171816" stroke-width="1.6">${polygon(100,true)}</g>
+  ${axes.map((a,i)=>{const [x,y]=pt(i,126),[cx,cy]=pt(i,a.value)
+    return `<circle cx="${cx}" cy="${cy}" r="3.6"/><text x="${x}" y="${y+4}" text-anchor="middle">${labels[i]}</text>`}).join('')}</svg>`
+}
+const endpoints=[['预算紧张','预算宽裕'],['还在摸索','熟悉做法'],['渠道有限','有人可问'],['较少被参考','经常被参考']]
+function rulers(axes){
+  return axes.map((a,i)=>`<div class="ruler"><div><b>${a.letter}　${a.name}</b><span>${a.value===50?'追问确认 · ':''}${Math.round(a.value)}</span></div>
+  <div class="ruleline"><i style="left:${a.value}%"></i></div><div><small>${endpoints[i][0]}</small><small>${endpoints[i][1]}</small></div></div>`).join('')
+}
+const people=['陌生网友','亲密朋友','品牌店员','专业造型师']
+const reactions=['照常买','再想想','放回去']
+const pairs=[['P','R'],['D','K'],['W','C'],['Q','V']]
+function runLab(host,report){
+  const votes=[], original=report?.resourceCode||'PDWQ'
+  let code=original
+  host.innerHTML=`<section class="lab">
+   <div class="lab-top"><span class="stamp">TRY ON　/　01</span><small>独立体验 · 不计分，不改动报告</small></div>
+   <h2>同一句话，换个人说呢？</h2>
+   <div class="trial"><div class="trial-art">${flat(1,0)}<b>“这件不太适合你。”</b></div><div class="trial-form"><p>试穿这件外套时，听到这句话，你会怎么做？</p>
+   ${people.map((p,i)=>`<div class="vote" role="group" aria-label="${p}"><b>${p}</b>${reactions.map((r,j)=>`<button data-voter="${i}" data-choice="${j}" aria-pressed="false">${r}</button>`).join('')}</div>`).join('')}
+   <p class="vote-result" aria-live="polite">分别选一次，看看谁的话让你犹豫。</p></div></div>
+   <div class="lab-top"><span class="stamp">TRY ON　/　02</span><small>假设推演 · ${report?.resourceCode?'从本次资源画像开始':'从一组示例条件开始'}</small></div>
+   <h2>如果你拥有另一套条件呢？</h2>
+   <p>${report?'保留「'+report.type.name+'」的穿衣判断。':''}切换下面的条件，看看同一条裤子、同一次借穿，会有哪些不同的选择。</p>
+   <div class="trial"><div>${pairs.map((pair,i)=>`<div class="vote" role="group" aria-label="${['预算','知识','关系','声望'][i]}"><b>${['预算','知识','关系','声望'][i]}</b>${pair.map((c,j)=>`<button data-bit="${i}" data-letter="${c}">${endpoints[i][j]}</button>`).join('')}</div>`).join('')}
+   <button class="textbtn" data-reset-lab>恢复初始条件 ↺</button></div>
+   <div class="simulation" aria-live="polite"></div></div></section>`
+  const draw=()=>{
+    for(const b of host.querySelectorAll('[data-bit]'))b.setAttribute('aria-pressed',code[b.dataset.bit]===b.dataset.letter)
+    const [a,b]=resourceStory(code)
+    host.querySelector('.simulation').innerHTML=`<b>假设画像　${report?report.classCode+'-':''}${code}</b><p>${a}</p><p>${b}</p>`
+  }
+  host.onclick=e=>{
+    const el=e.target.closest('button')
+    if(!el)return
+    const {voter,choice,bit,letter}=el.dataset
+    if(voter!==undefined){
+      votes[voter]=+choice
+      for(const btn of el.parentElement.querySelectorAll('button'))btn.setAttribute('aria-pressed',btn===el)
+      const remaining=4-votes.filter(Number.isInteger).length
+      const high=Math.max(...votes)
+      host.querySelector('.vote-result').textContent=remaining?'还差 '+remaining+' 个选择。':new Set(votes).size===1?
+      '换了四个人说，你都选了「'+reactions[high]+'」。这一次，你的决定没有变。':
+      '衣服没有变，说话的人变了。听到'+people.filter((_,i)=>votes[i]===high).join('、')+'这么说时，你最动摇，选了「'+reactions[high]+'」。'
+    }
+    if(bit!==undefined||el.hasAttribute('data-reset-lab')){
+      code=bit===undefined?original:code.slice(0,+bit)+letter+code.slice(+bit+1)
+      draw()
+    }
+  }
+  draw()
+}
+
+;
+
+
+
 
 
 
@@ -1854,13 +2102,18 @@ function render(){
   if(modal.open) modal.close()
   const route=location.hash.slice(1)
   const detail=types.find(t=>route==='type/'+t.code)
-  page=detail?'gallery':route==='advanced'||route==='situations'||pages.some(([id])=>id===route)?route:'home'
+  page=detail?'gallery':route==='lab'||route==='advanced'||route==='situations'||pages.some(([id])=>id===route)?route:'home'
   $('#tabs').innerHTML=pages.map(([id,label])=>`<a href="#${id}" ${(page===id||page==='advanced'&&id==='quiz')?'aria-current="page"':''}>${label}</a>`).join('')
   document.body.dataset.page=page
   document.body.classList.toggle('is-report',Boolean(last && (detail || page==='result')))
   if(detail && last) typeDetail(detail.id)
   else if(detail){galleryIndex=detail.id;gallery()}
   else if(page==='home') home()
+  else if(page==='lab'){
+    main.innerHTML='<div id="lab"></div>'
+    runLab($('#lab'),last?currentResult():null)
+    lower.innerHTML='<div class="actions"><a class="primary" href="'+(last?'#result':'#quiz')+'">'+(last?'回到我的报告':'开始基础测试')+' ↗</a><a class="textbtn" href="#home">返回首页</a></div>'
+  }
   else if(page==='gallery') gallery()
   else if(page==='result') result()
   else if(page==='situations') { lower.innerHTML=''; renderSituations(main,Boolean(last)) }
@@ -1884,8 +2137,12 @@ function showModal(html,title){
 function startButton(){
   return `<a class="primary" href="#quiz">${quizLabel()} <small>27 题</small> <i>↗</i></a>`
 }
+function remaining(){
+  return fullQuestions.filter((q,i)=>!(q.id in drafts.advanced.answers)&&!(i<27&&hasBase())).length
+}
 function advancedButton(){
-  return `<button class="smallbtn" data-action="advanced">${count(drafts.advanced)?'继续进阶测试':'进阶测试'} <small>108 题</small> <i>↗</i></button>`
+  const n=remaining()
+  return `<button class="smallbtn" data-action="advanced">${n<108?'继续进阶测试':'进阶测试'} <small>${n?n+' 题':'确认选择'}</small> <i>↗</i></button>`
 }
 // Original wardrobe IDs remain stable across all five new contact sheets.
 const lookOrder=[2,0,10,3,16,11,15,13,12,28,7,6,31,17,29,18,19,20,25,21,23,24,5,26,27,9,14,30,4,32,8,33]
@@ -1940,21 +2197,39 @@ function portrait(t){
   return typePhotos[t.code]?`<img class="look" src="${typePhotos[t.code]}" alt="${t.name}">`:look(lookOrder[t.id])
 }
 function home(){
+  const voices=['“你穿这个去见他们？”','“穿这件太隆重了吧。”','“好看是好看，但不像你。”','“这个颜色很挑肤色。”','“这可是设计师品牌。”','“这件衣服很吃气质。”','“今年已经不流行了。”','“这样穿才显得专业。”','“你平时可不这么穿。”']
   main.innerHTML=`<div class="cover">
-    <h1>这件衣服很挑人？</h1>
-    <div class="categories">${shortLabels.join('<i></i>')}</div>
-    <div class="lineup">${[1,8,0,15,3,6,11,10,30].map(id=>{
+    <div class="collection"><span class="stamp">STYLE INDEX　/　32</span><span>穿衣审美人格测试</span></div>
+    <h1>这件衣服很<mark>挑人</mark>？</h1>
+    <div class="lineup">${[1,8,0,15,3,6,11,10,30].map((id,i)=>{
       const t=types[id]
-      return `<a href="#type/${t.code}" aria-label="查看${t.name}">${portrait(t)}<span>${last?t.code:t.name}</span></a>`
+      return `<a href="#type/${t.code}" aria-label="查看${t.name}" data-remark="${i}">${portrait(t)}</a>`
     }).join('')}</div>
-    <h2>一件衣服适不适合你，谁说了算？</h2>
-    <p>从试衣镜里的第一眼，到朋友和造型师的评价，看看什么会让你改主意。</p>
+    <div class="feedback"><span id="remark">${voices[2]}</span></div>
+    <h2>你以为是你在挑衣服？</h2>
+    <p>在你做出选择之前，已经有多少人替你选过了？</p>
     <div class="actions">${startButton()}${advancedButton()}</div>
-    <div class="editions"><span>32 型 · 我的穿衣判断</span><span>每型细分 16 种 · 共 512 型</span></div>
+    <div class="editions"><span>看懂你的穿衣判断</span><span>了解现实条件的影响</span></div>
     <div class="doors">${last?'<a class="indexLink" href="#result">查看我的报告 ↗</a>':''}<a class="indexLink" href="#gallery">浏览 32 型人格图鉴 ↗</a>
-    <a class="indexLink" href="#situations">做穿衣选择情境题</a></div>
+    <a class="indexLink" href="#lab">审美权力实验 ↗</a><a class="indexLink" href="#situations">做穿衣选择情境题</a></div>
     ${legacyDraft&&!saved.draft&&!last?'<p>题库已更新，旧版未完成的答案仍保存在本机。新测试从第一题开始。</p>':''}
   </div>`
+  const row=$('.lineup')
+  function spotlight(a){
+    for(const item of row.children)item.classList.toggle('spot',item===a)
+    $('#remark').textContent=voices[a?.dataset.remark??2]
+  }
+  for(const a of row.children){
+    a.onpointerenter=ev=>{if(ev.pointerType!=='touch')spotlight(a)}
+    a.onfocus=()=>spotlight(a)
+    a.onblur=()=>spotlight(null)
+    a.onclick=e=>{if(matchMedia('(hover:none)').matches&&!a.classList.contains('armed')){
+      e.preventDefault()
+      for(const item of row.children)item.classList.remove('armed')
+      a.classList.add('armed');spotlight(a)
+    }}
+  }
+  row.onpointerleave=ev=>{if(ev.pointerType!=='touch')spotlight(null)}
   lower.innerHTML=''
 }
 let galleryIndex=0
@@ -2016,7 +2291,7 @@ function sibling(t,step){
 }
 function profile(t,kicker,code,actions){
   return `<div class="dossier">
-    <div class="sample-rail">${sibling(t,-1)}${sibling(t,1)}</div>
+    ${page==='result'?'':`<div class="sample-rail">${sibling(t,-1)}${sibling(t,1)}</div>`}
     <div class="figure" role="img" aria-label="${t.name}的穿衣造型">${portrait(t)}</div>
     <div class="record">
       <div class="record-top"><span><b>N° ${serial(t)}　/　${kicker}</b><strong>${code}</strong></span><h1>${t.name}</h1></div>
@@ -2061,14 +2336,15 @@ function quiz(){
   const selection=draft.answers[q.id]
   const hint=q.supplemental?'用于解读具体情境，不改变基础人格':q.axis==='recognition'?'按实际次数选，没有相关机会可选「无法判断」':resource?'按实际条件选择':'选最接近你平时的反应'
   main.innerHTML=`<div class="question">
-    <div class="section-line"><h2>${isAdvanced()?'进阶测试':'基础测试'}</h2><span>${resource?'审美权力构成':q.supplemental?'补充情境':'我的穿衣选择'}</span><b class="num">${String(n).padStart(2,'0')} / ${list.length}</b></div>
-    <div class="track"><i style="width:${count(draft)/list.length*100}%"></i></div>
-    <div class="chapter">${axisById[q.axis].cn}</div>
+    <div class="section-line"><h2>${isAdvanced()?'进阶测试':'基础测试'}</h2><span>CHAPTER　0${n<=27?1:n<=60?2:3}</span><b class="num">${String(n).padStart(2,'0')} / ${list.length}</b></div>
+    ${progressBand(n,draft,list,isAdvanced())}
     <div class="question-box">
+      ${swatch(q.id)}
       <p>Q.${String(n).padStart(2,'0')}　${hint}</p>
       <h1>${q.prompt}</h1>
     </div>
     <div class="choices">${options.map((label,i)=>`<button data-value="${i*25}" aria-pressed="${selection===i*25}"><b>${String.fromCharCode(65+i)}</b><span>${label}</span></button>`).join('')}</div>
+    <div class="autosave">选中后自动进入下一题 · 进度保存在当前浏览器</div>
     <div class="question-nav"><button class="smallbtn" data-action="back" ${draft.index<=firstEditable()?'disabled':''}>上一题</button>
       <div><button class="textbtn" data-action="list">全部题目</button><button class="textbtn" data-value="skip" aria-pressed="${selection===null}">无法判断</button></div>
       <button class="smallbtn" data-action="next" ${selection===undefined?'disabled':''}>${count(draft)===list.length?'完成答题':'下一题'}</button></div>
@@ -2189,7 +2465,7 @@ function answerDetail(r){
   const focus=decisions[0], contrast=focus.spread>=50
   const details=contrast?[focus.first,focus.end]:decisions.slice(0,3).map(d=>d.typical)
   const heading=contrast?`同样是「${focus.label}」，你的选择也会变`:'你在试衣间的选择'
-  return `<section class="proof"><h2>${heading}</h2><div>${details.map(q=>`<p>${q.prompt}<strong>「${answerLabel(q,last)}」</strong></p>`).join('')}</div></section>`
+  return `<section class="proof"><span class="stamp">你的作答记录</span><h2>${heading}</h2><div>${details.map(q=>`<p>${q.prompt}<strong>「${answerLabel(q,last)}」</strong></p>`).join('')}</div></section>`
 }
 function influencePair(){
   if(last.edition!==questionEdition) return ''
@@ -2213,32 +2489,45 @@ function result(){
   }
   const r=currentResult(),type=r.type,adv=last.advanced
   const judgment=r.axes.filter(a=>a.layer==='判断')
-  const buttons='<button data-action="save">保存结果卡 ↓</button>'+(adv?'':advancedButton())+'<a href="#gallery">全部 32 型 ↗</a>'
+  const buttons=`<button data-action="save">保存结果卡 ↓</button><button data-action="experiment">审美权力实验 ↗</button>${adv?'':advancedButton()}`
   main.innerHTML=profile(type,adv?'512 型 · 进阶报告':'32 型 · 基础报告',r.fullCode,buttons)
+  const reading=$('.reading')
+  if(adv){
+    const features=r.axes.slice(0,4).map(a=>a.label).join(' · ')
+    $('.record-top').insertAdjacentHTML('afterend',`<div class="summary-code"><b>${r.resourceCode}　/　你的现实条件</b><p>${features}</p></div>`)
+  }
+  const forward=!adv&&!linkedReports()?`<aside class="forward"><h2>你有多少选择的余地？</h2><p>保留这次的五个字母，继续看看场合、预算和身边的人如何影响你。</p><button class="primary" data-action="advanced">继续探索我的审美权力　↗</button><small>已完成基础 27 题 · ${remaining()?'还剩 '+remaining()+' 题':'待确认选择'} · 进度保存在本机</small></aside>`:''
   const detail=adv?`<div class="conditions"><div class="section-line"><h2>审美权力构成</h2><span class="mono">后缀　${r.resourceCode}</span></div>
-    ${meters(r.axes.slice(0,4),true)}
+    <p class="legend-key">这些分数描述你目前可用的资源，不代表审美水平。</p>${rulers(r.axes.slice(0,4))}
     ${last.edition===questionEdition?`<p class="legend-key">${r.classCode} 下有 16 种细分。你的四字母后缀 ${r.resourceCode} 依次对应预算、知识、关系和建议被采纳的情况。</p>`:''}
     <details class="resources"><summary>四个字母怎么读</summary><ul class="resource-copy">${[...r.resourceCode].map(letter=>`<li>${resourceCopy[letter]}</li>`).join('')}</ul></details></div>`:''
   const pref=judgment[1].letter==='B'?'裤脚会不会绊脚，走起来舒不舒服，会左右你对这条裤子的判断。':judgment[0].letter==='F'?'哪怕只改短三厘米，裤脚落在哪里也会影响你喜欢的轮廓。':'假如你已经选中这条裤子，临付款才发现裤长还要改。'
   const friends=judgment[4].letter==='S'?'你会把要见谁、在哪里穿放进考虑。提前打听大家的穿法，对你也有参考价值。':'换了场合，你也比较容易保留原来的选择。朋友能帮你找到衣服，和你会不会听从搭配建议，是两件事。'
   const context=adv?`<section class="context"><h2>${type.name} <span class="mono">× ${r.resourceCode}</span>　当喜欢遇到现实条件</h2>
-    <div>${resourceStory(r.resourceCode).map((copy,i)=>`<p><strong>${i?'和朋友一起挑衣服':'多付一笔修改费'}</strong>${i?friends:pref}${copy}</p>`).join('')}</div>${influencePair()}</section>`:''
-  lower.innerHTML=`<div class="profiles ${adv?'':'basic'}"><div>
-    <div class="section-line"><h2>我的穿衣判断</h2><span class="mono">${type.code}</span></div>${meters(judgment)}
-    <p class="legend-key">${last.edition===questionEdition?(adv?'五个字母和分数沿用前 27 题的结果。':'进阶测试会保留这五个字母，再加上四个字母的审美权力后缀。'):''}分数越高，这个因素越容易改变你的选择。50 分时按追问确定字母。</p>
-    </div>${detail||answerDetail(r)}</div>${context}${adv?answerDetail(r):''}
+    <div>${resourceStory(r.resourceCode).map((copy,i)=>`<p><strong>${i?'和朋友一起挑衣服':'多付一笔修改费'}</strong>${i?friends:pref}${copy}</p>`).join('')}</div></section>`:''
+  lower.innerHTML=`${adv?influencePair():''}${answerDetail(r)}
+    <div class="profiles ${adv?'':'basic'}"><div>
+    <div class="section-line"><h2>什么最容易改变你的穿衣选择？</h2><span class="mono">${type.code}</span></div>
+    ${radar(judgment,shortLabels)}${meters(judgment)}
+    <p class="legend-key">${last.edition===questionEdition?(adv?'五项得分沿用前 27 题。':'进阶测试会保留这五个字母。'):''}分数越高，这个因素越容易改变你的选择。50 分时按追问确定字母。</p>
+    </div>${detail||forward}</div>${context}
+    <div id="lab"></div><div class="explore"><div class="actions"><button class="primary" data-action="save">保存结果卡 ↓</button><a class="textbtn" href="#gallery">浏览全部 32 型 ↗</a></div>
+    <div class="related">${sibling(type,-1)}${sibling(type,1)}</div></div>
     <div class="result-end">${linkedReports()?'<button class="textbtn" data-action="switchReport">查看对应的'+(adv?'基础':'进阶')+'报告</button>':''}<a class="textbtn" href="#situations">做穿衣选择情境题</a><button class="textbtn" data-action="help">测试说明</button><button class="textbtn" data-action="edit">回看我的答案</button></div>`
+  $('#lab').before(reading)
+  runLab($('#lab'),r)
 }
 function instructions(){
   showModal(`<h2>什么改变了你的穿衣选择？</h2>
     <p>基础测试用 27 题了解你对外形、体感、自我表达、设计含义和场合的反应，得到五字母的 32 型报告。完成任一测试后可以查看所有人格档案。</p>
     <p>进阶测试保留基础人格的名称、形象和前五个字母。做过基础测试就从第 28 题继续，直接做进阶测试也由前 27 题确定基础人格。</p>
     <p>第 28 至 60 题用来解读你在不同情境里的选择，不改变人格分类。第 61 至 108 题从预算、知识、关系和建议被采纳的情况四个方面确定审美权力后缀。每个基础人格有 16 种细分，合计 512 型。</p>
-    <p>按选项从左到右计 0、25、50、75、100 分。频次题按 0 到 4 次及以上分档。每个维度分别取有效回答的平均分，超过 50 取影响较大或条件较充足的一端，低于 50 取另一端。恰好 50 分由你再确认一次。</p>
-    <p>「无法判断」不计分。每个维度至少要有四分之三的计分题有效。首页的穿衣选择情境题独立计分。</p>
+    <p>按选项 A 到 E 依次计 0、25、50、75、100 分。频次题按 0 到 4 次及以上分档。每个维度分别取有效回答的平均分，超过 50 取影响较大或条件较充足的一端，低于 50 取另一端。恰好 50 分由你再确认一次。</p>
+    <p>「无法判断」不计分。每个维度至少要有四分之三的计分题有效。穿衣选择情境题独立计分。审美权力实验仅供体验，不影响正式报告。</p>
     <p>人物独白是示例，报告描述本次作答倾向，不能判定审美高低。进度和报告仅保存在当前浏览器。</p>`,'测试说明')
 }
 const actions={
+  experiment:()=>{const el=$('#lab');el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView()},
   readMore:()=>{const section=$('.reading');section.focus({preventScroll:true});section.scrollIntoView({block:'start'})},
   switchReport:()=>{last=reports[last.advanced?'quiz':'advanced'];persist();go('result')},
   advanced:()=>go('advanced'), help:instructions, close:()=>modal.close(), list:questionList,
@@ -2278,6 +2567,7 @@ document.addEventListener('click',event=>{
 })
 window.addEventListener('hashchange',render)
 render()
+
 
 
 
