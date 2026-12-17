@@ -979,6 +979,148 @@ body[data-page=home] .rs{margin-bottom:6px}
 }
 @media(max-width:365px){.masthead .brand svg{display:none}.r-rail a{letter-spacing:-.03em}.r-contents a{grid-template-columns:39% auto}.r-contents span{font-size:10px}}
 
+
+/* Two independent entrances */
+body[data-page=home] main{width:100%;display:flex;flex-direction:column}
+body[data-page=home] .rs{margin:0;display:flex;flex-direction:column;flex:auto;justify-content:center}
+body[data-page=home] .r-edit{width:min(90%,1100px,132vh);margin:auto;padding:clamp(8px,1.6vh,25px) 0 24px}
+.r-edition{display:flex;align-items:center;justify-content:center;gap:13px;font:700 12px var(--mono);letter-spacing:.08em}
+.r-edition b{font:700 13px var(--headline);border-inline:1px solid var(--line);padding:0 14px}
+.r-edit h1{margin-top:.15em;font-size:clamp(50px,min(8.7vw,10.4vh),128px);letter-spacing:-.07em}
+.r-edit .tease{margin:0 0 clamp(12px,2vh,25px)}
+.r-edit .feedback span{padding:6px 15px}
+.r-entries{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}
+.r-entry{display:flex;position:relative;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:clamp(18px,2.4vh,32px) clamp(20px,2vw,36px);overflow:hidden;background:#f1f1eb;color:var(--ink);border-radius:6px;isolation:isolate}
+.r-entry span{display:block;position:relative;z-index:1}
+.r-entry strong{display:block;font-size:clamp(26px,2.4vw,40px);font-weight:900;line-height:1.3;margin:.1em 0 .2em;letter-spacing:-.045em}
+.r-entry small{font-size:12px;font-weight:bold;letter-spacing:.05em;color:inherit}
+.r-entry b{font-size:clamp(12px,1vw,15px);font-weight:400;line-height:1.55;display:block;text-wrap:pretty}
+.r-entry-quiz{color:white;background:var(--ink)}
+.r-entry-quiz small{color:var(--accent)}
+.r-entry i{display:grid;place-items:center;flex-shrink:0;border:1px solid var(--ink);border-radius:50%;height:46px;width:46px;transition:background .22s,transform .22s}
+.r-entry-quiz i{background:var(--accent);color:var(--ink)}
+.r-entry-room .r-coat{width:23%;max-width:120px;rotate:10deg;transition:rotate .3s,scale .3s;object-fit:contain}
+.r-entry-room span{max-width:62%}
+.r-entry:hover i{transform:rotate(45deg);background:white}
+.r-entry-room:hover i{background:var(--accent)}
+.r-entry:hover .r-coat{rotate:-5deg;scale:1.08}
+.r-extras{margin:20px auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 32px;font-size:13px}
+.r-extras a,.r-after a{border-bottom:1px solid #999;transition:background .2s}
+.r-extras a:hover,.r-after a:hover{background:var(--accent);border-color:transparent}
+body[data-page=home] footer{min-height:44px;border-top:none}
+body[data-page=home] #lower:empty{display:none}
+@media(min-width:761px) and (max-height:750px){
+ body[data-page=home] .r-edit{width:min(90%,128vh);padding:6px 0 13px}
+ .r-edit .lineup{margin-top:18px;margin-bottom:14px}
+ .r-entry{padding:14px 18px}
+ .r-extras{margin-top:14px}
+ .r-edit h1{font-size:9.6vh}
+ .r-entry strong{font-size:26px}
+}
+@media(max-width:960px){
+ .r-entry{padding:16px}
+ .r-entry i{width:34px;height:34px}
+ .r-entry i svg{width:19px}
+ .r-entry-room .r-coat{width:20%}
+}
+@media(max-width:760px){
+ body[data-page=home] .r-edit{width:min(92%,520px);padding:15px 0 20px}
+ .r-edition{font-size:10px;gap:8px}
+ .r-edition b{font-size:11px;padding:0 9px}
+ .r-edit h1{font-size:min(11.1vw,64px);margin-top:12px}
+ .r-edit .tease{margin-bottom:16px}
+ .r-entries{grid-template-columns:1fr;gap:9px}
+ .r-entry{padding:14px 16px;gap:4px}
+ .r-entry strong{font-size:22px}
+ .r-entry small{font-size:10px}
+ .r-entry b{font-size:12px}
+ .r-entry-room span{max-width:73%}
+ .r-entry-room .r-coat{width:17%}
+ .r-extras{margin:16px auto 0;max-width:335px;display:grid;grid-template-columns:auto auto;gap:12px 28px;font-size:12px;justify-items:center}
+}
+@media(max-width:370px){.r-entry{padding:12px}.r-entry-room span{max-width:66%}}
+
+
+/* Guided fitting */
+.r-intro{max-width:1110px;margin:2vh auto 0;display:grid;grid-template-columns:1fr 1.15fr;gap:6%;align-items:center}
+.r-how h1{font-size:clamp(30px,3.15vw,52px);margin:.4em 0;line-height:1.25}
+.r-how p{font-size:16px;line-height:1.8}
+.r-how ol{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid}
+.r-how li a{display:flex;gap:15px;padding:14px 0;color:#51534a;border-bottom:1px solid #d7d8cf;line-height:1.65;font-size:14px}
+.r-how li b{font-size:16px;display:inline-block;color:var(--ink);margin-right:12px}
+.r-how li em{font:700 14px var(--mono);background:var(--smoke);color:var(--ink);padding:6px 8px;border-radius:3px;align-self:flex-start}
+.r-how li a:hover em{background:var(--accent)}
+.r-how li a:hover b{text-decoration:underline;text-underline-offset:4px}
+.r-how small{margin-top:12px}
+.r-after{font-size:13px;margin:18px 0 0;color:var(--muted)}
+.r-after a{color:var(--ink)}
+.r-shop,.r-board,.r-paper{border-radius:7px}
+.r-shop,.r-board{position:relative;background:radial-gradient(ellipse at center,#faf9f4 22%,#f0efe8)}
+.r-shop{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:24px;overflow:hidden}
+.r-shop .r-index{align-self:flex-start}
+.r-shop img{width:94%;height:clamp(300px,47vh,478px);object-fit:contain;filter:drop-shadow(2px 15px 10px #40130019)}
+.r-price{position:absolute;right:8%;top:13%;background:var(--accent);color:var(--ink);padding:9px 18px;font-size:16px;font-weight:900;transform:rotate(9deg);clip-path:polygon(11% 0,100% 0,100% 100%,11% 100%,0 50%)}
+.r-price:before{content:'';width:6px;height:6px;background:var(--ink);border-radius:50%;display:inline-block;vertical-align:middle;margin-right:9px}
+.r-steps{width:min(100%,1140px);margin:0 auto;display:flex;align-items:center;gap:24px;font-size:13px}
+.r-instructions:hover{background:var(--accent)}
+.r-steps .r-rail{flex:1;border:0;border-radius:6px;padding:4px;background:var(--smoke);gap:4px}
+.r-steps .r-rail a{border:0;border-radius:4px}
+.r-steps .r-rail a:not([aria-current]):hover{background:white}
+.r-progress{display:flex;font-size:12px;align-items:center;gap:4px;margin-bottom:14px}
+.r-progress b{margin-right:10px}
+.r-progress i{width:24px;height:5px;border-radius:2px;background:#e5e5dd}
+.r-progress i.on{background:var(--ink)}
+.r-recap summary{color:#51534a;cursor:pointer;font-size:13px}
+.r-form .r-cue{border-radius:0 5px 5px 0;border-color:#b02e18;background:#f7f2ef}
+.rs :is(.r-go,.r-line,.r-scale span,.r-switch button,.r-picks button,.r-people button){border-radius:5px;transition:background .18s,border-color .18s}
+.r-people button img{transition:translate .2s}
+.r-people button:hover img{translate:0 -4px}
+.r-form .r-go{min-width:128px}
+.r-test .r-board img{filter:drop-shadow(2px 12px 9px #40130017)}
+.r-scale label:has(input:focus-visible) span{outline:2px solid #485400}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm) :is(.r-how,.r-shop img,.r-entry){animation:r-arrive .42s ease-out backwards}
+ html:not(.calm) .r-entry-room{animation-delay:.08s}
+}
+@media(max-width:960px){.r-intro{gap:4%;grid-template-columns:36fr 64fr}.r-shop{padding:16px}.r-how h1{font-size:30px}}
+@media(max-width:760px){
+ .r-intro{display:block;position:relative;margin:10px auto 0;max-width:530px}
+ .r-shop{position:absolute;right:0;top:-2px;width:26%;padding:0;background:none;z-index:-1}
+ .r-shop .r-index,.r-shop small,.r-shop .r-price{display:none}
+ .r-shop img{height:clamp(70px,24vw,109px);width:100%;rotate:8deg}
+ .r-how h1{font-size:min(6.45vw,31px);margin:12px 0 18px;line-height:1.3}
+ .r-how p{font-size:14px;line-height:1.65}
+ .r-how ol{margin-top:16px}
+ .r-how li a{font-size:13px;padding:12px 0;gap:10px}
+ .r-how li b{font-size:15px}
+ .r-how li em{font-size:12px}
+ .r-after{font-size:12px}
+ .r-steps{gap:6px;display:block}
+ .r-instructions{display:inline-block;font-size:12px;padding:3px 0 6px}
+ .r-steps .r-rail{gap:1px}
+ .r-progress{margin-bottom:4px;font-size:11px}
+ .r-test .r-board .r-coat{height:clamp(88px,14svh,160px)}
+ .r-test .r-board{padding:8px 0 3px}
+ .r-test .r-form .r-cue{padding:8px 10px}
+ .r-test .r-form small{margin-top:5px}
+}
+
+
+.r-comparison th,.r-comparison td{vertical-align:middle;padding-block:8px}
+.r-comparison th{width:39%}
+.r-comparison th+th{width:30.5%}
+.r-comparison button{background:none;border:0;padding:6px 0;text-align:left}
+.r-comparison button:after{content:'＋';font-size:12px;margin-left:4px}
+.r-comparison button[aria-expanded=true]:after{content:'−'}
+.r-comparison button:hover,.r-comparison button[aria-expanded=true]{background:var(--accent)}
+.r-score{display:flex;width:min(80px,93%);gap:3px;margin-top:4px}
+.r-score i{flex:1;height:4px;background:#e5e5df}
+.r-score i.lit{background:var(--ink)}
+.r-how li span,.r-entry b{text-wrap:pretty}
+.r-reveal+.r-form .r-cue{font-size:15px}
+@media(max-width:760px){.r-reveal+.r-form .r-cue{font-size:13px}.r-comparison td{white-space:nowrap}.r-comparison button:after{margin-left:1px}.r-reveal .r-coat{max-height:112px}}
+@media(max-width:365px){.r-comparison th{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -2997,7 +3139,7 @@ const research=(()=>{
  let data={}
  try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}
  let ctx,root
- const flow=[['situations','第一眼','谁改变了我的选择'],['options','换个处境','我还有别的选项吗'],['cast','交换位置','现在，换我挑人'],['author','改写标签','我接受这个定义吗'],['wall','调研展墙','谁的话更有分量']]
+ const flow=[['situations','试穿打分','谁改变了我的选择'],['options','换个条件','我还有别的选项吗'],['cast','替人挑衣','现在，换我挑人'],['author','改写标签','我接受这个定义吗'],['wall','调研展墙','谁的话更有分量']]
  const d=situationDraft
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  const padded=n=>String(n).padStart(2,'0')
@@ -3009,7 +3151,7 @@ const research=(()=>{
   return [d.index===5,data.rounds?.length>=2,data.role?.done,!!data.author,false][i]?'✓':padded(i+1)
  }
  function rail(i){
-  return `<div class="r-rail" aria-label="研究路径">${flow.map(([id,name],n)=>`<a href="#${id}" ${i===n?'aria-current="step"':''}><em>${mark(n)}</em>${name}</a>`).join('')}</div>`
+  return `<div class="r-steps"><a class="r-instructions" href="#fitting">← 玩法说明</a><div class="r-rail" aria-label="试衣间环节">${flow.map(([id,name],n)=>`<a href="#${id}" ${i===n?'aria-current="step"':''}><em>${mark(n)}</em>${name}</a>`).join('')}</div></div>`
  }
  function top(i,title,sub=''){
   return `${rail(i)}<div class="r-heading"><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div>`
@@ -3021,28 +3163,57 @@ const research=(()=>{
  const get=s=>root.querySelector(s)
  const all=s=>[...root.querySelectorAll(s)]
  function home(){
-  redraw(`<section class="r-cover">
-   <div class="r-title"><div class="r-index"><i></i> 试衣间研究室　 /　 VOL. 02</div>
-    <h1>这件衣服<br>很<mark>挑人</mark>？</h1>
-    <p>一件夹克，四个穿它的人。<br>说出「不适合」的那一刻，你在评价谁？</p>
-    <div class="r-actions">${action('situations',d.index===5?'回看我的选择':d.index?'继续试衣':'进试衣间') }${action(ctx.r?'result':'quiz',ctx.r?'查看我的报告':ctx.draft?'接着测人格':'测审美人格 · 27 题','line')}</div>
-    <div class="r-short"><a href="#advanced">进阶测试 · 108 题 ↗</a><a href="#pair">测逛街搭子 ↗</a></div>
-   </div>
-   <div class="r-plate"><div class="r-plate-top"><span>FIG. 01　/　同款试穿</span><span>01 — 04</span></div>
-    <button class="r-swap" aria-pressed="false" aria-label="切换穿着者与单件夹克"><span>${images.map((_,i)=>photo(i)).join('')}</span>${coat()}</button>
-    <div class="r-plate-bottom"><small>AI 生成 · 虚构人物</small><button class="r-toggle">只看衣服　↔</button></div>
-   </div>
-  </section>
-  <div class="r-contents">${flow.map(([id,name,desc],n)=>`<a href="#${id}"><span>${mark(n)}　${name}</span><b>${desc} <i>↗</i></b></a>`).join('')}</div>
-  <div class="r-post"><span>研究路径可自由进入，体验记录仅保存在本机。</span><a href="#wall">查看 204 份问卷与设计依据 ↗</a></div>`)
-  const swap=get('.r-swap')
-  swap.onclick=get('.r-toggle').onclick=()=>{
-   const on=swap.getAttribute('aria-pressed')!=='true'
-   swap.setAttribute('aria-pressed',on)
-   get('.r-toggle').textContent=on?'看四人试穿　↔':'只看衣服　↔'
-   get('.r-plate-top span').textContent=on?'FIG. 02　/　衣服没变':'FIG. 01　/　同款试穿'
-  }
+  const voices=['“你穿这个去见他们？”','“穿这件太隆重了吧。”','“你管这叫随便穿穿？”','“这个颜色很挑肤色。”','“这可是设计师品牌。”','“这件衣服很吃气质。”','“今年已经不流行了。”','“这样穿才显得专业。”','“你平时可不这么穿。”']
+  const ticker='钱包拥有最终解释权　✳　请勿过度解读他人眼神　✳　本人意见仅供参考　✳　今日穿搭仍需审批　✳　试衣间内禁止自我攻击　✳　'
+  const arrow='<i aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20 20 4M5 4h15v15"/></svg></i>'
+  redraw(`<div class="cover r-edit">
+    <div class="r-edition"><span>STYLE INDEX</span><b>穿衣审美人格测试</b><span>VOL. 02</span></div>
+    <h1>这件衣服很<mark>挑人</mark>？</h1>
+    <div class="lineup">${[14,12,2,4,9,1,15,16,30].map((id,i)=>{
+      const t=ctx.types[id]
+      return `<a href="#type/${t.code}" aria-label="查看${t.name}穿搭" style="--n:${i}" data-remark="${i}">${ctx.portrait(id)}</a>`
+    }).join('')}</div>
+    <div class="feedback"><span id="remark">${voices[2]}</span></div>
+    <div class="tease">点一下人物，听听衣柜怎么说。</div>
+    <div class="r-entries">
+     <a href="${ctx.r?'#result':'#quiz'}" class="r-entry r-entry-quiz">
+       <span><small>27 题　/　32 种人格</small><strong>${ctx.r?'查看我的报告':ctx.draft?'继续人格测试':'测测审美人格'}</strong>
+       <b>${ctx.r?'看看穿搭建议，或亲手改写你的标签。':'你有自己的审美。当然，如果小红书同意的话。'}</b></span>${arrow}
+     </a>
+     <a href="#fitting" class="r-entry r-entry-room">
+       <span><small>独立体验　/　不计分</small><strong>${d.index===5?'回看试衣记录':d.index?'继续试衣':'进试衣间'}</strong>
+       <b>朋友点头，钱包摇头。你听谁的？</b></span>${coat()}${arrow}
+     </a>
+    </div>
+    <div class="r-extras">${ctx.r?'<a href="#quiz">基础测试 ↗</a>':''}<a href="#advanced">进阶测试 · 108 题 ↗</a><a href="#pair">测逛街搭子 ↗</a><a href="#gallery">人格图鉴 ↗</a><a href="#wall">看 204 份调研 ↗</a></div>
+   </div><div class="ticker" aria-hidden="true"><div><span>${ticker.repeat(2)}</span><span>${ticker.repeat(2)}</span></div></div>`)
+  ctx.runway(get('.lineup'),voices)
  }
+
+ function guide(){
+  redraw(`<section class="r-intro">
+   <div class="r-shop">
+     <div class="r-index">FITTING ROOM　/　01</div>
+     ${coat()}<span class="r-price">试穿中</span>
+     <small>番茄红夹克　/　AI 示意图</small>
+   </div>
+   <div class="r-how">
+    <div class="r-index"><i></i> 试衣间　 /　独立体验</div>
+    <h1>你说的「好看」，<br>和「想买」是一回事吗？</h1>
+    <p>想象你刚试上这件夹克。假如朋友夸你穿得好看，或者店员突然说要加钱，你会改主意吗？</p>
+    <ol>
+     <li><a href="#situations" data-begin><em>01</em><span><b>给夹克打分</b>先凭第一印象打分，再分别读四条消息。最后对照五次打分，看看变的是「好看」还是「想买」。</span></a></li>
+     <li><a href="#options"><em>02</em><span><b>换个条件</b>改袖子得多花 120 元。换个预算或技能，再做一次决定。</span></a></li>
+     <li><a href="#cast"><em>03</em><span><b>替别人挑衣服</b>四个人穿同款。看看你说「适合」时，想到了什么。</span></a></li>
+    </ol>
+    <div class="r-actions"><button class="r-go" data-begin>${d.index===5?'回看五次打分':d.index?'继续打分':'试一下这件夹克'}　→</button><a class="r-plain" href="#quiz">去测审美人格 ↗</a></div>
+    <small>不用先测人格。可以任选一段，记录保存在本机，不影响人格分数。</small>
+    <div class="r-after">体验后还可以　<a href="#author">改写人格标签 ↗</a>　<a href="#wall">看大家怎么选 ↗</a></div>
+   </div>
+  </section>`)
+  all('[data-begin]').forEach(el=>el.onclick=ev=>{ev.preventDefault();if(location.hash==='#situations')question();else location.hash='situations'})
+ }
+
  function question(){
   const id=d.order[d.index]
   if(!id)return compare()
@@ -3050,13 +3221,13 @@ const research=(()=>{
   redraw(`${rail(0)}<div class="r-grid r-test">
    <div class="r-board"><span>NO. 01　 /　 番茄红夹克</span>${coat()}<small>AI 生成 · 模拟试穿</small></div>
    <form class="r-form">
-   <div class="r-index">${base?'初始判断':'独立情境'}　/　${padded(d.index+1)} — 05</div>
+   <div class="r-progress"><b>第 ${d.index+1} 次打分　/　共 5 次</b>${d.order.map((_,i)=>`<i class="${i<=d.index?'on':''}"></i>`).join('')}</div>
    <h1>${item.title}</h1>
-   <p>${base?'先记下你的第一反应。': '回到第一眼的设定，忽略上一条消息。'}${coatSetup}</p>
+   <p>${base?coatSetup:'回到最初试穿的那一刻。只考虑这条新消息，之前的消息都不算。'}</p>${base?'':`<details class="r-recap"><summary>回看最初的试穿条件</summary><p>${coatSetup}</p></details>`}
    ${item.cue?`<div class="r-cue">${item.cue}</div>`:''}
    ${Object.entries(measures).map(([k,m])=>`<fieldset><legend>${m.question}</legend><div class="r-scale">${[...m.labels,'说不清'].map((s,i)=>`<label><input type="radio" required name="${k}" value="${i+1}" ${d.answers[id]?.[k]===(i===5?null:i+1)?'checked':''}><span>${s}</span></label>`).join('')}</div></fieldset>`).join('')}
    <div class="r-actions">${d.index?'<button class="r-line" type="button" data-prev>上一步</button>':''}<button class="r-go" type="submit">${d.index===4?'回看我的判断':'下一步'}　→</button></div>
-   <small>独立体验，不计入人格得分。</small></form></div>`)
+   <small>${base?'接下来会收到四条独立消息。最后看看哪次打分变了。':'和第一眼打一样的分也可以。'}</small></form></div>`)
   if(get('[data-prev]'))get('[data-prev]').onclick=()=>{d.index--;saveSituationDraft();question()}
   get('form').onsubmit=ev=>{
    ev.preventDefault()
@@ -3067,6 +3238,7 @@ const research=(()=>{
  }
  function compare(){
   const start=d.answers.baseline
+  const strip=n=>`<span class="r-score" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'lit':''}"></i>`).join('')}</span>`
   const diff=(k,m)=>{
    const v=d.answers[k][m]
    if(v==null)return '说不清'
@@ -3081,9 +3253,16 @@ const research=(()=>{
   const comment=split?`在「${situationItems[split].title}」中，你对外观的评分没变，购买意愿却从 ${start.purchase} 分变成了 ${d.answers[split].purchase} 分。`:changed.length?`有 ${changed.length} 个情境里，你改了至少一项评分。`:comparable?'能与第一眼对照的评分中，没有发现变化。':'这次没有可配对的评分。说不清也可以，暂时不下结论。'
   redraw(`${rail(0)}<div class="r-grid"><div class="r-board r-reveal">${coat()}${d.order.slice(1).map((k,i)=>`<b style="--j:${i}">${situationItems[k].title}</b>`).join('')}<small>同一件衣服　/　五次判断</small></div>
    <div class="r-form"><div class="r-index">个人记录　 /　 01</div><h1>衣服没变。<br>你的选择呢？</h1><p class="r-cue">${comment}</p>
-   <table><thead><tr><th>情境</th><th>好看程度</th><th>购买意愿</th></tr></thead><tbody>${d.order.map(k=>`<tr><th>${situationItems[k].title}</th><td>${diff(k,'appearance')}</td><td>${diff(k,'purchase')}</td></tr>`).join('')}</tbody></table>
-   <small>每行分别与第一眼相比。说不清的项目不算差值。</small>
-   <div class="r-actions">${action('options','换个处境，再选一次')}<button class="r-plain" data-review>回看作答</button><button class="r-plain" data-again>重新体验</button></div></div></div>`)
+   <table class="r-comparison"><thead><tr><th>情境</th><th>好看程度</th><th>购买意愿</th></tr></thead><tbody>${d.order.map(k=>`<tr><th><button data-cue="${k}" aria-expanded="false" aria-controls="r-message">${situationItems[k].title}</button></th>${['appearance','purchase'].map(m=>`<td>${diff(k,m)}${strip(d.answers[k][m])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+   <p class="r-cue" id="r-message" hidden></p>
+   <small>点情境名称回看消息。每行都和第一眼比，「说不清」不算分差。</small>
+   <div class="r-actions">${action('options','下一步，试试换个预算')}<button class="r-plain" data-review>回看作答</button><button class="r-plain" data-again>重新体验</button></div></div></div>`)
+  all('[data-cue]').forEach(b=>b.onclick=()=>{
+   const open=b.getAttribute('aria-expanded')==='false', msg=get('#r-message')
+   all('[data-cue]').forEach(el=>el.setAttribute('aria-expanded',el===b&&open))
+   msg.hidden=!open
+   msg.textContent=open?b.textContent+'　'+(situationItems[b.dataset.cue].cue||coatSetup):''
+  })
   get('[data-review]').onclick=()=>{d.index=0;saveSituationDraft();question()}
   get('[data-again]').onclick=()=>{Object.assign(d,newSituationDraft());saveSituationDraft();question()}
  }
@@ -3101,18 +3280,18 @@ const research=(()=>{
   const bits=data.bits||initial
   const locked=one&&one.bits.join('')===bits.join('')
   const desc=a=>a.bits.map((v,i)=>switches[i][v+1]).join(' · ')
-  redraw(`${top(1,'喜欢它，就能穿上它吗？','同一件夹克，袖子长了 4 厘米。店里改短要另付 120 元。')}
+  redraw(`${top(1,'喜欢它，就能穿上它吗？','夹克袖子长了 4 厘米，改短还得加 120 元。')}
    <div class="r-grid r-options">
     <div class="r-form"><div class="r-index">${data.bits||one?'切换条件，试试另一条路':ctx.r?.resourceCode?'起点参考你的四项资源倾向':'从一组假设条件开始'}</div>
      ${switches.map(([name,a,b],i)=>`<div class="r-switch" role="group" aria-label="${name}"><b>${name}</b>${[a,b].map((s,v)=>`<button data-switch="${i}" data-level="${v}" aria-pressed="${bits[i]===v}">${s}</button>`).join('')}</div>`).join('')}
-     <p class="r-muted">这里把四项资源简化为四条模拟路径。你可以不用它们，也可以拒绝购买。调整开关不改测试结果。</p>
+     <p class="r-muted">${two?'两次决定都已记下。切换条件，可以重选第二次。':locked?'第一次已选「'+optionsList[one.act]+'」。现在换一个条件，比如切换预算，再选一次。':one?'条件变了。看看现在有哪些办法，再选你会怎么做。':'先按高亮的条件做一次决定。比如预算只够原价，店里改袖这条路就走不通了。'}</p>
      <a class="r-plain" href="#advanced">${ctx.r?.resourceCode?'回到进阶测试':'了解自己的现实条件 · 进阶测试'} ↗</a></div>
     <div class="r-paper">
      <div class="r-photoHead">${coat()}<div><small>同款夹克　/　条件试演</small><h2>${two?'两次决定':one?'换个条件，再做决定':'你会怎么做？'}</h2></div></div>
      ${history.map((a,i)=>`<div class="r-receipt"><b>0${i+1}　${optionsList[a.act]}</b><small>${desc(a)}</small></div>`).join('')}
      ${two?`<p>${one.act===two.act?'条件换了，你依然选了同一条路。哪项条件对你其实不重要？':'你的决定变了。如果只能保留一项新条件，你会留下哪一项？'}</p>`:`<div class="r-picks">${optionsList.map((s,i)=>i<3||bits[i-3]?`<button data-decide="${i}" ${locked?'disabled':''}>${s}</button>`:'').join('')}</div>`}
      <p class="r-muted" aria-live="polite">${locked?'试着切换左侧或上方任意一项条件，再做第二次选择。':two?'两次选择仅供个人回看。':`目前有 ${3+bits.reduce((a,b)=>a+b,0)} 条可选路径。`}</p>
-     <div class="r-actions">${action('cast',two?'换我来评价':'跳到换位体验',two?'go':'plain')}<button class="r-plain" data-clear>重新试演</button></div>
+     <div class="r-actions">${action('cast',two?'下一步，替别人挑衣服':'跳到换位体验',two?'go':'plain')}<button class="r-plain" data-clear>重新试演</button></div>
     </div></div>`,scroll)
   all('[data-switch]').forEach(el=>el.onclick=()=>{
    if(bits[el.dataset.switch]===+el.dataset.level)return
@@ -3135,15 +3314,15 @@ const research=(()=>{
     <div class="r-cue">${role.mode?'你的回答':'你选择了'}　${chosen()}<br>依据　${role.why.map(n=>reasons[n]).join('、')}</div>
     <p>${role.mode==='我不替别人决定'?'你选择把决定权留给穿衣服的人。如果对方主动问你呢？':role.why.includes(2)?'拿掉人的形象后，你刚才的理由还成立吗？':'如果穿衣者和你的判断相反，你觉得谁应该有最后的决定权？'}</p>
     <small>四位人物的搭配、体型和姿势都不同。这次选择无法判定你是否存在偏见。</small>
-    <div class="r-actions">${action('author',ctx.r?'现在，轮到系统评价我':'试着改写一个标签')}<button class="r-plain" data-recast>回看我的选择</button></div></div></div>`)
+    <div class="r-actions">${action('author',ctx.r?'现在，轮到系统评价我':'试着改写一张示例卡')}<button class="r-plain" data-recast>回看我的选择</button></div><a class="r-plain" href="#wall">直接看大家怎么选 ↗</a></div></div>`)
    get('[data-recast]').onclick=()=>{role.done=false;save();cast()};return
   }
-  redraw(`${top(2,'现在，换你来挑人。','同一件夹克，你会推荐给谁？可多选，也可以不做判断。')}
+  redraw(`${top(2,'现在，换你来挑人。','刚才是别人评价衣服，现在轮到你。选出你想推荐这件夹克的人，再选理由。也可以不替别人决定。')}
    <div class="r-role"><div class="r-people">${images.map((_,i)=>`<button data-who="${i}" aria-pressed="false">${photo(i)}<b>${'ABCD'[i]}</b></button>`).join('')}</div>
    <div class="r-form"><div class="r-picks">${['都适合','说不清','我不替别人决定'].map(s=>`<button data-mode="${s}">${s}</button>`).join('')}</div>
    <h2>你刚才想到了什么？</h2><div class="r-picks">${reasons.map((s,i)=>`<button data-why="${i}">${s}</button>`).join('')}</div>
-   <small>任选一项或多项依据。人物为 AI 生成，选择仅在本机保存。</small>
-   <div class="r-actions"><button class="r-go" data-reveal>把人拿掉　→</button></div></div></div>`)
+   <small>可多选。拿掉人物后，回头看看你给出的理由。人物为 AI 示意图。</small>
+   <div class="r-actions"><button class="r-go" data-reveal>隐藏人物，看我的选择　→</button></div></div></div>`)
   function update(){
    data.role=role;save()
    all('[data-who]').forEach((el,i)=>el.setAttribute('aria-pressed',role.who.includes(i)))
@@ -3171,7 +3350,7 @@ const research=(()=>{
   const words=a?a.words:base.text
   let look=a?a.look:base.look
   const draw=()=>look<0?coat():ctx.portrait(look)
-  redraw(`${top(3,'我凭什么定义你？',ctx.r?'系统根据这一次作答给了你一个称呼。现在，编辑权交还给你。':'这里借一张示例卡给你试改，没有对你做出分型。')}
+  redraw(`${top(3,'我凭什么定义你？',ctx.r?'系统根据这一次作答给了你一个称呼。现在，编辑权交还给你。':'试衣间不会给你分型。下面借一张示例卡试改，也可以先测出自己的结果。')}
    <div class="r-grid r-author">
     <section class="r-ticket">
      <div class="r-ticketbar"><b>${a?'本人修订':ctx.r?'系统建议':'示例卡片'}</b><span>${a?.refuse?'—':(ctx.r?.classCode||'DEMO')}</span></div>
@@ -3190,7 +3369,7 @@ const research=(()=>{
      <small>只改自述，不改分数。保留最近一张修订卡，留在本机。</small>
      <div class="r-actions"><button class="r-go" type="submit">保存我的版本　✓</button><button type="button" class="r-line" data-png>下载卡片 ↓</button></div>
      <div class="r-status" role="status">${a?'已保存本人修订。':''}</div>
-     ${action('wall','看其他人的选择','plain')}
+     ${action('wall','看 204 份调研','plain')}
     </form>
    </div>`)
   let vote=a?.vote??-1
@@ -3245,7 +3424,7 @@ const research=(()=>{
  }
  function report(r){
   const a=data.author?.key===r.classCode?data.author:null
-  return `<div class="r-reply"><div><small>${a?'我的版本　 /　 原始测评保留在上方':'这五个字母只描述这一次选择。'}</small><h2>${a?e(a.refuse?'拒绝被归类':a.name):'我凭什么定义你？'}</h2>${a?`<p>${e(a.words)}</p>`:''}</div><div class="r-actions">${action('author',a?'查看修订卡':'改写或拒绝标签','line')}${action('situations','试一件夹克')}</div></div>`
+  return `<div class="r-reply"><div><small>${a?'我的版本　 /　 原始测评保留在上方':'这五个字母只描述这一次选择。'}</small><h2>${a?e(a.refuse?'拒绝被归类':a.name):'我凭什么定义你？'}</h2>${a?`<p>${e(a.words)}</p>`:''}</div><div class="r-actions">${action('author',a?'查看修订卡':'改写或拒绝标签','line')}${action('fitting','试一件夹克')}</div></div>`
  }
  function wall(){
   const groups=[[45,'只在朋友情境中会变'],[31,'只在造型师情境中会变'],[74,'两种情境中都会变'],[23,'两种情境中都不变']]
@@ -3265,7 +3444,7 @@ const research=(()=>{
     </div>
    </div>
    <div class="r-method"><h2>为什么把「好看」和「想买」分开？</h2><p>同一份问卷的改袖费情境里，204 人中有 54 人只改变购买意愿，64 人两项都改变。于是这间试衣间让你把两种判断分开打分。</p><p>图表来自前期自报问卷。网站的夹克体验另用五档记录变化方向，你的选择不会加入上面的统计。32 型和 512 种组合是探索性分类，不衡量审美高低。</p>
-    <div class="r-actions">${action('situations','回到我的判断','line')}${action(ctx.r?'result':'quiz',ctx.r?'我的报告':'测审美人格')}<button class="r-plain" data-erase>清除本机体验记录</button></div>
+    <div class="r-actions">${action('situations','回到试穿打分','line')}${action(ctx.r?'result':'quiz',ctx.r?'我的报告':'测审美人格')}<button class="r-plain" data-erase>清除本机体验记录</button></div>
     <small>仅清除夹克体验与修订卡，保留人格测试进度和报告。</small></div>`)
   all('[data-group]').forEach((el,i)=>el.onclick=()=>{
    const clear=el.getAttribute('aria-pressed')==='true'
@@ -3275,7 +3454,7 @@ const research=(()=>{
   })
   get('[data-erase]').onclick=()=>{if(confirm('清除夹克体验与修订卡？人格报告将保留。')){data={};save();Object.assign(d,newSituationDraft());saveSituationDraft();wall();ctx.notice('已清除体验记录')}}
  }
- const routes={home,situations:question,options,cast,author,wall}
+ const routes={home,fitting:guide,situations:question,options,cast,author,wall}
  function mount(node,page,context){
   ctx=context
   node.innerHTML='<div class="rs" tabindex="-1"></div>'
@@ -3303,7 +3482,7 @@ const $ = selector => document.querySelector(selector)
 const main = $('#main')
 const lower = $('#lower')
 const modal = $('#dialog')
-const pages = [['home','首页'],['situations','试衣间'],['quiz','测试'],['gallery','图鉴'],['result','报告']]
+const pages = [['home','首页'],['quiz','测试'],['fitting','试衣间'],['gallery','图鉴'],['result','报告']]
 const quickScale=q=>q.quickLabels??(q.layer==='资源'?[q.labels[1],'很少','有时','多数时候',q.labels[0]]:scales)
 const shortLabels = ['外形与材质','上身体感','个人表达','设计来历','场合氛围']
 const axisById = Object.fromEntries(bank.axes.map(axis => [axis.id, axis]))
@@ -3405,7 +3584,7 @@ function render(){
   const social=/^(friend|reply|pair)(?:\/|$)/.test(route)
   const detail=types.find(t=>route==='type/'+t.code)
   page=social?'social':detail?'gallery':route==='lab'||route==='advanced'||research.has(route)||pages.some(([id])=>id===route)?route:'home'
-  $('#tabs').innerHTML=pages.map(([id,label])=>`<a href="#${id}" ${(page===id||research.has(page)&&page!=='home'&&id==='situations'||page==='advanced'&&id==='quiz')?'aria-current="page"':''}>${label}</a>`).join('')
+  $('#tabs').innerHTML=pages.map(([id,label])=>`<a href="#${id}" ${(page===id||research.has(page)&&page!=='home'&&id==='fitting'||page==='advanced'&&id==='quiz')?'aria-current="page"':''}>${label}</a>`).join('')
   document.body.dataset.page=page
   document.body.classList.toggle('is-report',Boolean(last && (detail || page==='result')))
   if(social){lower.innerHTML='';playSocial(main,route,types,portrait)}
@@ -3413,7 +3592,7 @@ function render(){
   else if(detail){galleryIndex=detail.id;gallery()}
   else if(research.has(page)){
     lower.innerHTML=''
-    research.mount(main,page,{r:last?currentResult():null,notice,draft:count(drafts.quiz),portrait:i=>portrait(types[i]),source:i=>lookCell(lookOrder[i]).src})
+    research.mount(main,page,{r:last?currentResult():null,notice,types,runway,draft:count(drafts.quiz),portrait:i=>portrait(types[i]),source:i=>lookCell(lookOrder[i]).src})
   }
   else if(page==='lab'){
     main.innerHTML='<div id="lab"></div>'
@@ -3792,7 +3971,7 @@ function result(){
     </div>${detail||forward}</div>${context}
     <div id="lab"></div><div class="explore"><div class="actions"><button class="primary" data-action="save">保存原始结果卡 ↓</button><a class="textbtn" href="#gallery">浏览全部 32 型 ↗</a></div>
     <div class="related">${sibling(type,-1)}${sibling(type,1)}</div></div>
-    <div class="result-end"><a class="textbtn" href="#quiz">不服，再测一次 ↗</a>${linkedReports()?'<button class="textbtn" data-action="switchReport">查看对应的'+(adv?'基础':'进阶')+'报告</button>':''}<a class="textbtn" href="#situations">回到试衣间</a><button class="textbtn" data-action="help">测试说明</button><button class="textbtn" data-action="edit">回看我的答案</button></div>`
+    <div class="result-end"><a class="textbtn" href="#quiz">不服，再测一次 ↗</a>${linkedReports()?'<button class="textbtn" data-action="switchReport">查看对应的'+(adv?'基础':'进阶')+'报告</button>':''}<a class="textbtn" href="#fitting">回到试衣间</a><button class="textbtn" data-action="help">测试说明</button><button class="textbtn" data-action="edit">回看我的答案</button></div>`
   $('#lab').before(reading)
   $('.profiles').insertAdjacentHTML('beforebegin','<div class="comic-grid">'+roastSheet(type)+directors(r)+'</div>')
   runLab($('#lab'),r)
