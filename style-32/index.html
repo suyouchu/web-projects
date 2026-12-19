@@ -776,7 +776,8 @@ dialog:has(.ink-detail){max-width:min(94vw,520px)}
  html:not(.calm) .study:hover .study-photo{transform:scale(1.045)}
 }
 
-</style>
+
+.study-note,.study-choice,#study-status{font:12px/1.65 var(--headline);color:var(--muted)}.study-note{margin:13px auto 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;text-wrap:balance}.study-choice{cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;vertical-align:middle}.study-choice input{accent-color:#24261d;width:14px;height:14px;margin:0}#study-status{padding:7px 16px;border-top:1px solid var(--line);background:#f7f8ee}#study-status button{font:inherit;text-decoration:underline;font-weight:700}.autosave .study-choice{padding-block:3px}@media(max-width:520px){.study-note{max-width:310px}.study-note span{font-size:11px}}</style>
 </head>
 <body>
   <div class="frame">
@@ -2101,7 +2102,7 @@ const dimensions=[
  ['来历','普通印花竟是老街地图。知道以后，TA 会改观吗？','喜欢程度差不多','现在想多看两眼','衣服背后的故事','吊牌先别扔','去逛古着店，讲故事的人请顺便买奶茶。'],
  ['场合','听说聚会上又多了几个新面孔，TA 会重新选衣服吗？','按原计划出门','先问一句谁来','群里突然多出来的人','等名单定了再说','出门前先同步客人名单，半路加人不许折返。']
 ]
-const baseURL=()=>location.protocol==='file:'?'https://suyouchu.github.io/web-projects/style-32/':location.origin+location.pathname
+const baseURL=()=>location.protocol==='file:'?'https://style-32.netlify.app/':location.origin+location.pathname
 async function shareText(content,btn){
  const label=btn.textContent
  try{
@@ -2404,7 +2405,7 @@ async function makeCard(result,{src,x,y,w,h,detail}){
   label('洗护说明',80,1324,30)
   label(jokes[type.code].care,80,1394,33,600,550)
   // The same public homepage for every card. No answers or user id.
-  const qr=["111111101010111001000110001111111","100000101111111010111010001000001","101110101011011100010100001011101","101110100110101010111110101011101","101110101111100111000100001011101","100000100100110111010111101000001","111111101010101010101010101111111","000000000010111110000010000000000","100111111101100011000001010010111","010110000011111101110111000011100","011110101110010110001111001011111","001010001100010100101000011100101","001011100010110101010010111000011","011111001101101000111111010101000","111000111001001101111110001111000","010011000010010010101010110111101","011110110111011110100010111111000","111101011010100101111000011010111","010001100011000101110011000101101","100011001001101110011010100011111","100100111110111010100011000001010","101110010110000001000001010110000","101100101101011000011111101011011","100011011000100101111001011010110","110001100001000010001011111111011","000000001000101101100001100010100","111111101011111101011011101010100","100000101001111101110011100011111","101110101101001011001001111110010","101110101010010010100110110100111","101110100111000101110000100110111","100000100010100000000001011111111","111111101011000111000001101110000"]
+  const qr=["111111101010011011101101101111111", "100000101100010000110000101000001", "101110101101001111100111101011101", "101110100110101101110001101011101", "101110100111100110011010001011101", "100000101100111011001101101000001", "111111101010101010101010101111111", "000000001100100111010111000000000", "001110101000000011100001011100111", "011111000000011011001101011001011", "101010101010011011101100111100010", "001110000110000111000111000001111", "101001101101010111011100010100000", "011000011100011011011011101100101", "011010110010110010101010011010110", "101010001111010101001110000011110", "100011101111011011101001010111011", "111010011010101111101101101000011", "110000100010001110110000011100110", "101001011101111000001101101001110", "100101111000011101000000011111000", "110101000101001100111000100001101", "101010101011010011111010000000110", "100111000001001100010100100111101", "100101111110111001010010111111011", "000000001001000100000000100011111", "111111100101111010101011101011110", "100000100111101000011001100011111", "101110101010011001010110111111011", "101110101011010111101001110010110", "101110101110010010111000011000100", "100000100101000110011000010100100", "111111100101100010101110110000010"]
   qr.forEach((row,i)=>[...row].forEach((v,j)=>{if(v==='1')rect(846+j*5,1276+i*5,5,5)}))
   label('扫码测测你  ↗',806,1364,21,700,154,'right')
   return canvas.toDataURL('image/png')
@@ -2835,6 +2836,95 @@ function runLab(host,report){
 }
 
 ;
+// This module is absent from the standalone submission build.
+const service=location.hostname==='suyouchu.github.io'
+  ?'https://style-32.netlify.app/api/wardrobe':'/api/wardrobe'
+const prefix='style32-queue-v1:'
+const pending=new Map()
+const inFlight=new Set()
+let delay=2000, nextRetry,localOnly=false
+const brief='完成后仅提交随机编号和类型码至境外研究后台，逐题答案留在本机。'
+try {
+  localOnly=localStorage.getItem('style32-local')==='yes'
+  for(const key of Object.keys(localStorage)){
+    if(!key.startsWith(prefix))continue
+    try {
+      const row=JSON.parse(localStorage.getItem(key))
+      if(row?.id&&key===prefix+row.id+':'+row.rev)pending.set(key,row)
+    }catch{}
+  }
+}catch{}
+function savePreference(input){
+  localOnly=!input.checked
+  try{localStorage.setItem('style32-local',localOnly?'yes':'no')}catch{}
+}
+function studyChoice(){
+  return `<label class="study-choice"><input type="checkbox" data-join ${localOnly?'':'checked'}>参与匿名统计</label>`
+}
+function submitSurvey(entry,base){
+  const suffix=entry.advanced
+  if(localOnly){entry.privateOnly=true;return}
+  const sameRun=suffix&&base?.surveyID&&base.edition===questionEdition&&completed(base)
+  entry.surveyID=sameRun?base.surveyID:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+  entry.revision=sameRun?(base.revision||1)+1:1
+  const {classCode,resourceCode}=score(entry.answers,entry.ties,entry.advanced)
+  const row={action:'answer',edition:questionEdition,id:entry.surveyID,type:classCode,suffix:resourceCode,rev:entry.revision}
+  const key=prefix+row.id+':'+row.rev
+  pending.set(key,row)
+  try{localStorage.setItem(key,JSON.stringify(row))}catch{}
+  flushStudy()
+}
+function showStudyStatus(){
+  const el=document.querySelector('#study-status')
+  if(!el||!last)return
+  const waiting=[...pending.values()].some(d=>d.id===last.surveyID)
+  if(!last.surveyID){
+    el.textContent=last.privateOnly?'仅保存在本机 · 本次未参与统计':'历史报告 · 未提交统计'
+  }else if(waiting){
+    el.innerHTML=[...inFlight].some(k=>k.startsWith(prefix+last.surveyID+':'))
+      ?'正在同步匿名类型…'
+      :'匿名类型待同步，联网后会自动重试　<button data-retry>立即重试</button>'
+  }else el.textContent='✓ 匿名类型已同步 · 逐题答案仅存本机'
+}
+async function flushStudy(){
+  clearTimeout(nextRetry)
+  for(const [key,row] of pending){
+    if(inFlight.has(key))continue
+    inFlight.add(key)
+    showStudyStatus()
+    const ctrl=new AbortController(),stop=setTimeout(()=>ctrl.abort(),16500)
+    try{
+      const response=await fetch(service,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        credentials:'omit',body:JSON.stringify(row),cache:'no-store',keepalive:true,signal:ctrl.signal,referrerPolicy:'no-referrer'})
+      if(response.ok && (await response.json()).ok){
+        pending.delete(key)
+        try{localStorage.removeItem(key)}catch{}
+        delay=2000
+      }
+    }catch{}finally{
+      clearTimeout(stop)
+      inFlight.delete(key)
+      showStudyStatus()
+    }
+  }
+  if(pending.size){
+    clearTimeout(nextRetry)
+    nextRetry=setTimeout(flushStudy,delay)
+    delay=Math.min(60000,delay*2)
+  }
+}
+function setupStudy(){
+  document.addEventListener('change',e=>{if(e.target.matches('[data-join]'))savePreference(e.target)})
+  document.addEventListener('click',e=>{if(e.target.closest('[data-retry]'))flushStudy()})
+  window.addEventListener('online',flushStudy)
+  window.addEventListener('storage',e=>{
+    if(e.key?.startsWith(prefix)&&e.newValue===null){pending.delete(e.key);showStudyStatus()}
+  })
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)flushStudy()})
+  flushStudy()
+}
+
+;
 
 
 
@@ -3066,6 +3156,7 @@ function home(){
     <div class="actions"><a class="primary" href="#quiz">${count(drafts.quiz)?'接着审我':'浅浅冒犯我'} <i>↗</i></a>
     <button class="smallbtn" data-action="advanced">${remaining()<108?'继续深挖':'来，扒个彻底'} <i>↗</i></button></div>
     <div class="editions"><span>${quizLabel()} · 27 题</span><span>进阶测试 · ${remaining()===108?'108 题':remaining()?'还剩 '+remaining()+' 题':'待确认'}</span></div>
+    <div class="study-note">${studyChoice()}<span>${brief}</span></div>
     <div class="doors">${last?'<a class="indexLink" href="#result">查看审美案底 ↗</a>':''}<a class="indexLink" href="#gallery">浏览 32 型人格图鉴 ↗</a>
     <a class="indexLink" href="#pair">测逛街搭子 ↗</a><a class="indexLink" href="#lab">审美权力实验 ↗</a><a class="indexLink" href="#situations">做穿衣选择情境题</a></div>
     ${legacyDraft&&!saved.draft&&!last?'<p>题库已更新，旧版未完成的答案仍保存在本机。新测试从第一题开始。</p>':''}
@@ -3190,7 +3281,7 @@ function quiz(){
       <h1>${q.prompt}</h1>
     </div>
     <div class="choices">${options.map((label,i)=>`<button data-value="${i*25}" aria-pressed="${selection===i*25}"><b>${String.fromCharCode(65+i)}</b><span>${label}</span></button>`).join('')}</div>
-    <div class="autosave">选中后自动进入下一题 · 进度保存在当前浏览器</div>
+    <div class="autosave">选中后自动进入下一题 · 进度保存在当前浏览器<br>${studyChoice()}　仅提交编号和类型码</div>
     <div class="question-nav"><button class="smallbtn" data-action="back" ${draft.index<=firstEditable()?'disabled':''}>上一题</button>
       <div><button class="textbtn" data-action="list">全部题目</button><button class="textbtn" data-value="skip" aria-pressed="${selection===null}">无法判断</button></div>
       <button class="smallbtn" data-action="next" ${selection===undefined?'disabled':''}>${count(draft)===list.length?'完成答题':'下一题'}</button></div>
@@ -3265,8 +3356,9 @@ function complete(){
   if(count(draft)!==items().length||score(draft.answers,draft.ties,advanced).fullCode.includes('?')) return
   last={answers:draft.answers,ties:draft.ties,advanced,edition:questionEdition,picks:draft.picks}
   drafts[advanced?'advanced':'quiz']=blank()
+  submitSurvey(last,reports.quiz)
   reports[advanced?'advanced':'quiz']=last
-  if(advanced) reports.quiz=baseReport(last)
+  if(advanced) reports.quiz={...baseReport(last),surveyID:last.surveyID,revision:last.revision,privateOnly:last.privateOnly}
   persist()
   justFinished=true
   go('result')
@@ -3341,6 +3433,8 @@ function result(){
   const judgment=r.axes.filter(a=>a.layer==='判断')
   const buttons=`<button data-action="save">存张人格卡 ↓</button><button data-action="experiment">审美权力实验 ↗</button>${adv?'':advancedButton()}`
   main.innerHTML=profile(type,adv?'512 型 · 进阶报告':'32 型 · 基础报告',r.fullCode,buttons)
+  $('.record-top').insertAdjacentHTML('afterend','<div role="status" id="study-status"></div>')
+  showStudyStatus()
   const reading=$('.reading')
   $('.dossier').insertAdjacentHTML('afterend',socialBar(type))
 
@@ -3378,7 +3472,7 @@ function instructions(){
     <p>第 28 至 60 题用来解读你在不同情境里的选择，不改变人格分类。第 61 至 108 题从预算、知识、关系和建议被采纳的情况四个方面确定审美权力后缀。每个基础人格有 16 种细分，合计 512 型。</p>
     <p>按选项 A 到 E 依次计 0、25、50、75、100 分。频次题按 0 到 4 次及以上分档。每个维度分别取有效回答的平均分，超过 50 取影响较大或条件较充足的一端，低于 50 取另一端。恰好 50 分由你再确认一次。</p>
     <p>「无法判断」不计分。每个维度至少要有四分之三的计分题有效。穿衣选择情境题独立计分。审美权力实验仅供体验，不影响正式报告。</p>
-    <p>人物独白是示例，报告描述本次作答倾向，不能判定审美高低。进度和报告仅保存在当前浏览器。绰号、吐槽、好友局和搭子小剧场只供娱乐。好友局通过复制链接往返，网页不会自动给他人发消息。</p>`,'测试说明')
+    <p>人物独白是示例，报告描述本次作答倾向，不能判定审美高低。进度、逐题答案和详细报告仅保存在当前浏览器。参与统计时，系统会将随机答卷编号和类型码发送至境外托管的研究后台，记录完成时间。续答进阶会更新同一份统计，重新完成基础测试会新增一份。可在答题页取消勾选，已提交的基础结果仍保留。绰号、吐槽、好友局和搭子小剧场只供娱乐。好友局通过复制链接往返，网页不会自动给他人发消息。</p>`,'测试说明')
 }
 const actions={
   invite:()=>inviteFriend(currentResult().type,showModal),
@@ -3436,6 +3530,7 @@ document.addEventListener('click',event=>{
     review()
   }
 })
+setupStudy()
 installControls()
 window.addEventListener('hashchange',render)
 render()
