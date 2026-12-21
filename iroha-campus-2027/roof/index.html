@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IROHA DAY · 02.04</title>
+<link rel="stylesheet" href="sky.css?v=45">
+</head>
+<body style="margin:0;background:#ede2d2;display:grid;min-height:100svh;align-items:center">
+<div id="winter-204" lang="zh-CN" aria-label="IROHA DAY">
+<header>
+ <button type="button" class="return" aria-label="返回学园" hidden><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M12 5 4 13 12 21M4 13H23" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+ <div class="heading"><small>IROHA DAY　2027</small><h2>学园屋顶</h2></div>
+ <select aria-label="语言"><option value="zh">中文</option><option value="en">EN</option><option value="ko">한국어</option><option value="ja">日本語</option></select>
+ <button type="button" class="stamp" aria-label="屋顶 A 章">A</button>
+</header>
+<div class="playfield">
+ <div class="panorama">
+  <div class="day"></div>
+  <div class="traces" aria-hidden="true"></div>
+  <button type="button" class="parcel" hidden>
+   <svg viewBox="0 0 120 96" aria-hidden="true">
+    <ellipse cx="60" cy="89" rx="54" ry="5" fill="#352042" opacity=".25"/>
+    <g stroke="#774135" stroke-width="1.7" stroke-linejoin="round">
+     <path d="M10 39H106V86L82 91 11 87Z" fill="#ffedc8"/>
+     <path d="M82 91V40H106V86Z" fill="#dfad76"/>
+     <path d="M39 89V40H54V90Z" fill="#ce3030"/>
+     <path d="M6 28 30 22 112 25V42L82 49 6 45Z" fill="#fff3db"/>
+     <path d="M6 29 82 32 112 25M82 32V49" fill="none"/>
+     <path fill="#ed4542" d="M37 46V30L58 23 74 24 55 31V47Z"/>
+     <path d="M54 25Q8 24 28 6Q39 -2 54 25M55 25Q92 24 87 9Q78 -4 55 25L67 30 74 41 61 37 54 25 37 36 35 28Z" fill="#e23132"/>
+     <path d="M32 11Q31 18 49 22Q38 10 32 11M62 21Q84 20 82 12Q79 6 62 21Z" fill="#a22026"/>
+     <rect x="47" y="15" width="16" height="13" rx="5" fill="#f1493b"/>
+    </g>
+   </svg>
+  </button>
+ </div>
+ <div class="skyjourney" hidden><button type="button" class="journeyTurn" aria-label="叫住贝扣"></button></div><div class="night" hidden></div>
+ <div class="lanterns" hidden role="img" aria-label="HAPPY BIRTHDAY IROHA"></div>
+ <img class="pilot" alt="贝扣" draggable="false">
+ <canvas class="dust" width="1320" height="743" aria-hidden="true"></canvas>
+ <div class="pass" hidden>
+  <div class="ticketMain"><small>IROHA BIRTHDAY FLIGHT TICKET</small><h3></h3><div class="dest"></div><div class="driver"></div></div>
+  <div class="stub"><strong>02<br>04</strong><div class="barcode"></div></div>
+ </div>
+ <div class="souvenir" hidden><b>A</b><span></span></div>
+ <div class="banner" hidden></div>
+ <div class="countdown" hidden></div>
+ <canvas class="rockets" width="1360" height="766" hidden></canvas>
+</div>
+<div class="schedule" hidden>
+ <span class="session"></span><button type="button" class="rehearse"></button><button type="button" class="animate" hidden></button>
+ <button type="button" class="join" hidden></button>
+</div>
+<footer>
+ <div class="dialogue" aria-live="polite"><b></b><span></span></div>
+ <div class="lightStatus" role="status" hidden></div>
+ <label class="wish" hidden><span></span><input type="text" maxlength="64" autocomplete="off" required></label>
+ <label class="consent" hidden><input type="checkbox"><span></span></label>
+ <div class="moves">
+  <button type="button" class="prev" hidden></button>
+  <button type="button" class="next"></button>
+ </div>
+ <div class="toys" hidden><button type="button" data-tool="draw"></button><button type="button" data-tool="spark"></button><button type="button" data-tool="box"></button></div>
+</footer>
+</div>
+<script src="journey.js?v=45"></script><script src="pyro.js?v=45"></script><script src="sky.js?v=45"></script>
+<script src="start.js?v=45"></script>
+</body>
+</html>

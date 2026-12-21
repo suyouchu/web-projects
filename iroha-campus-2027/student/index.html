@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://iroha-campus-after-school.limitlessray128.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'self'"><link rel="preconnect" href="https://iroha-campus-after-school.limitlessray128.chatgpt.site" crossorigin><link rel="stylesheet" href="paper.css?v=d1dc5a1a9a"><script>(()=>{
+ const root="https://iroha-campus-after-school.limitlessray128.chatgpt.site/school-pages"
+ const path=url=>root+url
+ const visible=()=>document.getElementById('school-network')
+ let pending=null,expires=0
+ function show(msg){
+  let box=visible()
+  if(!msg){box?.remove();return}
+  if(!document.body)return
+  if(!box){
+   box=document.createElement('div');box.id='school-network';box.setAttribute('role','status')
+   box.style.cssText='position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:88vw;background:#fffaf0;color:#6e302a;border:1px solid #bb9b85;border-radius:12px;padding:.6em 1em;text-align:center;font:14px/1.5 system-ui;pointer-events:none;z-index:99999'
+   document.body.append(box)
+  }
+  box.textContent=msg
+ }
+ async function connect(){
+  if(Date.now()<expires)return
+  if(pending)return pending
+  pending=(async()=>{
+   if(!navigator.onLine)throw Error('Offline')
+   const timeout=new AbortController()
+   const end=setTimeout(()=>timeout.abort(),80000)
+   const label=setTimeout(()=>show('正在连接校务处，可以先逛学园。'),4500)
+   try{
+    for(let i=0;i<7;i++){
+     const res=await fetch(path('/api/health'),{signal:timeout.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})
+     if(res.ok&&res.headers.get('content-type')?.includes('json')&&(await res.json()).service==='iroha-student'){expires=Date.now()+10*60000;return}
+     if(res.status===403||res.status===404)break
+     await new Promise(resolve=>setTimeout(resolve,2200))
+    }
+    throw Error('Campus unreachable')
+   }finally{clearTimeout(end);clearTimeout(label);show('')}
+  })()
+  try{return await pending}finally{pending=null}
+ }
+ const warm=()=>connect().catch(()=>{
+  if(!navigator.onLine)return
+  // Keep the static campus playable. Never redirect, replay uncertain writes or
+  // add a transfer code or a table key to the link to the previous school.
+  const inform=()=>{
+   if(expires>Date.now()||visible())return
+   show('暂时连不上校务处。可以继续逛校园，预约需联网确认。')
+   const box=visible()
+   if(!box)return
+   box.style.pointerEvents='auto'
+   const link=document.createElement('a')
+   link.href='https://iroha-campus-2027.netlify.app/'+(location.pathname.includes('/student/')?'student/':'model/')
+   link.rel='noreferrer noopener'
+   link.textContent='打开原联机入口'
+   link.style.cssText='color:inherit;display:inline-block;padding:6px;font-weight:bold'
+   const close=document.createElement('button')
+   close.textContent='先逛逛'
+   close.style.cssText='background:none;color:inherit;border:0;padding:6px 12px;font:inherit'
+   close.onclick=()=>box.remove()
+   box.append(document.createElement('br'),link,close)
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inform,{once:true})
+  else inform()
+ })
+ window.schoolGateway=Object.freeze({path,connect})
+ addEventListener('offline',()=>{expires=0})
+ addEventListener('online',warm)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)warm()})
+ warm()
+})()
+</script><script defer src="chapters.js?v=d1dc5a1a9a"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf4e7">
+<meta name="robots" content="noindex,nofollow">
+<title>伊利特学园 · IROHA DAY 2027</title>
+<meta name="description" content="这一年，我们同班。领取你的学生证，在课表预约上海生咖，或展开地图自由探索，为 IROHA 筹备一场不计入总分的生日会。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="art/winter-gate.webp" media="(aspect-ratio > 6/5)">
+<link rel="preload" as="image" href="art/winter-portrait.webp" media="(max-aspect-ratio:6/5)">
+<link rel="preload" as="image" href="art/airmail.webp">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="radio/studio.js?v=d1dc5a1a9a" defer></script>
+<script src="cafe/studio.js?v=d1dc5a1a9a" defer></script>
+<script src="school.js?v=d1dc5a1a9a" defer></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+<defs>
+<path id="petal" d="M0 1C-10 -3 -14 -14 -6 -24L0 -19L6 -24C14 -14 10 -3 0 1Z"/>
+<symbol id="bloom" viewBox="-26 -26 52 52">
+<g fill="currentColor" stroke="none"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></g>
+<g stroke="#fff8e9" stroke-width="1.5"><path d="M0 0V-10M0 0 9 -3M0 0 5 8M0 0 -5 8M0 0 -9 -3"/></g>
+<g fill="#fff8e9" stroke="none"><circle r="2.5"/><circle r="1.7" cy="-10"/><circle r="1.7" cx="9" cy="-3"/><circle r="1.7" cx="-9" cy="-3"/><circle r="1.7" cx="5" cy="8"/><circle r="1.7" cx="-5" cy="8"/></g></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="2.8"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M9 17v-5M9 6V5l12-2v12M13 8l8-1M3 2l19 20"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.8"/><path d="M15 14q2-3 6 0"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M22 12H3m7-7-7 7 7 7"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="2"/><path d="M3 6l9 7 9-7"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v13H2V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13M6 9l6 6 6-6M3 16v5h18v-5"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="m5 6 9 6-9 6ZM19 5v14"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M4.5 16c1-4 6-4 7 0M14 10h5M14 14h4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+<symbol id="notebook" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4V19Q8 18 12 21Q17 18 22 19V4Q17 3 12 6V21"/></symbol>
+<symbol id="stamp" viewBox="0 0 24 24"><path d="M3 20h18M4 17q0-5 5-5h1L9 6a3 3 0 1 1 6 0l-1 6h1q5 0 5 5Z"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20ZM15 5l4 4M4 16l4 4"/></symbol>
+<symbol id="present" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 7h20v4H2ZM12 21V7C12 1 4 1 6 5q1 2 6 2C12 1 20 1 18 5q-1 2-6 2"/></symbol>
+<symbol id="crest" viewBox="0 0 64 64"><g stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="2.2">
+<path d="M13 13Q23 14 32 7Q41 14 51 13V30Q51 46 32 55Q13 46 13 30Z"/>
+<path d="M17 17Q26 17 32 12Q38 17 47 17V30Q47 43 32 50Q17 43 17 30Z" stroke-width="1"/>
+<path d="M21 19C16 19 6 16 2 13Q3 20 10 22L4 22Q6 29 14 29L7 30Q11 37 17 36M43 19C48 19 58 16 62 13Q61 20 54 22L60 22Q58 29 50 29L57 30Q53 37 47 36" fill="currentColor" stroke-width=".6"/>
+<path d="m32 19 3.5 8 9 1-6.7 6 1.7 8-7.5-4-7.5 4 1.7-8-6.7-6 9-1Z" fill="currentColor" stroke-width=".5"/>
+</g></symbol>
+</defs></svg>
+<div id="scenery"></div>
+<audio id="bgm" src="assets/magnetic.mp3" preload="none" loop></audio>
+<div id="flurry" aria-hidden="true"></div>
+<header>
+<div class="brand"><svg aria-hidden="true"><use href="#crest"/></svg><span><b>イリット学園</b><small>IROHA DAY　·　2027</small></span></div>
+<nav aria-label="学园工具栏"></nav>
+</header>
+<main id="stage" tabindex="-1"><div class="opening" id="opening">
+<p>伊利特学园 · 正在打开校门…</p>
+<noscript>请在启用了 JavaScript 的浏览器中打开。</noscript>
+<p id="slow" hidden>加载时间有点长。请在手机浏览器中打开，或换一个入口试试。<br>
+IROHA DAY · LAB</p>
+</div></main>
+<script>setTimeout(function(){var el=document.getElementById('slow');if(el)el.hidden=false},7500)</script>
+<dialog aria-labelledby="title"><div class="panelHeader"><div class="folio" id="sectionName"></div><span id="panelLang"></span><button id="closeDialog" class="round" aria-label="关闭"><svg><use href="#close"/></svg></button></div><div id="panel"></div></dialog>
+
+<div id="status" role="status" hidden></div>
+</body></html>

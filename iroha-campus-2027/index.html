@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://iroha-campus-after-school.limitlessray128.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'self'"><link rel="preconnect" href="https://iroha-campus-after-school.limitlessray128.chatgpt.site" crossorigin><link rel="stylesheet" href="paper.css?v=d1dc5a1a9a"><script>(()=>{
+ const root="https://iroha-campus-after-school.limitlessray128.chatgpt.site/school-pages"
+ const path=url=>root+url
+ const visible=()=>document.getElementById('school-network')
+ let pending=null,expires=0
+ function show(msg){
+  let box=visible()
+  if(!msg){box?.remove();return}
+  if(!document.body)return
+  if(!box){
+   box=document.createElement('div');box.id='school-network';box.setAttribute('role','status')
+   box.style.cssText='position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:88vw;background:#fffaf0;color:#6e302a;border:1px solid #bb9b85;border-radius:12px;padding:.6em 1em;text-align:center;font:14px/1.5 system-ui;pointer-events:none;z-index:99999'
+   document.body.append(box)
+  }
+  box.textContent=msg
+ }
+ async function connect(){
+  if(Date.now()<expires)return
+  if(pending)return pending
+  pending=(async()=>{
+   if(!navigator.onLine)throw Error('Offline')
+   const timeout=new AbortController()
+   const end=setTimeout(()=>timeout.abort(),80000)
+   const label=setTimeout(()=>show('正在连接校务处，可以先逛学园。'),4500)
+   try{
+    for(let i=0;i<7;i++){
+     const res=await fetch(path('/api/health'),{signal:timeout.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})
+     if(res.ok&&res.headers.get('content-type')?.includes('json')&&(await res.json()).service==='iroha-student'){expires=Date.now()+10*60000;return}
+     if(res.status===403||res.status===404)break
+     await new Promise(resolve=>setTimeout(resolve,2200))
+    }
+    throw Error('Campus unreachable')
+   }finally{clearTimeout(end);clearTimeout(label);show('')}
+  })()
+  try{return await pending}finally{pending=null}
+ }
+ const warm=()=>connect().catch(()=>{
+  if(!navigator.onLine)return
+  // Keep the static campus playable. Never redirect, replay uncertain writes or
+  // add a transfer code or a table key to the link to the previous school.
+  const inform=()=>{
+   if(expires>Date.now()||visible())return
+   show('暂时连不上校务处。可以继续逛校园，预约需联网确认。')
+   const box=visible()
+   if(!box)return
+   box.style.pointerEvents='auto'
+   const link=document.createElement('a')
+   link.href='https://iroha-campus-2027.netlify.app/'+(location.pathname.includes('/student/')?'student/':'model/')
+   link.rel='noreferrer noopener'
+   link.textContent='打开原联机入口'
+   link.style.cssText='color:inherit;display:inline-block;padding:6px;font-weight:bold'
+   const close=document.createElement('button')
+   close.textContent='先逛逛'
+   close.style.cssText='background:none;color:inherit;border:0;padding:6px 12px;font:inherit'
+   close.onclick=()=>box.remove()
+   box.append(document.createElement('br'),link,close)
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inform,{once:true})
+  else inform()
+ })
+ window.schoolGateway=Object.freeze({path,connect})
+ addEventListener('offline',()=>{expires=0})
+ addEventListener('online',warm)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)warm()})
+ warm()
+})()
+</script><script defer src="chapters.js?v=d1dc5a1a9a"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf4e7">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preload" as="image" href="art/airmail.webp">
+<link rel="preload" as="image" href="art/invite.webp">
+<link rel="preload" as="image" href="art/schedule.webp">
+<link rel="preload" as="image" href="art/desk.webp">
+<title>伊利特学园 · IROHA DAY 2027</title>
+<meta name="description" content="这一年，我们同班。领取你的学生证，在课表预约上海生咖，或展开地图自由探索，为 IROHA 筹备一场不计入总分的生日会。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="radio/studio.js?v=d1dc5a1a9a" defer></script>
+<script src="cafe/studio.js?v=d1dc5a1a9a" defer></script>
+<script src="school.js?v=d1dc5a1a9a" defer></script><script defer src="campus3d.js?v=d1dc5a1a9a"></script>
+<style>/* The 3D camera remains mounted underneath the original paper, stage and forms. */
+#campus3d{position:fixed;inset:0;isolation:isolate;font:16px/normal "Songti SC","SimSun",serif}
+body #scenery,body #flurry,body[data-on-campus]>header,body[data-on-campus]>#stage{display:none!important}
+body:not([data-on-campus])>#stage{background:#26191242}
+body[data-scene=intro]>#stage{background:linear-gradient(0deg,#34221862,transparent 48%)}
+#return-model{pointer-events:auto;display:inline-flex;gap:7px;align-items:center;background:#fffaf0;color:#162e4f;padding:10px 16px;font-size:15px}
+body[data-visit]>#campus3d:not(#visitStage):not(#status):not(.defs):not(dialog[open]){display:flex!important}
+body[data-visit] #visitStage:not(.unused){background:transparent}
+body[data-visit=shop] #kiosk51,body[data-visit=shop] #kiosk51 .ksWindow{background:transparent}
+body[data-visit=shop] #kiosk51 .ksWindow>img{display:none}
+body[data-visit=shop] #kiosk51 :is(.ksTalk,.ksTop){background:#fffbf1ed}
+body[data-visit=mates] #visitStage,body[data-visit=cafe] #visitStage{background:#fffaf0}
+@media(min-width:830px) and (min-height:610px){
+ body:is([data-visit=mates],[data-visit=cafe]) #visitStage{inset:4vh max(3vw,calc((100vw - 1290px)/2));height:92dvh;width:auto;overflow:auto;border-radius:16px;box-shadow:0 0 0 100vmax #261e1a60,0 12px 42px #23170c66;transform:translateZ(0)}
+}
+#loading-school{position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:#fff9ed;z-index:500;text-align:center}
+#loading-school span,.chapter-mark{letter-spacing:.16em;color:#a23c30;font:700 12px Georgia,var(--serif)}
+#loading-school b{font:700 20px var(--serif)}
+#pack-school+p{margin-top:12px;max-width:38em}
+.chapter-mark{position:absolute;top:12px;right:20px;font-size:12px;letter-spacing:.13em}
+.chapter-mark i{font-style:normal;color:#946730}
+.school-welcome{display:block}
+#iroha-guide .ig-route{justify-content:center}
+#iroha-guide .ig-route button{padding:9px 1em;border-radius:26px;border:1px solid #ad8065;background:#fffbef;font:bold clamp(13px,3.4cqw,17px) var(--serif);white-space:nowrap}
+#iroha-guide .ig-route .ig-walk{background:#a7352d;color:#fffaf1;border-color:#a7352d}
+#iroha-guide .ig-route button:hover{transform:translateY(-2px)}
+body[data-on-campus]:not([data-visit])>header{display:none!important}
+.homeroom .courier{bottom:0;transform:rotate(-5deg) scale(.9)}
+.homeroom .words{padding-right:2px}
+.homeroom .letterActions{flex-wrap:wrap}
+.homeroom .letterActions button{min-width:5em}
+body[data-scene=conversation]>#stage{background:linear-gradient(0deg,#24141673,transparent 64%)}
+@media(max-width:720px) and (orientation:portrait){
+ .talk.firstLetter{padding-top:36px}
+ .homeroom.firstLetter .courier{bottom:calc(100% - 17px);transform:rotate(-4deg)}
+ .homeroom .letterActions button{font-size:14px;min-width:5.2em}
+ body:has(script[data-nf-variant="public"]) #stage{padding-bottom:max(62px,env(safe-area-inset-bottom))}
+}
+@media(max-height:520px){.chapter-mark{top:7px;font-size:10px}.firstLetter .letterActions{margin-top:6px}}
+@media(max-width:360px){.firstLetter .words{font-size:16px}.firstLetter .label{font-size:14px}.firstLetter .chapter-mark{font-size:10px;right:15px;letter-spacing:.04em}}
+body[data-visit=roof] #visitStage,body[data-visit=radio] #visitStage{isolation:isolate}
+body:has(script[data-nf-variant="public"]):is([data-visit=shop],[data-visit=roof],[data-visit=radio],[data-visit=mates],[data-visit=cafe]) #visitStage{padding-bottom:46px}
+body:not([data-visit]) #campus3d[data-document]{pointer-events:none}
+body[data-scene=table]>#stage,body[data-scene=card]>#stage,body[data-scene=board]>#stage{backdrop-filter:blur(4px)}
+@media(max-width:580px){#return-model{padding:9px 10px;font-size:13px}#return-model svg{width:16px;height:16px}}
+body[data-visit]:is([data-visit=gate],[data-visit=drawer])>#campus3d:not(#visitStage):not(#status){display:flex!important}
+body:is([data-visit=gate],[data-visit=drawer]) #visitStage,#iroha-explore.ix-school-gate,#iroha-explore.ix-school-gate .ix-gate,#iroha-explore.ix-school-gate .ix-card,
+#replay204,#replay204 .r204-field,#replay204 .r204-art,#replay204 .locker{background:transparent!important}
+#iroha-explore.ix-school-gate .ix-landscape,#iroha-explore.ix-school-gate .ix-flurry{display:none}
+#iroha-explore.ix-school-gate .ix-view{position:absolute;inset:0;transform:none;translate:none;width:100%;height:100%;min-width:0;aspect-ratio:auto;background:none}
+#iroha-explore.ix-school-gate .ix-hidden{left:12%;top:52%;width:clamp(72px,11vw,150px)}
+#replay204 .locker::after,#replay204 .locker::before,#replay204 .r204-art{display:none}
+#replay204 .drawerWell{inset:0;margin:0;height:100%;width:100%;background:none;box-shadow:none;border:none;opacity:0}
+#replay204 .drawerWell .album{left:19%;top:25%;width:25%;height:53%}
+#replay204 .drawerWell .cassette{left:45%;top:44%;width:23%;height:27%}
+#replay204 .drawerWell .rTab{left:68%;top:43%;width:14%;height:28%;transform:none}
+#replay204 .drawerWell .rTab[disabled]{pointer-events:none}
+@media(max-aspect-ratio:3/4){
+ #replay204 .drawerWell .album{left:8%;top:36%;width:32%;height:30%}
+ #replay204 .drawerWell .cassette{left:42%;top:45%;width:30%;height:21%}
+ #replay204 .drawerWell .rTab{left:73%;top:44%;width:19%;height:21%}
+}
+.stamp-back{display:grid;justify-items:center;gap:14px;background:#233b58;color:#fff9e6;width:min(96%,290px);margin:14px auto;padding:24px 12px;transform:rotate(-2deg);box-shadow:inset 0 0 0 6px #233b58,inset 0 0 0 7px #efddab,0 4px 8px #381d0e23}
+.stamp-back b{font:700 47px Georgia;border:3px double #f8d699;width:66px;line-height:60px;color:#f8d699;border-radius:50%}
+.stamp-back:disabled{opacity:1;background:#375b50}
+
+
+
+.letter-theme{display:block;margin-top:4px;font:italic clamp(12px,2vw,16px) Georgia,serif;letter-spacing:.025em;color:#ffe7b4}
+</style><style>.envelope .sheet{background:#fffaf1}</style></head>
+<body data-on-campus><div id="campus3d" data-original></div><template id="model-ui"><style>@media(max-width:600px){#myDesk .handle{left:23%;bottom:3px}}.deskSet{
+ width:min(62vw,99dvh,914px);margin:auto 0 0;
+ display:grid;grid-template-columns:1fr .96fr .69fr;gap:6%;
+ align-items:center;container-type:inline-size;animation:up .5s both;
+}
+.deskSet button{
+ position:relative;isolation:isolate;display:grid;place-items:center;
+ width:100%;aspect-ratio:1.38;transform:rotate(var(--tilt));
+ transition:transform .24s ease,filter .24s ease;
+ font:700 clamp(16px,2.5cqw,23px)/1.32 var(--serif);letter-spacing:.04em
+}
+.deskSet .sheetArt{position:absolute;inset:0;z-index:-1;display:block;pointer-events:none;
+ box-shadow:0 1px #c4a477,0 2px #fff5dc,0 3px #bf976f,0 5px 6px #3e210e55,2px 12px 18px #66321838}
+.timetableSlip{--tilt:-6deg}
+.timetableSlip .sheetArt{background:#fffef9 var(--schedule) center/100% 100% no-repeat}
+.timetableSlip .sheetArt:after{content:'';position:absolute;width:15%;height:20%;right:36%;top:42%;border:2px solid #d8493a;transform:rotate(-11deg);border-radius:50%}
+.timetableSlip .sheetArt:before{content:'';position:absolute;width:4%;height:23%;left:10%;top:-5%;border:2px solid #817769;border-top-width:3px;border-radius:10px;box-shadow:1px 1px 0 #fff8e4,inset 1px 1px 0 #fff8e4;transform:rotate(7deg)}
+.deskSet b{align-self:end;justify-self:center;position:relative;display:block;
+ max-width:96%;padding:.25em .72em .32em;background:#fffdf1;color:#233654;
+ border:1px solid #293e5b;box-shadow:0 0 0 3px #fffdf1,1px 3px 6px 3px #49240036;
+ text-align:center;text-wrap:balance;overflow-wrap:anywhere;margin-bottom:6%}
+.timetableSlip b{color:#a12827;border-color:#b93c35}
+.mapSlip{--tilt:3deg;translate:0 4%}
+.mapSlip .sheetArt{background:#fff5df;padding:3%;transform:skewY(-1deg)}
+.mapSlip svg{display:block;width:100%;height:100%;stroke:none;stroke-width:1}
+.mapSlip .sheetArt:after{content:'';position:absolute;inset:0;
+ background:linear-gradient(90deg,#fff4d622 1%,#a0724426 32.9%,#fffde561 33.6%,transparent 45%,#be906012 52%,#fffde550 66%,#78480038 66.6%,transparent 87%)}
+.bookSlip{--tilt:5deg}
+.deskSet .bookSlip{aspect-ratio:.79;color:#f9e3ad}
+.bookSlip .sheetArt{border-radius:3% 6% 6% 3%;background:linear-gradient(90deg,#061c34 0%,#2f4662 4%,#12253e 7%,#ffffff12 8%,transparent 17%),repeating-linear-gradient(22deg,#ffffff05 0 1px,transparent 1px 3px),#203957;color:#f4dba9;
+ box-shadow:inset 0 0 0 1px #0c2038,inset 0 1px 2px #fff9d873,0 2px #e8cfa9,0 3px #fff6e4,0 6px #14243b,0 9px 13px #451b0d69}
+.bookSlip .sheetArt:before{content:'';position:absolute;inset:5% 6% 6% 11%;border:1px solid #d4b888b5;border-radius:2px}
+.bookSlip .sheetArt:after{content:'';position:absolute;bottom:-11%;left:22%;height:9%;width:9%;background:#bf382e;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%);box-shadow:inset 0 2px 4px #46110c82}
+.bookSlip .sheetArt svg{display:block;width:45%;height:38%;margin:14% auto 0;translate:5% 0}
+.bookSlip i{display:block;font:normal .48em Georgia;letter-spacing:.28em;margin-left:.47em}
+.deskSet .bookSlip b{background:none;border:0;color:inherit;text-shadow:0 1px 2px #102137;box-shadow:none;margin:0 1% 14% 5%;padding:0 9%}
+@media (hover:hover){
+ .deskSet button:hover{transform:translateY(-7px) rotate(0);filter:brightness(1.04)}
+ .personalIndex button:hover,.deskSettings button:hover{color:#b63429;background:#bd86490c}
+}
+.deskSet button:active{transform:translateY(2px) rotate(var(--tilt))}
+
+
+*{box-sizing:border-box}
+:host,main{width:100%;height:100%;margin:0;overflow:hidden}
+main{position:relative;color:#203552;--serif:"Songti SC","SimSun","Noto Serif SC",serif;--cream:#fffaf0;--red:#a62f2c;--safe:max(12px,env(safe-area-inset-bottom));font:16px/1.5 var(--serif);user-select:none;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{color:inherit;font:inherit;border:none;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #af332d;outline-offset:3px}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+header{position:absolute;z-index:5;top:max(14px,env(safe-area-inset-top));left:clamp(10px,2vw,28px);right:clamp(10px,2vw,28px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.left button,#topbar,header>button,.brand,#back{pointer-events:auto}
+#topbar,.left{display:flex;gap:8px;align-items:center}
+header button,#back,#enter,#direct button,.brand{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:bold;min-height:42px;padding:7px 16px;background:var(--cream);border:1px solid #b79170;border-radius:28px;box-shadow:0 3px 9px #442d2533,0 1px 2px #54372724}
+header button,#topbar button{width:43px;height:43px;padding:0}
+header .left button{width:auto;padding:0 15px}
+.brand,.left button{position:relative;border-radius:3px 26px 26px 3px;transform:rotate(-2deg);padding:6px 13px 6px 9px;line-height:1.18;font-size:15px;text-align:center;display:block}
+.brand:after,.left button:after{content:"";position:absolute;inset:3px;border-radius:inherit;border:1px solid #c48668;pointer-events:none}
+.brand small{display:block;color:var(--red);font:700 10px Georgia;letter-spacing:.14em}
+#topbar button.unread:after{content:'';position:absolute;right:1px;top:0;width:10px;height:10px;border-radius:50%;border:2px solid var(--cream);background:var(--red)}
+#topbar button{position:relative}
+#topbar button[aria-pressed=true]{color:var(--red);box-shadow:inset 0 0 0 3px #fff4e7,inset 0 0 0 4px #bb8970,0 3px 8px #4c302644}
+#topbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#topbar .booklet span{display:none}
+#direct,#hint{position:absolute;bottom:calc(43px + var(--safe));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
+#hint{bottom:var(--safe);width:max-content;max-width:94%;color:white;background:#17233caa;border-radius:18px;font:13px/1.5 system-ui;padding:4px 13px;text-align:center;pointer-events:none}
+#hint:empty{display:none}
+#back{position:absolute;left:16px;bottom:calc(43px + var(--safe));font-size:14px;z-index:3}
+#direct button.primary,#enter,#direct button[aria-pressed=true]{background:#a7332d;color:#fff9f0;border-color:#fff5e5;box-shadow:inset 0 0 0 3px #a7332d,inset 0 0 0 4px #fff3e5a6,0 4px 10px #442b2545}
+#pad{position:absolute;z-index:3;left:6%;bottom:calc(var(--safe) + 18px);width:100px;height:100px;border-radius:50%;border:2px solid #fff9e5c9;background:#23375742;box-shadow:0 3px 9px #37323136,inset 0 0 0 10px #fff3;display:grid;place-items:center;touch-action:none}
+#pad i{width:42px;height:42px;border-radius:50%;background:#fffcf0ec;border:2px solid #bd9970;box-shadow:0 3px 7px #42303146;pointer-events:none}
+#enter{position:absolute;z-index:4;right:5%;bottom:calc(var(--safe) + 26px)}
+main label{top:max(74px,calc(60px + env(safe-area-inset-top)))!important;left:2%!important}
+:host([data-document]) main>:not(canvas){display:none!important}
+:host([data-badge]) main{--safe:max(60px,env(safe-area-inset-bottom))}
+@media(hover:hover){header button:hover,#back:hover,#direct button:hover,#enter:hover{filter:brightness(1.08);translate:0 -2px}}
+@media(max-width:700px){
+ #topbar{gap:5px}header .left button{padding:0 10px;font-size:14px}
+ #direct{gap:5px}#direct button{font-size:14px;padding:6px 12px}
+ #back{bottom:auto;top:74px;left:10px;padding:4px 12px;min-height:36px}
+ #hint{font-size:12px}#enter{max-width:57%;font-size:14px}
+}
+@media(max-height:500px){#hint{display:none}#direct,#back{bottom:var(--safe)}#pad{bottom:10px;width:80px;height:80px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body><main>
+<canvas aria-label="伊利特学园 · 拖动环视"></canvas>
+<header><div class="left"><div class="brand plate">イリット学園<small>IROHA DAY · 2027</small></div><button id="deskReturn">↶ 我的课桌</button></div><div id="topbar"></div></header>
+<div id="direct"></div><div id="hint"></div>
+<button id="back" hidden>↶ 回到原处</button><div id="pad" hidden><i></i></div><button id="enter" hidden></button>
+</main></template><div id="loading-school" role="status"><span>IROHA DAY　·　02.04</span><b>贝扣正在打开校门…</b><a id="lite-school" href="./student/" hidden style="font-size:15px;color:#89382d;padding:12px">加载较慢？进入轻量学园</a></div>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+<defs>
+<path id="petal" d="M0 1C-10 -3 -14 -14 -6 -24L0 -19L6 -24C14 -14 10 -3 0 1Z"/>
+<symbol id="bloom" viewBox="-26 -26 52 52">
+<g fill="currentColor" stroke="none"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></g>
+<g stroke="#fff8e9" stroke-width="1.5"><path d="M0 0V-10M0 0 9 -3M0 0 5 8M0 0 -5 8M0 0 -9 -3"/></g>
+<g fill="#fff8e9" stroke="none"><circle r="2.5"/><circle r="1.7" cy="-10"/><circle r="1.7" cx="9" cy="-3"/><circle r="1.7" cx="-9" cy="-3"/><circle r="1.7" cx="5" cy="8"/><circle r="1.7" cx="-5" cy="8"/></g></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="2.8"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M9 17v-5M9 6V5l12-2v12M13 8l8-1M3 2l19 20"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.8"/><path d="M15 14q2-3 6 0"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M22 12H3m7-7-7 7 7 7"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="2"/><path d="M3 6l9 7 9-7"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v13H2V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13M6 9l6 6 6-6M3 16v5h18v-5"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="m5 6 9 6-9 6ZM19 5v14"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M4.5 16c1-4 6-4 7 0M14 10h5M14 14h4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+<symbol id="notebook" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4V19Q8 18 12 21Q17 18 22 19V4Q17 3 12 6V21"/></symbol>
+<symbol id="stamp" viewBox="0 0 24 24"><path d="M3 20h18M4 17q0-5 5-5h1L9 6a3 3 0 1 1 6 0l-1 6h1q5 0 5 5Z"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20ZM15 5l4 4M4 16l4 4"/></symbol>
+<symbol id="present" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 7h20v4H2ZM12 21V7C12 1 4 1 6 5q1 2 6 2C12 1 20 1 18 5q-1 2-6 2"/></symbol>
+<symbol id="crest" viewBox="0 0 64 64"><g stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="2.2">
+<path d="M13 13Q23 14 32 7Q41 14 51 13V30Q51 46 32 55Q13 46 13 30Z"/>
+<path d="M17 17Q26 17 32 12Q38 17 47 17V30Q47 43 32 50Q17 43 17 30Z" stroke-width="1"/>
+<path d="M21 19C16 19 6 16 2 13Q3 20 10 22L4 22Q6 29 14 29L7 30Q11 37 17 36M43 19C48 19 58 16 62 13Q61 20 54 22L60 22Q58 29 50 29L57 30Q53 37 47 36" fill="currentColor" stroke-width=".6"/>
+<path d="m32 19 3.5 8 9 1-6.7 6 1.7 8-7.5-4-7.5 4 1.7-8-6.7-6 9-1Z" fill="currentColor" stroke-width=".5"/>
+</g></symbol>
+</defs></svg>
+<div id="scenery"></div>
+<audio id="bgm" src="assets/magnetic.mp3" preload="none" loop></audio>
+<div id="flurry" aria-hidden="true"></div>
+<header>
+<button id="return-model" class="brand" type="button"><svg><use href="#back"/></svg><b data-original>回到学园</b></button>
+<nav aria-label="学园工具栏"></nav>
+</header>
+<main id="stage" tabindex="-1"><div class="opening" id="opening">
+<p>伊利特学园 · 正在打开校门…</p>
+<noscript>请在启用了 JavaScript 的浏览器中打开。</noscript>
+<p id="slow" hidden>加载时间有点长。请在手机浏览器中打开，或换一个入口试试。<br>
+IROHA DAY · LAB</p>
+</div></main>
+<script>setTimeout(function(){var el=document.getElementById('slow');if(el)el.hidden=false},7500)</script>
+<dialog aria-labelledby="title"><div class="panelHeader"><div class="folio" id="sectionName"></div><span id="panelLang"></span><button id="closeDialog" class="round" aria-label="关闭"><svg><use href="#close"/></svg></button></div><div id="panel"></div></dialog>
+
+<div id="status" role="status" hidden></div>
+<script>(()=>{const link=document.getElementById("lite-school");link.href=new URL("./student/",location.href).href+location.search+location.hash;const show=()=>{link.hidden=false};setTimeout(show,7500);window.addEventListener("error",show,true);if(!window.WebGL2RenderingContext)show()})()</script></body></html>
