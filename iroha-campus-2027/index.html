@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://iroha-campus-after-school.limitlessray128.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'self'"><link rel="preconnect" href="https://iroha-campus-after-school.limitlessray128.chatgpt.site" crossorigin><link rel="stylesheet" href="paper.css?v=d1dc5a1a9a"><script>(()=>{
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://iroha-campus-after-school.limitlessray128.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'self'"><link rel="preconnect" href="https://iroha-campus-after-school.limitlessray128.chatgpt.site" crossorigin><link rel="stylesheet" href="paper.css?v=5783e7c8e9"><script>(()=>{
  const root="https://iroha-campus-after-school.limitlessray128.chatgpt.site/school-pages"
  const path=url=>root+url
  const visible=()=>document.getElementById('school-network')
@@ -43,10 +43,12 @@
   // add a transfer code or a table key to the link to the previous school.
   const inform=()=>{
    if(expires>Date.now()||visible())return
-   show('暂时连不上校务处。可以继续逛校园，预约需联网确认。')
+   show('这里暂时无法同步。预约或找回学籍请用原入口。')
    const box=visible()
    if(!box)return
    box.style.pointerEvents='auto'
+   box.style.top='max(76px, calc(54px + env(safe-area-inset-top)))'
+   box.style.bottom='auto'
    const link=document.createElement('a')
    link.href='https://iroha-campus-2027.netlify.app/'+(location.pathname.includes('/student/')?'student/':'model/')
    link.rel='noreferrer noopener'
@@ -67,7 +69,7 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)warm()})
  warm()
 })()
-</script><script defer src="chapters.js?v=d1dc5a1a9a"></script>
+</script><script defer src="chapters.js?v=5783e7c8e9"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf4e7">
 <meta name="robots" content="noindex,nofollow">
@@ -101,9 +103,9 @@
 
 
 
-<script src="radio/studio.js?v=d1dc5a1a9a" defer></script>
-<script src="cafe/studio.js?v=d1dc5a1a9a" defer></script>
-<script src="school.js?v=d1dc5a1a9a" defer></script><script defer src="campus3d.js?v=d1dc5a1a9a"></script>
+<script src="radio/studio.js?v=5783e7c8e9" defer></script>
+<script src="cafe/studio.js?v=5783e7c8e9" defer></script>
+<script src="school.js?v=5783e7c8e9" defer></script><script defer src="campus3d.js?v=5783e7c8e9"></script>
 <style>/* The 3D camera remains mounted underneath the original paper, stage and forms. */
 #campus3d{position:fixed;inset:0;isolation:isolate;font:16px/normal "Songti SC","SimSun",serif}
 body #scenery,body #flurry,body[data-on-campus]>header,body[data-on-campus]>#stage{display:none!important}

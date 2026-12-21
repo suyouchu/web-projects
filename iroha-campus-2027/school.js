@@ -1254,7 +1254,7 @@ function offerOffline(){
  button.onclick=async()=>{
   button.disabled=true;status.textContent='正在保存…'
   try{
-   const manifest=await fetch('./offline/template.json?v=20261221',{cache:'no-cache',credentials:'omit'})
+   const manifest=await fetch('./offline/template.json?v=5783e7c8e9',{cache:'no-cache',credentials:'omit'})
    if(!manifest.ok||manifest.redirected)throw Error('download')
    const parts=await manifest.json()
    const total=(parts.length-1)/2
@@ -1282,7 +1282,7 @@ function offerOffline(){
    const bytes=await new Blob(parts).arrayBuffer()
 
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')
-   if(hash!=='b8a3f5295d81cc39e837618bc401fe182df465ce5f07221e43b7978cffca0c37')throw Error('wrong version')
+   if(hash!=='eac90d857049949cd8aecee414efae6d54268da48bd3e3238995d1d2bc8bfecd')throw Error('wrong version')
    await navigator.serviceWorker.register('./model-sw.js',{scope:'./'})
    await navigator.serviceWorker.ready
    const cache=await caches.open(key)

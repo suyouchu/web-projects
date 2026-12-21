@@ -5,7 +5,7 @@ function initWinter(root,options){
  const dict={
   archive:['点灯档案','Light archive','점등 기록','点灯記録'],
   together:['预演灯光和烟花','Preview lights & fireworks','조명과 불꽃 미리보기','灯りと花火のプレビュー'],
-  full:['看，三层窗灯拼出了 HAPPY BIRTHDAY IROHA！','The three floors spell HAPPY BIRTHDAY IROHA!','세 층의 창문에 HAPPY BIRTHDAY IROHA가 보여!','三階分の窓に HAPPY BIRTHDAY IROHA が浮かんだよ！'],
+  full:['看，窗灯拼出了 HAPPY BIRTHDAY IROHA！','The windows spell HAPPY BIRTHDAY IROHA!','창문에 HAPPY BIRTHDAY IROHA가 보여!','窓に HAPPY BIRTHDAY IROHA が浮かんだよ！'],
   rehearsing:['每一盏窗灯，都是一位同学的祝福。','One wish in every window.','창마다 한 명의 마음이 담겨 있어.','窓ひとつに、ひとりのお祝い。'],
   rehearse:['试亮教学楼','Test lights','점등 미리보기','点灯テスト'],
   preview:['试亮中 · 不计入全校','Preview only · Not saved','테스트 · 집계 제외','プレビュー・集計外'],
@@ -153,29 +153,6 @@ function initWinter(root,options){
   const display=(part===4||part===5)&&(preview===null?knownTotal&&total>=204:preview>=204);
   lanterns.hidden=!display;
   field.classList.toggle('milestone',display);
-  if(!display||lanterns.childElementCount)return;
-  // Each row follows the windows on one floor. Never draw letters in the sky.
-  const font={B:[30,17,17,30,17,17,30],T:[31,4,4,4,4,4,4],H:[17,17,17,31,17,17,17],A:[14,17,17,31,17,17,17],P:[30,17,17,30,16,16,16],Y:[17,17,10,4,4,4,4],I:[31,4,4,4,4,4,31],R:[30,17,17,30,20,18,17],O:[14,17,17,17,17,17,14],D:[30,17,17,17,17,17,30],'♥':[10,31,31,31,14,4,0],'★':[4,4,31,14,14,17,0]};
-  const centers=[177.5,332,492,653,836,1020,1180.5,1340,1494];
-  const words=[' ★HAPPY★ ','BIRTHDAY♥',' ♥IROHA♥ '];
-  let groups='';
-  words.forEach((row,floor)=>{
-   const base=[721,777,832][floor];
-   [...row].forEach((letter,col)=>{
-    if(letter===' ')return;
-    const x=centers[col],y=base+(col===4?(floor===2?6:-3):0);
-    const sign=letter==='♥'||letter==='★',fill=sign?(letter==='♥'?'#ff869c':'#ffcf4f'):'#ffef9e';
-    let dots='';
-    font[letter].forEach((bits,b)=>{
-     for(let i=0;i<5;i++)if(bits&(16>>i)){
-      const dx=x+(i-2)*7.3,dy=y+16.8+(b-3)*4.68;
-      dots+='<path fill="'+fill+'" d="M'+(dx-3.53)+' '+(dy-2.17)+'h7.06v4.34h-7.06z"/>';
-     }
-    });
-    groups+='<g style="animation-delay:'+((col*.074+floor*.29).toFixed(2))+'s">'+dots+'</g>'
-   })
-  });
-  lanterns.innerHTML='<svg viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">'+groups+'</svg>'
  }
  const palette=['#ffb7bb','#fff39f','#b1fafa','#fec3f9','#ffd781','#fffdd8'];
  const poses=['wave.webp','love.webp','fly.webp'];
@@ -191,37 +168,7 @@ function initWinter(root,options){
   el.innerHTML='<g fill="currentColor"><ellipse cx="4" cy="10" rx="3" ry="4"/><ellipse cx="11" cy="5" rx="3.3" ry="4.6"/><ellipse cx="19" cy="5" rx="3.3" ry="4.6"/><ellipse cx="26" cy="10" rx="3" ry="4"/><path d="M4 21Q4 18 12 12Q15 9 18 12Q26 18 26 21Q25 27 19 25Q15 23 11 25Q5 27 4 21Z"/></g>';
   $('.traces').append(el)
  }
- // Windowpanes are anchored to the illustration. Matching background-size:
- // cover keeps the light mask in register even on tall phone screens.
- function paintWindows(count){
-  if(night.dataset.count===String(count))return;
-  night.dataset.count=String(count);
-  if(!night.firstElementChild){
-   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-   svg.setAttribute('viewBox','0 0 1672 941');
-   svg.setAttribute('preserveAspectRatio','none');
-   svg.setAttribute('aria-hidden','true');
-   const bays=[[112,243,6],[262,402,8],[422,562,8],[583,723,9],[778,895,6],[950,1090,9],[1110,1251,8],[1270,1410,8],[1429,1559,6]];
-   const panes=[];
-   for(const y of [721,777,832])for(const [left,right,n] of bays){
-    const middle=left===778,door=middle&&y===832;
-    const x=door?758:left,width=((door?914:right)-x)/n;
-    for(let k=0;k<n;k++){
-     const pane=document.createElementNS(svg.namespaceURI,'rect');
-     pane.setAttribute('x',x+k*width-.2);
-     pane.setAttribute('y',middle&&!door?y-3:y);
-     pane.setAttribute('width',width+.4);
-     pane.setAttribute('height',door?46:34);
-     panes.push(pane);
-    }
-   }
-   // A permutation of the 204 panes, starting in the centre.
-   for(let i=0;i<204;i++)svg.append(panes[(i*79+102)%204]);
-   night.append(svg);
-  }
-  Array.from(night.firstElementChild.children).forEach((pane,i)=>pane.classList.toggle('on',i<count));
-  night.style.setProperty('--dusk',String(.49*(1-count/204)));
- }
+ function paintWindows(count){if(night.dataset.count!==String(count))night.dataset.count=String(count)}
  function labels(){
   root.lang=lang==='zh'?'zh-CN':lang;
   $('select').value=lang;$('select').setAttribute('aria-label',t('language'));
