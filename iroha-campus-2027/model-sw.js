@@ -11,8 +11,8 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   let server
   try{
-   server=await fetch(request)
-   if(server.status<500)return server
+   if(self.navigator.onLine!==false)server=await fetch(request,{cache:'no-store'})
+   if(server && server.status<500)return server
   }catch{}
   const page=await (await caches.open('iroha-model-offline-v1')).match(offlineFile)
   if(!page)return server||Response.error()
