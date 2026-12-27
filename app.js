@@ -68,6 +68,20 @@ function volume(){
 const assetBase='https://annbutterfly.github.io/cow-piano-v2/';
 const initialCowImage=$('cow')&&$('cow').src;
 const assetUrl=file=>file==='8.webp' ? (initialCowImage||assetBase+file) : assetBase+file;
+const COW_AI_ENDPOINT='https://cow-tinnitus-ai-proxy.limitlessray128.chatgpt.site';
+const cowConversation=[];
+async function askCowModel(raw){
+ const userMessage={role:'user',content:String(raw||'').trim().slice(0,1500)};
+ cowConversation.push(userMessage);
+ const response=await fetch(COW_AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:cowConversation.slice(-16),context:tinnitusMemory})});
+ if(!response.ok)throw new Error('model request failed');
+ const data=await response.json();
+ const reply=String(data.reply||'').trim();
+ if(!reply)throw new Error('empty model reply');
+ cowConversation.push({role:'assistant',content:reply});
+ if(cowConversation.length>16)cowConversation.splice(0,cowConversation.length-16);
+ return reply;
+}
 const cowNames=['弹琴','听歌','跳过星星','月亮摇篮','收到','好耶','抱抱','没电了','我在听','晚安']
 let reactionTimer,requestId=0
 function currentCow(){
@@ -476,7 +490,14 @@ function chat(){
    home();$('response').textContent='已停声。请检查网页是否静音，以及设备的音频输出。耳鸣问题可以继续描述。';return
   }
   home()
-  $('response').textContent=tinnitusReply(raw)
+  const response=$('response')
+  response.textContent='我正在结合刚才的情况整理……'
+  rememberTinnitus(raw)
+  try{
+   response.textContent=await askCowModel(raw)
+  }catch{
+   response.textContent=tinnitusReply(raw)
+  }
  }
 }
 
