@@ -66,7 +66,7 @@ function volume(){
  if(bus)bus.gain.setTargetAtTime(v/100*(end?Math.max(0,Math.min(1,(end-Date.now())/8000)):1),ctx.currentTime,.015)
 }
 const assetBase='https://annbutterfly.github.io/cow-piano-v2/';
-const assetUrl=file=>assetBase+file;
+const assetUrl=file=>file==='8.webp' ? (($('cow')&&$('cow').currentSrc)||($('cow')&&$('cow').src)||assetBase+file) : assetBase+file;
 const cowNames=['弹琴','听歌','跳过星星','月亮摇篮','收到','好耶','抱抱','没电了','我在听','晚安']
 let reactionTimer,requestId=0
 function currentCow(){
@@ -84,7 +84,7 @@ function showCow(id=currentCow(),duration=0){
   $('pet').ariaLabel=cow.alt+'，摸摸小牛'
   if(duration)reactionTimer=setTimeout(()=>showCow(),duration)
  }
- img.onerror=()=>{if(serial===requestId){img.onerror=null;img.src=assetUrl(id+'.png')}}
+ img.onerror=()=>{if(serial===requestId){img.onerror=null;img.src=($('cow')&&$('cow').src)||assetUrl('8.webp')}}
  img.src=assetUrl(id+'.webp')
 }
 let speechTimeout,petCount=0
