@@ -471,7 +471,7 @@ function tinnitusReply(input){
 }
 function chat(){
  show('和小牛聊聊','<img id="face" src="'+assetUrl('8.webp')+'" alt="小牛"><p id="response" aria-live="polite">你可以直接问我耳鸣是什么、为什么晚上更明显、需要做什么检查，或描述你现在的情况。</p><form class="row" id="ask"><input type="text" id="msg" aria-label="告诉小牛" placeholder="说给小牛听…" required maxlength="150"><button class="pill blue">发送</button></form><small>本机上下文问答，不保存聊天内容。</small>'+advice)
- $('ask').onsubmit=e=>{
+ $('ask').onsubmit=async e=>{
   e.preventDefault()
   const raw=$('msg').value, t=normalizeTinnitus(raw)
   $('msg').value=''
