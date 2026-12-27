@@ -406,7 +406,7 @@ function rememberTinnitus(t){
  tinnitusMemory.turns++
 }
 function tinnitusTopic(t){
- if(/^(那|然后|接下来|我该|怎么办|严重吗|会好吗|会不会好|这样呢)/.test(t))return tinnitusMemory.topic||'care'
+ const followup=/^(那|然后|接下来|我该|怎么办|严重吗|会好吗|会不会好|这样呢)/.test(t)
  if(/是什么|什么意思|定义|怎么回事/.test(t))return 'definition'
  if(/睡|夜|躺|床上|安静|晚上/.test(t))return 'sleep'
  if(/原因|为什么|引起|导致|诱因/.test(t))return 'cause'
@@ -416,6 +416,7 @@ function tinnitusTopic(t){
  if(/焦虑|害怕|烦躁|崩溃|情绪|困扰/.test(t))return 'mental'
  if(/好|消失|恢复|多久|时间|预后/.test(t))return 'prognosis'
  if(/现在|此刻|怎么做|处理|应对|缓解|怎么办/.test(t))return 'care'
+ if(followup)return tinnitusMemory.topic||'care'
  return ''
 }
 function tinnitusContextLine(){
