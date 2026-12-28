@@ -155,6 +155,7 @@ function paint(){
 }
 function night(){dark=!dark;save('night',dark);paint();if(dark&&!mode)showCow(9,2200)}
 function home(){
+ if(experienceOpen)endExperience();
  stop();mode='';paint();$('calmField')?.classList.remove('playing');
  const title=$('calmField')?.querySelector('strong'),subtitle=$('calmField')?.querySelector('small');
  if(title)title.textContent='轻触一下';
@@ -315,22 +316,74 @@ function tick(){
 }
 function pause(){stop();mode='pause';paint();$('calmField')?.classList.remove('playing')}
 function press(n){note(n);if(mode!=='listen')showCow(4,1400)}
+const experienceScenes=[
+ {kicker:'ENTER THE NIGHT',title:'把耳鸣交给夜色',text:'轻触或拖动，进入一段睡前陪伴',timer:'06:00'},
+ {kicker:'A QUIET PLACE',title:'让外界慢一点',text:'星点会跟着你的拖动缓慢漂移',timer:'05:57'},
+ {kicker:'RESETTING THE SYSTEM',title:'呼吸，慢慢回到身体',text:'圆环会随着旋律轻轻转动',timer:'05:42'},
+ {kicker:'SOUND LIKE WATER',title:'让声音铺开',text:'横向拖动，跟着波纹走',timer:'05:28'},
+ {kicker:'GOOD NIGHT',title:'今晚先睡一会儿',text:'需要时再回来记录耳鸣',timer:'05:12'}
+]
+let experienceOpen=false,experienceScene=0,experiencePointerX=0,experiencePointerMoved=false
+const sleepScene=$('sleepScene')
+function renderExperience(){
+ if(!sleepScene)return
+ const data=experienceScenes[experienceScene]
+ sleepScene.dataset.scene=String(experienceScene)
+ $('sceneKicker').textContent=data.kicker
+ $('sceneTitle').textContent=data.title
+ $('sceneText').textContent=data.text
+ $('sceneTimer').textContent=data.timer
+ $('sceneAdvance').textContent=experienceScene===0?'进入夜色':experienceScene===4?'回到夜色':'下一幕'
+ document.querySelectorAll('.sleep-dots [role="tab"]').forEach((dot,i)=>{dot.setAttribute('aria-selected',String(i+1===experienceScene));dot.tabIndex=i+1===experienceScene?0:-1})
+ sleepScene.setAttribute('aria-label',data.title)
+}
+function setExperienceScene(next){
+ experienceScene=Math.max(0,Math.min(4,+next||0))
+ renderExperience()
+}
+function advanceExperience(){setExperienceScene(experienceScene>=4?1:experienceScene+1)}
+function startExperience(){
+ if(!sleepScene)return
+ experienceOpen=true;experienceScene=1
+ document.body.classList.add('sleep-open')
+ sleepScene.classList.add('is-open');sleepScene.setAttribute('aria-hidden','false')
+ $('calmField')?.setAttribute('aria-label','停止安抚旋律')
+ renderExperience()
+ sleepScene.querySelector('.sleep-scene-close')?.focus({preventScroll:true})
+}
+function endExperience(){
+ if(!sleepScene)return
+ experienceOpen=false;document.body.classList.remove('sleep-open')
+ sleepScene.classList.remove('is-open');sleepScene.setAttribute('aria-hidden','true')
+ $('calmField')?.classList.remove('playing');$('calmField')?.setAttribute('aria-label','开始安抚旋律')
+ if(mode==='listen')pause()
+ $('calmField')?.focus({preventScroll:true})
+}
 function soothe(){
  const field=$('calmField'); if(!field)return
- if(mode==='listen'){pause();return}
- field.classList.add('playing');hint.textContent='正在播放安抚片段 · 可以轻轻拖动'
- const title=field.querySelector('strong'),subtitle=field.querySelector('small');
- if(title)title.textContent='声音正在铺开';
- if(subtitle)subtitle.textContent='轻轻拖动，跟着波纹呼吸';
- listen();showCow(1,2600)
+ field.classList.add('playing')
+ hint.textContent='正在播放安抚片段 · 可以轻轻拖动'
+ const title=field.querySelector('strong'),subtitle=field.querySelector('small')
+ if(title)title.textContent='声音正在铺开'
+ if(subtitle)subtitle.textContent='轻轻拖动，跟着波纹呼吸'
+ if(!experienceOpen)startExperience()
+ if(mode!=='listen')listen()
+ showCow(1,2600)
 }
 const calmField=$('calmField')
 if(calmField){
- calmField.addEventListener('pointerdown',e=>{e.preventDefault();calmField.setPointerCapture?.(e.pointerId);if(mode!=='listen')soothe();else calmField.classList.add('playing')})
+ calmField.addEventListener('pointerdown',e=>{e.preventDefault();calmField.setPointerCapture?.(e.pointerId);if(!experienceOpen)soothe()})
  calmField.addEventListener('pointermove',e=>{if(e.buttons)calmField.style.setProperty('--drag-shift',Math.max(-24,Math.min(24,(e.offsetX-calmField.clientWidth/2)/8))+'px')})
- const resetDrag=()=>calmField.style.setProperty('--drag-shift','0px');
- calmField.addEventListener('pointerup',resetDrag);calmField.addEventListener('pointercancel',resetDrag);
- calmField.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();soothe()}})
+ const resetDrag=()=>calmField.style.setProperty('--drag-shift','0px')
+ calmField.addEventListener('pointerup',resetDrag);calmField.addEventListener('pointercancel',resetDrag)
+ calmField.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!experienceOpen)soothe()}})
+}
+if(sleepScene){
+ sleepScene.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;experiencePointerX=e.clientX;experiencePointerMoved=false;sleepScene.setPointerCapture?.(e.pointerId)})
+ sleepScene.addEventListener('pointermove',e=>{if(!e.buttons)return;const dx=e.clientX-experiencePointerX;if(Math.abs(dx)>6)experiencePointerMoved=true;sleepScene.style.setProperty('--scene-drift',Math.max(-45,Math.min(45,dx/4))+'px')})
+ sleepScene.addEventListener('pointerup',e=>{if(e.target.closest('button'))return;const dx=e.clientX-experiencePointerX;sleepScene.style.setProperty('--scene-drift','0px');if(Math.abs(dx)>42)setExperienceScene(experienceScene+(dx<0?1:-1));else if(experiencePointerMoved)advanceExperience()})
+ sleepScene.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();endExperience()}else if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();advanceExperience()}else if(e.key==='ArrowLeft'){e.preventDefault();setExperienceScene(experienceScene-1)}})
+ renderExperience()
 }
 window.addEventListener('keydown',e=>{
  if(modal.open||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
