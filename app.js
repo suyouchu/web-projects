@@ -700,3 +700,15 @@ function midiStart(resume){
  function stopLoop(){groupBus.disconnect();midiStart(false)}
  schedule()
 }
+
+const storySections=[...document.querySelectorAll('.story-reveal')]
+if(storySections.length){
+ const storyObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('is-inview',entry.isIntersecting)),{threshold:.25})
+ storySections.forEach(section=>storyObserver.observe(section))
+}
+const storyRipple=document.querySelector('.story-ripple-pad')
+if(storyRipple){
+ const pulse=()=>{storyRipple.classList.remove('is-pulsing');requestAnimationFrame(()=>{storyRipple.classList.add('is-pulsing');setTimeout(()=>storyRipple.classList.remove('is-pulsing'),850)})}
+ storyRipple.addEventListener('pointerdown',e=>{e.preventDefault();pulse()})
+ storyRipple.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pulse()}})
+}
