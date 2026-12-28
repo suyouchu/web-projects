@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=home1">
+<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=explore1">
 <header><div class="wrap">
 <button class="brand" onclick="home()"><svg width="55" height="51" viewBox="0 0 60 55"><g fill="#2d2724"><path d="M21 17Q8 12 13 2Q4 7 10 18M39 17Q52 12 47 2Q56 7 50 18" fill="#ffc94b"/><ellipse cx="12" cy="20" rx="12" ry="6" transform="rotate(-26 12 20)"/><ellipse cx="48" cy="20" rx="12" ry="6" transform="rotate(26 48 20)"/><path d="M15 18 Q30 6 45 18L41 42H19Z"/><ellipse cx="30" cy="41" rx="14" ry="9" fill="#ff9480"/><ellipse cx="25" cy="41" rx="1.6" ry="3"/><ellipse cx="35" cy="41" rx="1.6" ry="3"/></g><path d="M22 23q2 7 5 0m6 0q2 7 5 0" fill="none" stroke="#fff1cf" stroke-width="2"/></svg><span>对牛弹琴<small>耳鸣声音陪伴</small></span></button>
 <nav><button data-i="moon" onclick="document.getElementById('storyJourney').scrollIntoView({behavior:'smooth'})" class="active">睡前陪伴</button><button data-i="list" onclick="songs()">我的曲单</button><button data-i="book" onclick="records()">耳鸣日记</button></nav>
@@ -43,23 +43,23 @@
 </div></section>
 <section id="storyJourney" class="story-journey" aria-labelledby="storyHeading">
   <section class="story-section story-cover story-reveal">
-    <div class="story-cover-inner"><small class="story-kicker">THE GUIDE FOR A BETTER REST</small><h2 id="storyHeading">把声音走成一条夜路</h2><p>从米色入口出发，经过夜空、圆环、波纹和月亮，给耳鸣留出一块柔软的空间。</p><button class="story-cta" onclick="document.getElementById('storyNight').scrollIntoView({behavior:'smooth'})">向下进入夜色</button><span class="story-scroll-cue">向下滚动 · 继续探索</span></div>
+    <div class="story-cover-inner"><small class="story-kicker">THE GUIDE FOR A BETTER REST</small><h2 id="storyHeading">把声音走成一条夜路</h2><p>从米色入口出发，经过夜空、圆环、波纹和月亮。星点、圆环、波纹、正弦线和月亮都可以亲手探索。</p><button class="story-cta" onclick="document.getElementById('storyNight').scrollIntoView({behavior:'smooth'})">向下进入夜色</button><span class="story-scroll-cue">向下滚动 · 继续探索</span></div>
   </section>
   <section id="storyNight" class="story-section story-night story-reveal">
-    <div class="story-stars" aria-hidden="true"></div><div class="story-night-orbit" aria-hidden="true"></div><div class="story-night-figure" aria-hidden="true"></div>
+    <div class="story-stars" aria-hidden="true"></div><div id="storyStarField" class="story-star-field" aria-label="可探索的星点"></div><div id="storyStarNote" class="story-star-note" role="status">点击星点，收集三颗安静星</div><div class="story-night-orbit" aria-hidden="true"></div><div class="story-night-figure" aria-hidden="true"></div>
     <div class="story-copy"><small class="story-kicker">01 / A QUIET PLACE</small><h2>让外界慢一点</h2><p>把注意力从“消除声音”移到“陪自己待一会儿”。星点会随滚动缓慢漂移。</p></div>
   </section>
   <section class="story-section story-ring-section story-reveal">
-    <div class="story-copy"><small class="story-kicker">02 / RESETTING THE SYSTEM</small><h2>呼吸，慢慢回到身体</h2><p>一个圆环代表一轮呼吸。吸气时看它扩张，呼气时看它回到安静。</p></div><div class="story-ring-visual" aria-label="六分钟舒缓计时"><span></span><strong>06:00</strong><i></i></div>
+    <div class="story-copy"><small class="story-kicker">02 / RESETTING THE SYSTEM</small><h2>呼吸，慢慢回到身体</h2><p>一个圆环代表一轮呼吸。吸气时看它扩张，呼气时看它回到安静。</p></div><div class="story-ring-visual" id="storyRingControl" role="button" tabindex="0" aria-label="拖动调节舒缓计时"><span></span><strong>06:00</strong><i></i><small id="storyRingHint">拖动圆环调节节奏</small></div>
   </section>
   <section class="story-section story-ripple-section story-reveal">
     <div class="story-copy"><small class="story-kicker">03 / SOUND LIKE WATER</small><h2>让声音铺开</h2><p>点击中心或轻轻拖动，波纹会从指尖向外扩散。音量保持在不刺耳的程度。</p></div><button class="story-ripple-pad" type="button" aria-label="触发舒缓波纹"><span></span><span></span><span></span><b>轻触</b></button>
   </section>
   <section class="story-section story-wave-section story-reveal">
-    <div class="story-wave-copy"><small class="story-kicker">04 / FIND YOUR RHYTHM</small><h2>跟着一条线，慢下来</h2><p>正弦线会先变得明显，再慢慢回落。你不需要追上它，只要允许它经过。</p></div><div class="story-waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="story-wave-copy"><small class="story-kicker">04 / FIND YOUR RHYTHM</small><h2>跟着一条线，慢下来</h2><p>正弦线会先变得明显，再慢慢回落。你不需要追上它，只要允许它经过。</p></div><div class="story-waveform" id="storyWaveform" role="button" tabindex="0" aria-label="拖动改变波形"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </section>
   <section class="story-section story-moon-section story-reveal">
-    <div class="story-moon-visual" aria-hidden="true"></div><div class="story-copy"><small class="story-kicker">05 / GOOD NIGHT</small><h2>今晚先睡一会儿</h2><p>耳鸣不必在今晚被解决。让月亮替你保留一点余地，明天再继续记录。</p><button class="story-cta story-cta-light" onclick="document.getElementById('storyCards').scrollIntoView({behavior:'smooth'})">看看睡前卡片</button></div>
+    <div class="story-moon-visual" id="storyMoonControl" role="button" tabindex="0" aria-label="拖动月亮"></div><div class="story-copy"><small class="story-kicker">05 / GOOD NIGHT</small><h2>今晚先睡一会儿</h2><p>耳鸣不必在今晚被解决。让月亮替你保留一点余地，明天再继续记录。</p><button class="story-cta story-cta-light" onclick="document.getElementById('storyCards').scrollIntoView({behavior:'smooth'})">看看睡前卡片</button></div>
   </section>
   <section id="storyCards" class="story-section story-cards-section story-reveal">
     <div class="story-copy story-cards-heading"><small class="story-kicker">SLEEP NOTES</small><h2>给今晚的五个小提示</h2><p>把复杂的事情缩小成一个现在就能做到的动作。</p></div>
@@ -69,7 +69,7 @@
 </section>
 <footer><button data-i="edit" onclick="record()">记下此刻的耳鸣</button><button onclick="chat()" data-i="chat">和小牛聊聊</button></footer></main>
 <dialog id="modal"><button class="close" onclick="modal.close()" aria-label="关闭">×</button><div id="content"></div></dialog>
-<script src="app.js?v=home1"></script></html>
+<script src="app.js?v=explore1"></script></html>
 
 
 
