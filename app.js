@@ -326,7 +326,7 @@ function soothe(){
 }
 const calmField=$('calmField')
 if(calmField){
- calmField.addEventListener('pointerdown',e=>{e.preventDefault();calmField.setPointerCapture?.(e.pointerId);soothe()})
+ calmField.addEventListener('pointerdown',e=>{e.preventDefault();calmField.setPointerCapture?.(e.pointerId);if(mode!=='listen')soothe();else calmField.classList.add('playing')})
  calmField.addEventListener('pointermove',e=>{if(e.buttons)calmField.style.setProperty('--drag-shift',Math.max(-24,Math.min(24,(e.offsetX-calmField.clientWidth/2)/8))+'px')})
  const resetDrag=()=>calmField.style.setProperty('--drag-shift','0px');
  calmField.addEventListener('pointerup',resetDrag);calmField.addEventListener('pointercancel',resetDrag);
