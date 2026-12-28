@@ -630,7 +630,14 @@
         switchView(event.deltaY > 0 ? (activeView === 'listen' ? 'playlist' : activeView === 'playlist' ? 'diary' : 'listen') : (activeView === 'listen' ? 'diary' : activeView === 'playlist' ? 'listen' : 'playlist'));
       }, { passive: true });
 
-      app.addEventListener('pointerdown', event => { touchStart = { x: event.clientX, y: event.clientY, time: performance.now() }; event.currentTarget.setPointerCapture?.(event.pointerId); });
+      app.addEventListener('pointerdown', event => {
+        if (event.target.closest('button, textarea, a')) {
+          touchStart = null;
+          return;
+        }
+        touchStart = { x: event.clientX, y: event.clientY, time: performance.now() };
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      });
       app.addEventListener('pointerup', event => {
         if (!touchStart) return;
         const dx = event.clientX - touchStart.x;
@@ -797,6 +804,7 @@
   </script>
 </body>
 </html>
+
 
 
 
