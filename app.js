@@ -42,7 +42,7 @@ edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
 pause:'M7 5h2v14H7zm8 0h2v14h-2z'}
 const icon=k=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
-if(!document.querySelector('link[data-scene-style]')){const sceneStyle=document.createElement('link');sceneStyle.rel='stylesheet';sceneStyle.href='style.css?v=scene-live5';sceneStyle.dataset.sceneStyle='1';document.head.append(sceneStyle)}
+if(!document.querySelector('link[data-scene-style]')){const sceneStyle=document.createElement('link');sceneStyle.rel='stylesheet';sceneStyle.href='style.css?v=scene-live7';sceneStyle.dataset.sceneStyle='1';document.head.append(sceneStyle)}
 const $=s=>document.getElementById(s), modal=$('modal'),hint=$('hint'),vol={value:22},letters='ASDFGHJKL;', pitches=[0,2,4,5,7,9,11,12,14,16]
 const tunes=[
 ['月夜牧场','0245 42  1354 21  0247 54  3210    ','0235 47  1356 54  0425 42  3100    '],
@@ -885,4 +885,14 @@ if(trackPlayground){
  }
  trackPlayground.addEventListener('pointermove',hitTest,{passive:true})
  trackPlayground.addEventListener('pointerdown',hitTest,{passive:true})
+}
+
+
+const freshHome=document.getElementById('freshHome')
+if(freshHome){
+ freshHome.addEventListener('pointermove',e=>{const x=(e.clientX/innerWidth-.5)*18,y=(e.clientY/innerHeight-.5)*18;freshHome.style.setProperty('--fresh-x',x+'px');freshHome.style.setProperty('--fresh-y',y+'px')},{passive:true})
+ freshHome.addEventListener('wheel',e=>{freshHome.classList.toggle('wheel-forward',e.deltaY>0)},{passive:true})
+ const freshScenes=[...freshHome.querySelectorAll('.fresh-scene')]
+ const freshObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('is-seen',entry.isIntersecting)),{threshold:.32})
+ freshScenes.forEach(scene=>freshObserver.observe(scene))
 }
