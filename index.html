@@ -7,7 +7,17 @@
 <div class="tools"><button data-i="moon" id="theme" onclick="night()" aria-label="切换夜间模式"></button><button data-i="help" onclick="guide()" aria-label="使用帮助"></button></div>
 </div></header>
 <main class="wrap">
-<section class="stage"><svg class="sky" aria-hidden="true" width="100%" height="100%">
+<section class="stage sleep-stage"><div id="sleepScene" class="sleep-scene" data-scene="0" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="sceneTitle" tabindex="-1">
+<button class="sleep-scene-close" type="button" aria-label="退出睡眠引导" onclick="endExperience()">×</button>
+<div class="sleep-stars" aria-hidden="true"></div>
+<div class="sleep-orb sleep-orb-a" aria-hidden="true"></div><div class="sleep-orb sleep-orb-b" aria-hidden="true"></div>
+<div class="sleep-figure" aria-hidden="true"><i></i></div>
+<div class="sleep-ring" aria-hidden="true"><span></span><strong id="sceneTimer">06:00</strong></div>
+<div class="sleep-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="sleep-moon" aria-hidden="true"></div>
+<div class="sleep-scene-copy"><small id="sceneKicker">ENTER THE NIGHT</small><h2 id="sceneTitle">把耳鸣交给夜色</h2><p id="sceneText">轻触或拖动，进入一段睡前陪伴</p></div>
+<div class="sleep-scene-controls"><button id="sceneAdvance" class="sleep-advance" type="button" onclick="advanceExperience()">进入夜色</button><div class="sleep-dots" role="tablist" aria-label="睡眠引导场景"><button type="button" role="tab" aria-label="夜空" onclick="setExperienceScene(1)"></button><button type="button" role="tab" aria-label="圆环" onclick="setExperienceScene(2)"></button><button type="button" role="tab" aria-label="波纹" onclick="setExperienceScene(3)"></button><button type="button" role="tab" aria-label="月亮" onclick="setExperienceScene(4)"></button></div></div>
+</div><svg class="sky" aria-hidden="true" width="100%" height="100%">
 <defs><filter id="cream" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncG type="table" tableValues="0 .25 .5 .79 1"/><feFuncB type="table" tableValues="0 .25 .55 .84 1"/></feComponentTransfer></filter>
 <path id="cloud" d="M18 54a18 18 0 0 1 0-36q4 0 8 2a29 29 0 0 1 55 6a15 15 0 1 1 8 28Z"/>
 <g id="quaver" fill="#6763aa"><ellipse rx="8" ry="5.5" transform="rotate(-22)"/><path d="M4 0v-31h3q1 6 9 11t2 15q1-9-11-12V0Z"/></g>
@@ -34,7 +44,7 @@
 <footer><button data-i="edit" onclick="record()">记下此刻的耳鸣</button><button onclick="chat()" data-i="chat">和小牛聊聊</button></footer>
 </main>
 <dialog id="modal"><button class="close" onclick="modal.close()" aria-label="关闭">×</button><div id="content"></div></dialog>
-<script src="app.js?v=motion3"></script></html>
+<script src="app.js?v=scene1"></script></html>
 
 
 
