@@ -134,9 +134,11 @@ function note(n,pad=false,melody=false,flash=390,back=0){
  if(!pad&&!back){
   react()
   const key=$('k'+(n<0||n>16?((n%12)+12)%12:n)), state=melody?'melody':'on'
-  clearTimeout(key[state+'Timer'])
-  key.classList.add(state)
-  key[state+'Timer']=setTimeout(()=>key.classList.remove(state),state==='melody'?flash/prefs.speed:280)
+  if(key){
+   clearTimeout(key[state+'Timer'])
+   key.classList.add(state)
+   key[state+'Timer']=setTimeout(()=>key.classList.remove(state),state==='melody'?flash/prefs.speed:280)
+  }
  }
 }
 function clearKeys(){document.querySelectorAll('.key').forEach(k=>k.classList.remove('on','melody'))}
@@ -680,8 +682,10 @@ function midiStart(resume){
     const id=setTimeout(()=>{
      lights.delete(id)
      const k=x.n.midi-60,key=$('k'+(k>=0&&k<=16?k:x.n.midi%12))
-     clearTimeout(key.melodyTimer);key.classList.add('melody')
-     key.melodyTimer=setTimeout(()=>key.classList.remove('melody'),Math.max(50,length*1000))
+     if(key){
+      clearTimeout(key.melodyTimer);key.classList.add('melody')
+      key.melodyTimer=setTimeout(()=>key.classList.remove('melody'),Math.max(50,length*1000))
+     }
      react()
     },Math.max(0,(when-now)*1000))
     lights.add(id)
