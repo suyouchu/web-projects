@@ -155,7 +155,7 @@ function paint(){
 }
 function night(){dark=!dark;save('night',dark);paint();if(dark&&!mode)showCow(9,2200)}
 function home(){
- stop();mode='';paint()
+ stop();mode='';paint();$('calmField')?.classList.remove('playing')
 }
 function togglePlay(){mode==='listen'?pause():listen(mode==='pause')}
 function listen(resume=false){
@@ -310,22 +310,22 @@ function tick(){
  pos++
  timer=setTimeout(tick,step/prefs.speed)
 }
-function pause(){stop();mode='pause';paint()}
+function pause(){stop();mode='pause';paint();$('calmField')?.classList.remove('playing')}
 function press(n){note(n);if(mode!=='listen')showCow(4,1400)}
-for(let i=0;i<10;i++){
- const n=pitches[i]
- for(let x=n;x<(pitches[i+1]||n+1);x++){
- const b=document.createElement('button');b.className='key'+(x===n?'':' black');b.id='k'+x
- if(x===n)b.textContent=letters[i];else b.style.left=(i+1)*10+'%'
- b.ariaLabel=['Do','Re','Mi','Fa','Sol','La','Si'][i%7]+(x>n?' 升音':'')+(i>=7?' 高音':'')
- b.onpointerdown=e=>{if(e.button===0)press(x)};b.onclick=e=>{if(e.detail===0)press(x)}
- $('keys').append(b)
- }
+function soothe(){
+ const field=$('calmField'); if(!field)return
+ if(mode==='listen'){pause();return}
+ field.classList.add('playing');hint.textContent='正在播放安抚片段 · 可以轻轻拖动'
+ listen();showCow(1,2600)
+}
+const calmField=$('calmField')
+if(calmField){
+ calmField.addEventListener('pointerdown',e=>{e.preventDefault();calmField.setPointerCapture?.(e.pointerId);soothe()})
+ calmField.addEventListener('pointermove',e=>{if(e.buttons)calmField.style.setProperty('--drag-x',Math.max(-24,Math.min(24,(e.offsetX-calmField.clientWidth/2)/8))+'px')})
+ calmField.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();soothe()}})
 }
 window.addEventListener('keydown',e=>{
  if(modal.open||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
- let i=letters.indexOf(e.key.toUpperCase())
- if(i>=0)press(pitches[i])
  if(e.key==='Escape')mode==='listen'?pause():home()
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='listen')pause();else home()}})
