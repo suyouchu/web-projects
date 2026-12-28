@@ -3,20 +3,20 @@
 <title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=explore7">
 <div id="freshHome" class="fresh-home">
   <div class="fresh-nav">
-    <button class="fresh-brand" onclick="soundView()">对牛弹琴 <small>EAR FOR REST</small></button>
+    <button class="fresh-brand" data-fresh-action="sound">对牛弹琴 <small>EAR FOR REST</small></button>
     <nav class="fresh-links" aria-label="主要入口">
-      <button class="is-active" onclick="soundView()">听一听</button>
-      <button onclick="songs()">我的曲单</button>
-      <button onclick="records()">耳鸣日记</button>
+      <button class="is-active" data-fresh-action="sound">听一听</button>
+      <button data-fresh-action="songs">我的曲单</button>
+      <button data-fresh-action="records">耳鸣日记</button>
     </nav>
-    <button class="fresh-chat" onclick="chat()">和小牛聊聊 <span>↗</span></button>
+    <button class="fresh-chat" data-fresh-action="chat">和小牛聊聊 <span>↗</span></button>
   </div>
   <section class="fresh-scene fresh-cover">
     <div class="fresh-copy">
       <small class="fresh-kicker">A QUIET SOUND JOURNEY</small>
       <h1>今晚，让声音<br><em>慢一点落下</em></h1>
       <p>小牛替你守着夜色。向下滚动，或轻轻上滑，进入一段会呼吸的陪伴。</p>
-      <button class="fresh-enter" onclick="soundView()">进入一段陪伴 <span>↓</span></button>
+      <button class="fresh-enter" data-fresh-action="sound">进入一段陪伴 <span>↓</span></button>
     </div>
     <div class="fresh-cow" aria-label="夜色里的小牛" role="img"><i></i><b></b><span></span></div>
     <div class="fresh-orbit fresh-orbit-a"></div><div class="fresh-orbit fresh-orbit-b"></div>
@@ -34,7 +34,7 @@
   </section>
   <section class="fresh-scene fresh-end">
     <div class="fresh-index">03 / GOOD NIGHT</div>
-    <div class="fresh-scene-copy"><h2>晚安，<br><em>小牛在这里</em></h2><p>需要时打开曲单、耳鸣日记，或者和小牛聊一聊。</p><div class="fresh-end-links"><button onclick="songs()">我的曲单</button><button onclick="records()">耳鸣日记</button><button onclick="chat()">和小牛聊聊</button></div></div>
+    <div class="fresh-scene-copy"><h2>晚安，<br><em>小牛在这里</em></h2><p>需要时打开曲单、耳鸣日记，或者和小牛聊一聊。</p><div class="fresh-end-links"><button data-fresh-action="songs">我的曲单</button><button data-fresh-action="records">耳鸣日记</button><button data-fresh-action="chat">和小牛聊聊</button></div></div>
     <div class="fresh-moon"></div>
   </section>
 </div>
