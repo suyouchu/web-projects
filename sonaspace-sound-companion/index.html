@@ -30,11 +30,23 @@
     button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 
-    #app { position: relative; width: 100vw; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--paper); transition: background 900ms var(--ease), color 600ms var(--ease); }
+    #app { position: relative; width: 100vw; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--paper); transition: background 900ms var(--ease), color 600ms var(--ease); touch-action: none; }
     #app[data-track="rain"] { --paper: #f5edda; --paper-2: #fbf4e6; --ink: #1d1c2f; --muted: #777287; --accent: #2c3b96; --accent-soft: #b9c0ef; --acid: #e2df63; --coral: #f58e6d; }
     #app[data-track="forest"] { --paper: #edf5e8; --paper-2: #f8fbf3; --ink: #152c28; --muted: #667971; --accent: #1c6d5b; --accent-soft: #abd9ba; --acid: #dbef62; --coral: #ef7c65; }
 
     #grain { position: absolute; inset: -50%; z-index: 5; pointer-events: none; opacity: .09; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.74'/%3E%3C/svg%3E"); transform: rotate(4deg); }
+    #foreground-rain { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; mix-blend-mode: multiply; }
+    .drop-word { position: absolute; left: var(--x); top: -22vh; color: var(--ink); font-family: var(--serif); font-size: clamp(38px, 7vw, 112px); line-height: .82; letter-spacing: -.09em; opacity: .56; white-space: nowrap; transform: rotate(var(--r)); animation: dropWordFall var(--duration) var(--ease) both; }
+    .drop-word.accent { color: var(--accent); opacity: .7; }
+    .drop-word.soft { color: var(--muted); font-family: var(--sans); font-size: clamp(18px, 2.2vw, 34px); letter-spacing: .12em; text-transform: uppercase; opacity: .42; }
+    .drop-word.rise { top: auto; bottom: -20vh; animation-name: riseWord; }
+    .drop-shape { position: absolute; left: var(--x); top: -16vh; width: var(--size); height: var(--size); background: var(--fill); opacity: .72; transform: rotate(var(--r)); animation: dropShapeFall var(--duration) var(--ease) both; }
+    .drop-shape.circle { border-radius: 50%; }
+    .drop-shape.ring { border: 2px solid var(--fill); background: transparent; border-radius: 50%; }
+    .drop-shape.triangle { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    @keyframes dropWordFall { 0% { opacity: 0; transform: translate3d(calc(var(--drift) * -1), -12vh, 0) rotate(calc(var(--r) - 18deg)) scale(.68); } 16% { opacity: .65; } 72% { opacity: .56; } 100% { opacity: 0; transform: translate3d(var(--drift), 120vh, 0) rotate(calc(var(--r) + 12deg)) scale(1.08); } }
+    @keyframes riseWord { 0% { opacity: 0; transform: translate3d(var(--drift), 12vh, 0) rotate(calc(var(--r) + 18deg)) scale(.68); } 16% { opacity: .65; } 72% { opacity: .56; } 100% { opacity: 0; transform: translate3d(calc(var(--drift) * -1), -120vh, 0) rotate(calc(var(--r) - 12deg)) scale(1.08); } }
+    @keyframes dropShapeFall { 0% { opacity: 0; transform: translate3d(0, -15vh, 0) rotate(calc(var(--r) - 60deg)) scale(.55); } 18% { opacity: .75; } 100% { opacity: 0; transform: translate3d(var(--drift), 122vh, 0) rotate(calc(var(--r) + 180deg)) scale(1.2); } }
     #particle-field { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
     #particle-field canvas { display: block; width: 100%; height: 100%; }
 
@@ -230,6 +242,7 @@
 <body>
   <main id="app" data-track="moon" aria-live="polite">
     <div id="particle-field" aria-hidden="true"><canvas id="particles"></canvas></div>
+    <div id="foreground-rain" aria-hidden="true"></div>
     <div id="grain" aria-hidden="true"></div>
 
     <header class="topline">
@@ -356,6 +369,9 @@
       let audioContext;
       let sfxGain;
       const listenStage = document.getElementById('listen-stage');
+      const foregroundRain = document.getElementById('foreground-rain');
+      const dropWords = ['听一听', '慢一点', '留白', '声伴', '呼吸', '此刻'];
+      let dropIndex = 0;
 
       function updateMusicVolume() {
         music.volume = audioVolume;
@@ -466,6 +482,39 @@
         burst.addEventListener('animationend', () => burst.remove(), { once: true });
       }
 
+      function triggerScrollMotion(delta) {
+        const intensity = Math.min(3, Math.max(1, Math.ceil(Math.abs(delta) / 72)));
+        const direction = delta >= 0 ? 1 : -1;
+        for (let i = 0; i < intensity; i += 1) {
+          const word = document.createElement('span');
+          word.className = `drop-word ${i % 3 === 1 ? 'accent' : i % 3 === 2 ? 'soft' : ''}`;
+          if (direction < 0) word.classList.add('rise');
+          word.textContent = dropWords[dropIndex++ % dropWords.length];
+          word.style.setProperty('--x', `${8 + Math.random() * 80}%`);
+          word.style.setProperty('--r', `${-8 + Math.random() * 16}deg`);
+          word.style.setProperty('--drift', `${-12 + Math.random() * 24}vw`);
+          word.style.setProperty('--duration', `${1.15 + Math.random() * .6}s`);
+          foregroundRain.appendChild(word);
+          word.addEventListener('animationend', () => word.remove(), { once: true });
+        }
+        for (let i = 0; i < Math.max(1, intensity - 1); i += 1) {
+          const shape = document.createElement('span');
+          shape.className = `drop-shape ${['circle', 'ring', 'triangle'][dropIndex++ % 3]}`;
+          shape.style.setProperty('--x', `${5 + Math.random() * 88}%`);
+          shape.style.setProperty('--size', `${18 + Math.random() * 46}px`);
+          shape.style.setProperty('--fill', ['var(--accent)', 'var(--coral)', 'var(--acid)'][dropIndex % 3]);
+          shape.style.setProperty('--r', `${Math.random() * 90 - 45}deg`);
+          shape.style.setProperty('--drift', `${-16 + Math.random() * 32}vw`);
+          shape.style.setProperty('--duration', `${1.25 + Math.random() * .5}s`);
+          foregroundRain.appendChild(shape);
+          shape.addEventListener('animationend', () => shape.remove(), { once: true });
+        }
+        if (typeof burstParticles === 'function' && width) {
+          const x = pointer.active ? pointer.x : width * (.25 + Math.random() * .5);
+          burstParticles(x, height * .88, Math.min(1.45, intensity * .46));
+        }
+      }
+
       intro.addEventListener('pointermove', event => {
         const x = event.clientX / window.innerWidth - .5;
         const y = event.clientY / window.innerHeight - .5;
@@ -523,16 +572,18 @@
         if (Date.now() - wheelAt < 720) return;
         if (Math.abs(event.deltaY) < 18) return;
         wheelAt = Date.now();
+        triggerScrollMotion(event.deltaY);
         switchView(event.deltaY > 0 ? (activeView === 'listen' ? 'playlist' : activeView === 'playlist' ? 'diary' : 'listen') : (activeView === 'listen' ? 'diary' : activeView === 'playlist' ? 'listen' : 'playlist'));
       }, { passive: true });
 
-      app.addEventListener('pointerdown', event => { touchStart = { x: event.clientX, y: event.clientY }; });
+      app.addEventListener('pointerdown', event => { touchStart = { x: event.clientX, y: event.clientY }; event.currentTarget.setPointerCapture?.(event.pointerId); });
       app.addEventListener('pointerup', event => {
         if (!touchStart) return;
         const dx = event.clientX - touchStart.x;
         const dy = event.clientY - touchStart.y;
         touchStart = null;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 54) return;
+        triggerScrollMotion(Math.abs(dx) > Math.abs(dy) ? dx : dy);
         if (Math.abs(dx) > Math.abs(dy)) switchView(dx < 0 ? (activeView === 'listen' ? 'playlist' : activeView === 'playlist' ? 'diary' : 'listen') : (activeView === 'listen' ? 'diary' : activeView === 'playlist' ? 'listen' : 'playlist'));
         else switchView(dy < 0 ? (activeView === 'listen' ? 'playlist' : activeView === 'playlist' ? 'diary' : 'listen') : (activeView === 'listen' ? 'diary' : activeView === 'playlist' ? 'listen' : 'playlist'));
       });
@@ -648,7 +699,13 @@
           p.rotation += p.spin * dt;
           if (p.x < -30) p.x = width + 30;
           if (p.x > width + 30) p.x = -30;
-          if (p.y + p.size > floor) { p.y = floor - p.size; p.vy *= -.22; p.vx *= .985; }
+          if (p.y + p.size > floor) {
+            const impact = Math.abs(p.vy);
+            p.y = floor - p.size;
+            p.vy *= -.22;
+            p.vx *= .985;
+            if (impact > .72 && now - lastTone > 105) { lastTone = now; playCollisionTone(impact); }
+          }
           if (pointer.active) {
             const dx = p.x - pointer.x;
             const dy = p.y - pointer.y;
