@@ -757,3 +757,66 @@ if(storyRipple){
  storyRipple.addEventListener('pointerdown',e=>{storyRipple.setPointerCapture?.(e.pointerId);createRipple(e)})
  storyRipple.addEventListener('pointermove',e=>{if(e.buttons&&performance.now()-lastRipple>75){lastRipple=performance.now();createRipple(e)}})
 }
+
+
+const discoveryProgress=document.getElementById('storyDiscovery')
+if(discoveryProgress){
+ const discoveryLabels={stars:'三颗星点',ring:'圆环节奏',ripple:'舒缓波纹',wave:'波形塑形',moon:'月亮微光',card:'睡前卡片',end:'夜路彩蛋'}
+ const discoveryOrder=['stars','ring','ripple','wave','moon','card','end']
+ const discoveryState=Object.fromEntries(discoveryOrder.map(key=>[key,false]))
+ const discoveryCount=document.getElementById('storyProgressCount')
+ const discoveryFill=document.getElementById('storyProgressFill')
+ const discoveryHint=document.getElementById('storyProgressHint')
+ const discoveryItems=[...discoveryProgress.querySelectorAll('[data-discovery]')]
+ let discoveryEggShown=false
+ const updateDiscovery=()=>{
+  const complete=discoveryOrder.filter(key=>discoveryState[key]).length
+  if(discoveryCount)discoveryCount.textContent=complete
+  if(discoveryFill)discoveryFill.style.width=(complete/discoveryOrder.length*100)+'%'
+  discoveryProgress.querySelector('.story-progress-track')?.setAttribute('aria-valuenow',String(complete))
+  discoveryItems.forEach(item=>item.classList.toggle('is-done',!!discoveryState[item.dataset.discovery]))
+  const remaining=discoveryOrder.filter(key=>!discoveryState[key]).map(key=>discoveryLabels[key])
+  if(discoveryHint)discoveryHint.textContent=remaining.length?'还可以发现：'+remaining.join(' · '):'全部线索都亮了，夜航灯正在为你保留一小段安静。'
+ }
+ const showDiscoveryEgg=()=>{
+  if(discoveryEggShown||document.querySelector('.story-easter-egg'))return
+  discoveryEggShown=true
+  const previousOverflow=document.documentElement.style.overflow
+  const overlay=document.createElement('div')
+  overlay.className='story-easter-egg'
+  overlay.innerHTML='<div class="story-easter-card" role="dialog" aria-modal="true" aria-labelledby="storyEggTitle"><div class="story-easter-mark" aria-hidden="true"></div><small class="story-easter-kicker">A LITTLE NIGHT SECRET</small><h2 id="storyEggTitle">夜航灯亮了</h2><p>你已经把这段夜路的线索都找到了。今晚不用再追着耳鸣跑，先把这一点安静留给自己。</p><button class="story-easter-close" type="button">收下这份晚安</button></div>'
+  document.body.append(overlay)
+  document.documentElement.style.overflow='hidden'
+  const closeEgg=()=>{if(!overlay.isConnected)return;overlay.classList.remove('is-visible');document.documentElement.style.overflow=previousOverflow;document.removeEventListener('keydown',onEggKey);setTimeout(()=>overlay.remove(),420)}
+  const onEggKey=e=>{if(e.key==='Escape')closeEgg()}
+  overlay.querySelector('.story-easter-close')?.addEventListener('click',closeEgg)
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeEgg()})
+  document.addEventListener('keydown',onEggKey)
+  requestAnimationFrame(()=>{overlay.classList.add('is-visible');overlay.querySelector('.story-easter-close')?.focus()})
+ }
+ const markDiscovery=key=>{
+  if(!discoveryState[key]){discoveryState[key]=true;updateDiscovery();if(discoveryOrder.every(item=>discoveryState[item]))showDiscoveryEgg()}
+ }
+ const discoveryStarField=document.getElementById('storyStarField')
+ discoveryStarField?.addEventListener('click',()=>{if(discoveryStarField.querySelectorAll('.story-star.is-found').length>=3)markDiscovery('stars')})
+ const discoveryRingControl=document.getElementById('storyRingControl')
+ discoveryRingControl?.addEventListener('pointerdown',()=>markDiscovery('ring'),{passive:true})
+ discoveryRingControl?.addEventListener('keydown',e=>{if(/^Arrow/.test(e.key))markDiscovery('ring')})
+ const discoveryRipplePad=document.querySelector('.story-ripple-pad')
+ discoveryRipplePad?.addEventListener('pointerdown',()=>markDiscovery('ripple'),{passive:true})
+ discoveryRipplePad?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')markDiscovery('ripple')})
+ const discoveryWaveform=document.getElementById('storyWaveform')
+ discoveryWaveform?.addEventListener('pointerdown',()=>markDiscovery('wave'),{passive:true})
+ discoveryWaveform?.addEventListener('pointermove',e=>{if(e.buttons)markDiscovery('wave')},{passive:true})
+ const discoveryMoonControl=document.getElementById('storyMoonControl')
+ discoveryMoonControl?.addEventListener('pointerup',()=>markDiscovery('moon'),{passive:true})
+ discoveryMoonControl?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')markDiscovery('moon')})
+ const discoveryCards=[...document.querySelectorAll('.story-card')]
+ discoveryCards.forEach(card=>card.addEventListener('click',()=>markDiscovery('card'),{passive:true}))
+ const discoveryEnd=document.querySelector('.story-end')
+ if(discoveryEnd){
+  const endObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){markDiscovery('end');endObserver.disconnect()}}),{threshold:.5})
+  endObserver.observe(discoveryEnd)
+ }
+ updateDiscovery()
+}
