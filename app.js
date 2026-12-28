@@ -712,3 +712,48 @@ if(storyRipple){
  storyRipple.addEventListener('pointerdown',e=>{e.preventDefault();pulse()})
  storyRipple.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pulse()}})
 }
+
+const storyStarField=document.getElementById('storyStarField')
+const storyStarNote=document.getElementById('storyStarNote')
+if(storyStarField){
+ const starPositions=[[8,22],[18,68],[27,38],[36,78],[48,19],[56,58],[67,31],[78,72],[89,24],[14,45],[42,46],[72,82]]
+ const found=new Set()
+ starPositions.forEach(([left,top],i)=>{
+  const star=document.createElement('button');star.type='button';star.className='story-star';star.setAttribute('aria-label','安静星 '+(i+1));star.style.left=left+'%';star.style.top=top+'%'
+  star.addEventListener('click',()=>{star.classList.toggle('is-found');star.classList.contains('is-found')?found.add(i):found.delete(i);storyStarNote.textContent=found.size>=3?'三颗安静星已点亮，可以继续向下探索':'已点亮 '+found.size+' 颗安静星，还可以再找几颗'})
+  storyStarField.append(star)
+ })
+}
+const storyRingControl=document.getElementById('storyRingControl')
+if(storyRingControl){
+ let ringValue=.5,ringStart=0,ringMoved=false
+ const renderRing=()=>{const minutes=4+Math.round(ringValue*4);storyRingControl.style.setProperty('--ring-progress',ringValue);storyRingControl.querySelector('strong').textContent=String(minutes).padStart(2,'0')+':00';storyRingControl.querySelector('small').textContent=ringMoved?'松开，保留这个节奏':'拖动圆环调节节奏'}
+ const setRing=v=>{ringValue=Math.max(0,Math.min(1,v));renderRing()}
+ storyRingControl.addEventListener('pointerdown',e=>{e.preventDefault();ringStart=e.clientX;ringMoved=false;storyRingControl.setPointerCapture?.(e.pointerId);storyRingControl.classList.add('is-dragging')})
+ storyRingControl.addEventListener('pointermove',e=>{if(!e.buttons)return;const dx=e.clientX-ringStart;if(Math.abs(dx)>4)ringMoved=true;setRing(.5+dx/220)})
+ storyRingControl.addEventListener('pointerup',()=>{storyRingControl.classList.remove('is-dragging');renderRing()})
+ storyRingControl.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setRing(ringValue-.1)}if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();setRing(ringValue+.1)}})
+ renderRing()
+}
+const storyWaveform=document.getElementById('storyWaveform')
+if(storyWaveform){
+ const bars=[...storyWaveform.querySelectorAll('i')]
+ const bend=e=>{const r=storyWaveform.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));storyWaveform.classList.add('is-exploring');bars.forEach((bar,i)=>{const d=Math.abs(i/(bars.length-1)-x);bar.style.setProperty('--wave-scale',String(Math.max(.22,1.25-d*2.1)))})}
+ storyWaveform.addEventListener('pointermove',bend);storyWaveform.addEventListener('pointerdown',e=>{e.preventDefault();storyWaveform.setPointerCapture?.(e.pointerId);bend(e)});storyWaveform.addEventListener('pointerup',()=>storyWaveform.classList.remove('is-exploring'));storyWaveform.addEventListener('pointerleave',()=>storyWaveform.classList.remove('is-exploring'))
+}
+const storyMoonControl=document.getElementById('storyMoonControl')
+if(storyMoonControl){
+ let moonStart=0
+ storyMoonControl.addEventListener('pointerdown',e=>{e.preventDefault();moonStart=e.clientX;storyMoonControl.setPointerCapture?.(e.pointerId);storyMoonControl.classList.add('is-exploring')})
+ storyMoonControl.addEventListener('pointermove',e=>{if(e.buttons)storyMoonControl.style.setProperty('--moon-shift',Math.max(-28,Math.min(28,e.clientX-moonStart))+'px')})
+ storyMoonControl.addEventListener('pointerup',()=>{storyMoonControl.classList.remove('is-exploring');storyMoonControl.classList.toggle('is-glowing')})
+ storyMoonControl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();storyMoonControl.classList.toggle('is-glowing')}})
+}
+const storyCards=[...document.querySelectorAll('.story-card')]
+storyCards.forEach((card,i)=>{card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-expanded','false');const toggle=()=>{const selected=card.classList.toggle('is-selected');card.setAttribute('aria-expanded',String(selected));storyCards.forEach(other=>{if(other!==card){other.classList.remove('is-selected');other.setAttribute('aria-expanded','false')}})};card.addEventListener('click',toggle);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})})
+if(storyRipple){
+ const createRipple=e=>{const r=storyRipple.getBoundingClientRect(),wave=document.createElement('i');wave.className='story-ripple-wave';wave.style.left=(e.clientX-r.left)+'px';wave.style.top=(e.clientY-r.top)+'px';storyRipple.append(wave);setTimeout(()=>wave.remove(),950)}
+ let lastRipple=0
+ storyRipple.addEventListener('pointerdown',e=>{storyRipple.setPointerCapture?.(e.pointerId);createRipple(e)})
+ storyRipple.addEventListener('pointermove',e=>{if(e.buttons&&performance.now()-lastRipple>75){lastRipple=performance.now();createRipple(e)}})
+}
