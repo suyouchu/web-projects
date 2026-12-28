@@ -210,3 +210,17 @@ mark{color:#494b9e}
  .diary-month strong{font-size:16px}
  .diary-actions{gap:8px}
 }
+
+/* Calm melody interaction replaces the manual piano. */
+.calm-instrument{padding-bottom:18px}
+.calm-field{position:relative;min-height:150px;margin:0 0 6px;border-radius:24px;background:linear-gradient(135deg,#eef0ff,#f7dfe8 58%,#fff7ee);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,box-shadow .25s ease,background .4s ease}
+.calm-field:focus{outline:none}.calm-field:focus-visible{box-shadow:0 0 0 3px #ffffffaa,0 0 0 6px #7776cb55}
+.calm-field:active{transform:scale(.985)}
+.calm-field strong{position:relative;z-index:2;color:#37336d;font-size:18px}.calm-field small{position:relative;z-index:2;color:#77708a;font-size:13px}
+.calm-orbit{position:absolute;border:1px solid #ffffffaa;border-radius:50%;width:190px;height:92px;transform:rotate(-16deg);opacity:.8}.calm-orbit-a{animation:calmOrbit 7s ease-in-out infinite}.calm-orbit-b{width:250px;height:120px;animation:calmOrbit 9s ease-in-out -2s infinite reverse}
+.calm-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#7776cb;opacity:.7}.calm-dot-a{left:23%;top:30%;animation:calmFloat 3.4s ease-in-out infinite}.calm-dot-b{right:24%;bottom:28%;background:#ff9ead;animation:calmFloat 4.2s ease-in-out -1s infinite}
+.calm-progress{position:absolute;left:18%;right:18%;bottom:19px;height:3px;border-radius:99px;background:#ffffff99;overflow:hidden}.calm-progress i{display:block;width:0;height:100%;background:#7776cb;border-radius:inherit}.calm-field.playing{background:linear-gradient(135deg,#e7e9ff,#f5d5e3 55%,#fff3dc);box-shadow:inset 0 0 40px #fff8,0 10px 28px #4d4b9340}.calm-field.playing .calm-progress i{width:100%;transition:width 12s linear}.calm-field.playing .calm-orbit{animation-duration:3.6s}.calm-field.playing strong{animation:calmBreathe 2.8s ease-in-out infinite}
+@keyframes calmOrbit{50%{transform:rotate(-8deg) scale(1.08);opacity:.45}}
+@keyframes calmFloat{50%{transform:translate(12px,-8px) scale(1.5);opacity:1}}
+@keyframes calmBreathe{50%{transform:scale(1.04);letter-spacing:.04em}}
+@media(prefers-reduced-motion:reduce){.calm-orbit,.calm-dot,.calm-field.playing strong{animation:none}.calm-field.playing .calm-progress i{transition:none;width:100%}}
