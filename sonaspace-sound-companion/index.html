@@ -404,13 +404,25 @@
       }
 
       function initAudio() {
-        if (!audioContext) {
-          audioContext = new (window.AudioContext || window.webkitAudioContext)();
-          sfxGain = audioContext.createGain();
-          sfxGain.connect(audioContext.destination);
-          updateMusicVolume();
+        try {
+          if (!audioContext) {
+            const AudioCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtor) return false;
+            audioContext = new AudioCtor();
+            sfxGain = audioContext.createGain();
+            sfxGain.connect(audioContext.destination);
+            updateMusicVolume();
+          }
+          if (audioContext.state === 'suspended') {
+            const resumeTask = audioContext.resume();
+            if (resumeTask && typeof resumeTask.catch === 'function') resumeTask.catch(() => {});
+          }
+          return true;
+        } catch (error) {
+          audioContext = null;
+          sfxGain = null;
+          return false;
         }
-        if (audioContext.state === 'suspended') audioContext.resume();
       }
 
       function playCollisionTone(speed = 1) {
@@ -491,10 +503,10 @@
       function beginExperience() {
         initAudio();
         intro.classList.add('is-leaving');
-        setTimeout(() => intro.classList.add('is-hidden'), 260);
-        selectTrack(0);
-        renderPlaylist();
-        setTimeout(() => { soundState.textContent = '移动指针，碰一碰声粒'; }, 850);
+        window.setTimeout(() => intro.classList.add('is-hidden'), 320);
+        try { selectTrack(0); } catch (error) {}
+        try { renderPlaylist(); } catch (error) {}
+        window.setTimeout(() => { soundState.textContent = '移动指针，碰一碰声粒'; }, 850);
       }
 
       function createIntroBurst(x, y) {
@@ -785,5 +797,6 @@
   </script>
 </body>
 </html>
+
 
 
