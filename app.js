@@ -166,7 +166,7 @@ function home(){
 }
 function togglePlay(){mode==='listen'?pause():listen(mode==='pause')}
 function listen(resume=false){
- stop();audio();mode='listen';document.body.dataset.trackMotion=activeMidi?'midi':String((song%4+4)%4);if(!resume)pos=0
+ stop();audio();mode='listen';document.body.dataset.trackMotion=activeMidi?'midi':String((song%4+4)%4);renderTrackPlayground();if(!resume)pos=0
  if(prefs.time)end=Date.now()+prefs.time*60000
  paint()
  if(activeMidi)return midiStart(resume)
@@ -833,3 +833,56 @@ const modalGesture={startY:0}
 modal.addEventListener('pointerdown',e=>{modalGesture.startY=e.clientY})
 modal.addEventListener('pointerup',e=>{const dy=e.clientY-modalGesture.startY;if(Math.abs(dy)<54)return;if(dy<0)modal.scrollBy({top:Math.min(innerHeight*.72,560),behavior:'smooth'});else if(modal.scrollTop<18)modal.close()})
 requestAnimationFrame(()=>{document.body.classList.add('app-entered')})
+
+
+const trackGeometrySets=[
+ [{type:'circle',left:12,bottom:18,size:46,color:'#f8e5a2',tone:0},{type:'ring',left:27,bottom:34,size:62,color:'#e7c96d',tone:4},{type:'diamond',left:42,bottom:12,size:52,color:'#f5b4c4',tone:7},{type:'circle',left:59,bottom:28,size:38,color:'#f8e5a2',tone:11},{type:'triangle',left:74,bottom:14,size:66,color:'#d9dffc',tone:14}],
+ [{type:'triangle',left:10,bottom:14,size:54,color:'#f5b4c4',tone:0},{type:'square',left:25,bottom:38,size:44,color:'#d9dffc',tone:3},{type:'triangle',left:42,bottom:22,size:72,color:'#e7c96d',tone:7},{type:'square',left:62,bottom:12,size:52,color:'#f5b4c4',tone:10},{type:'triangle',left:80,bottom:34,size:40,color:'#d9dffc',tone:14}],
+ [{type:'ring',left:14,bottom:25,size:72,color:'#d9dffc',tone:0},{type:'circle',left:31,bottom:10,size:36,color:'#e7c96d',tone:5},{type:'ring',left:48,bottom:36,size:52,color:'#f5b4c4',tone:9},{type:'circle',left:66,bottom:16,size:64,color:'#d9dffc',tone:12},{type:'ring',left:84,bottom:28,size:38,color:'#e7c96d',tone:16}],
+ [{type:'diamond',left:11,bottom:15,size:58,color:'#e7c96d',tone:0},{type:'circle',left:29,bottom:30,size:42,color:'#f5b4c4',tone:4},{type:'diamond',left:46,bottom:10,size:76,color:'#d9dffc',tone:7},{type:'circle',left:66,bottom:38,size:48,color:'#e7c96d',tone:11},{type:'diamond',left:84,bottom:18,size:44,color:'#f5b4c4',tone:14}]
+]
+const trackPlayground=document.getElementById('trackPlayground')
+let trackShapeCooldown=new WeakMap()
+function collisionTone(shape){
+ if(!ctx||!bus)return
+ const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain()
+ osc.type='sine';osc.frequency.setValueAtTime(220*Math.pow(2,(+(shape.dataset.tone||0)-12)/12),t)
+ gain.gain.setValueAtTime(.012,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.16)
+ osc.connect(gain).connect(bus);osc.start(t);osc.stop(t+.18)
+ shape.classList.remove('hit');requestAnimationFrame(()=>shape.classList.add('hit'));setTimeout(()=>shape.classList.remove('hit'),380)
+ if(navigator.vibrate)navigator.vibrate(8)
+}
+function renderTrackPlayground(){
+ if(!trackPlayground)return
+ trackPlayground.innerHTML=''
+ const set=activeMidi?trackGeometrySets[3]:trackGeometrySets[(song%trackGeometrySets.length+trackGeometrySets.length)%trackGeometrySets.length]
+ trackPlayground.dataset.motion=String(activeMidi?3:song%4)
+ trackPlayground.dataset.trackLabel=activeMidi?'MIDI · 几何回响':(tunes[song]?.[0]||'小牛的声音')
+ set.forEach((item,index)=>{
+  const shape=document.createElement('span')
+  shape.className='track-shape '+item.type
+  shape.dataset.tone=String(item.tone)
+  shape.style.setProperty('--shape-left',item.left+'%')
+  shape.style.setProperty('--shape-bottom',item.bottom+'px')
+  shape.style.setProperty('--shape-size',item.size+'px')
+  shape.style.setProperty('--shape-color',item.color)
+  shape.style.setProperty('--shape-rotate',(index*11-14)+'deg')
+  trackPlayground.append(shape)
+ })
+}
+if(trackPlayground){
+ const hitTest=e=>{
+  if(!document.body.classList.contains('playing'))return
+  const pointX=e.clientX,pointY=e.clientY
+  trackPlayground.querySelectorAll('.track-shape').forEach(shape=>{
+   const rect=shape.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2
+   const distance=Math.hypot(pointX-cx,pointY-cy),threshold=Math.max(rect.width,rect.height)*.62
+   if(distance<threshold){
+    const now=performance.now(),last=trackShapeCooldown.get(shape)||0
+    if(now-last>260){trackShapeCooldown.set(shape,now);collisionTone(shape)}
+   }
+  })
+ }
+ trackPlayground.addEventListener('pointermove',hitTest,{passive:true})
+ trackPlayground.addEventListener('pointerdown',hitTest,{passive:true})
+}
