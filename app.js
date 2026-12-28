@@ -374,9 +374,60 @@ function feedback(){
 function addLog(v){
  log.unshift(new Date().toLocaleString('zh-CN')+' | '+v);save('log',log);records()
 }
+let diaryCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1)
+let diarySelected=''
+function diaryKey(date){
+ const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0')
+ return y+'-'+m+'-'+d
+}
+function diaryParse(raw){
+ const match=String(raw||'').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/)
+ if(!match)return null
+ const date=new Date(+match[1],+match[2]-1,+match[3])
+ return {raw,date,key:diaryKey(date),value:String(raw).split(' | ').slice(1).join(' | ')||String(raw)}
+}
+function diarySticker(value){
+ if(/非常困扰|很困扰/.test(value))return '🫧'
+ if(/有些困扰|比较困扰/.test(value))return '🌤️'
+ if(/轻微|没有影响/.test(value))return '🌱'
+ if(/太响|太尖/.test(value))return '🎧'
+ return '✦'
+}
+function diaryShift(step){
+ diaryCursor=new Date(diaryCursor.getFullYear(),diaryCursor.getMonth()+step,1)
+ diarySelected=''
+ records()
+}
+function diarySelect(key){
+ diarySelected=key
+ records()
+}
+function diaryCalendarCells(entries){
+ const year=diaryCursor.getFullYear(),month=diaryCursor.getMonth()
+ const first=new Date(year,month,1),days=new Date(year,month+1,0).getDate()
+ const leading=(first.getDay()+6)%7
+ const byDay={}
+ entries.forEach(entry=>{(byDay[entry.key]||(byDay[entry.key]=[])).push(entry)})
+ const cells=[]
+ for(let i=0;i<leading;i++)cells.push('<span class="diary-day empty" aria-hidden="true"></span>')
+ for(let day=1;day<=days;day++){
+  const key=diaryKey(new Date(year,month,day)),items=byDay[key]||[],selected=key===diarySelected
+  cells.push('<button class="diary-day '+(items.length?'has-entry ':'')+(selected?'selected':'')+'" onclick="diarySelect(\''+key+'\')" aria-label="'+year+'年'+(month+1)+'月'+day+'日'+(items.length?'，有'+items.length+'条记录':'')+'"><span class="day-number">'+day+'</span>'+(items.length?'<span class="day-sticker">'+diarySticker(items[items.length-1].value)+'</span>':'')+(items.length>1?'<b class="day-count">'+items.length+'</b>':'')+'</button>')
+ }
+ return cells.join('')
+}
 function records(confirm=false){
- show('耳鸣日记','<div class="row"><button class="pill blue" onclick="record()">记录耳鸣感受</button>'+(log.length?`<button class="pill" onclick="${confirm?"log=[];save('log',log);records()":"records(true)"}">${confirm?'确认清空':'清空记录'}</button>`:'')+'</div><p>'+(saved?'只保存在当前浏览器，清除浏览器数据后会丢失。':'当前浏览器无法保存，仅本次有效。')+'</p>'+(log.length?'':'<img src="'+assetUrl('8.webp')+'" alt="我在听">'+'<p>还没有记录。想写的时候再来吧。</p>')+(log[0]?.includes('非常困扰')?'<p>如果耳鸣持续影响生活，建议安排耳鼻喉科或听力评估。</p>':'')+'<div id="logs"></div>')
- log.forEach(s=>{const p=document.createElement('div');p.className='item';p.textContent=s.replace(' | ','　');$('logs').append(p)})
+ const entries=log.map(diaryParse).filter(Boolean)
+ const today=diaryKey(new Date())
+ const fallback=entries[0]?.key||today
+ const selected=diarySelected||fallback
+ const selectedEntry=entries.filter(entry=>entry.key===selected)
+ const title=diaryCursor.getFullYear()+'年'+(diaryCursor.getMonth()+1)+'月'
+ const detailDate=selected.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1年$2月$3日')
+ const detail=selectedEntry.length
+  ? '<div class="diary-detail"><div class="diary-detail-top"><strong>'+detailDate+'</strong><span>'+selectedEntry.length+'条记录</span></div><div class="diary-stickers">'+selectedEntry.map(entry=>'<span class="diary-sticker" title="'+entry.value+'">'+diarySticker(entry.value)+'</span>').join('')+'</div>'+selectedEntry.map(entry=>'<p class="diary-note">'+entry.value+'</p>').join('')+'</div>'
+  : '<div class="diary-detail diary-empty-detail"><strong>'+detailDate+'</strong><p>这一天还没有记录。想写的时候，留下一枚小贴纸就好。</p></div>'
+ show('耳鸣日记','<div class="row diary-actions"><button class="pill blue" onclick="record()">记录耳鸣感受</button>'+(log.length?'<button class="pill" onclick="'+(confirm?"log=[];save('log',log);diarySelected='';records()":"records(true)")+'">'+(confirm?'确认清空':'清空记录')+'</button>':'')+'</div><div class="diary-calendar"><div class="diary-month"><button class="diary-nav" onclick="diaryShift(-1)" aria-label="上个月">‹</button><strong>'+title+'</strong><button class="diary-nav" onclick="diaryShift(1)" aria-label="下个月">›</button></div><div class="diary-week">'+['一','二','三','四','五','六','日'].map(day=>'<span>'+day+'</span>').join('')+'</div><div class="diary-grid">'+diaryCalendarCells(entries)+'</div></div>'+detail+'<small>点击有贴纸的日期，可以查看当天的具体记录。记录只保存在当前浏览器。</small>')
 }
 const advice='<small>若耳鸣同时伴随突然听力下降，请立即去耳鼻喉科或急诊，争取在 24 小时内接受评估。<a href="https://www.nice.org.uk/guidance/ng155/chapter/Recommendations#referral" target="_blank" rel="noopener">NICE 指南 1.2.3</a></small>'
 function guide(){
