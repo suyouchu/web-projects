@@ -259,7 +259,732 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
   </style>
-  <link rel="stylesheet" href="research-entry.css" />
+  <style>
+#intro {
+  display: none !important;
+}
+
+#research-intro {
+  --night: #242349;
+  --night-deep: #161735;
+  --cream: #fff2b9;
+  --gold: #e7b84d;
+  --lavender: #a6a8ff;
+  --muted-night: #c8c8e8;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: var(--night);
+  font-family: var(--sans);
+  touch-action: none;
+  opacity: 1;
+  transition: opacity .8s var(--ease), transform .9s var(--ease);
+}
+
+#research-intro.is-exiting {
+  opacity: 0;
+  transform: scale(1.045);
+  pointer-events: none;
+}
+
+#research-intro.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#research-intro [hidden] {
+  display: none !important;
+}
+
+.research-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(112, 117, 202, .58), transparent 30%),
+    radial-gradient(circle at 16% 24%, rgba(231, 184, 77, .14), transparent 20%),
+    radial-gradient(circle at 84% 76%, rgba(133, 104, 185, .28), transparent 28%),
+    linear-gradient(135deg, var(--night-deep), var(--night) 56%, #34315d);
+}
+
+#research-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: .9;
+  pointer-events: none;
+}
+
+.research-grid {
+  position: absolute;
+  inset: -16%;
+  z-index: -1;
+  opacity: .18;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,.14) 47px 48px),
+    repeating-linear-gradient(0deg, transparent 0 46px, rgba(255,255,255,.06) 47px 48px);
+  transform: rotate(-4deg) scale(1.12);
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 80%, transparent);
+  pointer-events: none;
+}
+
+.research-glow {
+  position: absolute;
+  z-index: -1;
+  width: min(58vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(20px);
+  opacity: .34;
+  pointer-events: none;
+  animation: researchGlow 8s ease-in-out infinite;
+}
+
+.research-glow.glow-a {
+  top: 13%;
+  left: 20%;
+  background: rgba(110, 123, 255, .28);
+}
+
+.research-glow.glow-b {
+  right: -12%;
+  bottom: -24%;
+  background: rgba(231, 184, 77, .17);
+  animation-delay: -3s;
+}
+
+@keyframes researchGlow {
+  0%,100% { transform: scale(.9) translate3d(0,0,0); opacity: .22; }
+  50% { transform: scale(1.08) translate3d(3%, -2%, 0); opacity: .42; }
+}
+
+.research-head {
+  position: absolute;
+  z-index: 10;
+  top: clamp(22px, 4vw, 46px);
+  left: clamp(22px, 6vw, 82px);
+  right: clamp(22px, 6vw, 82px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.research-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--cream);
+  font-weight: 700;
+  letter-spacing: .16em;
+  font-size: 15px;
+}
+
+.research-brand small {
+  color: rgba(255,255,255,.62);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .08em;
+}
+
+.research-progress {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  color: rgba(255,255,255,.74);
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.research-progress span:last-child {
+  color: var(--cream);
+}
+
+.research-shell {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  padding: clamp(120px, 15vh, 160px) clamp(22px, 7vw, 100px) clamp(112px, 14vh, 148px);
+}
+
+.research-mode-label {
+  position: absolute;
+  left: clamp(22px, 7vw, 100px);
+  top: clamp(112px, 14vh, 150px);
+  color: rgba(255,255,255,.46);
+  font-size: 10px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+
+.research-stage {
+  position: relative;
+  width: min(1180px, 100%);
+  height: min(70vh, 690px);
+  min-height: 470px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+}
+
+.research-core {
+  position: relative;
+  z-index: 4;
+  width: min(520px, 70vw);
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: translate3d(calc(var(--pointer-x, 0) * 18px), calc(var(--pointer-y, 0) * 14px), 0);
+  transition: transform .6s var(--ease);
+}
+
+.research-core::before {
+  content: "";
+  position: absolute;
+  width: min(35vw, 370px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255,242,185,.35);
+  border-radius: 50%;
+  box-shadow: 0 0 0 26px rgba(255,242,185,.035), 0 0 0 54px rgba(255,242,185,.022);
+  animation: coreOrbit 16s linear infinite;
+}
+
+.research-core::after {
+  content: "";
+  position: absolute;
+  width: min(48vw, 530px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(166,168,255,.22);
+  border-radius: 49% 51% 47% 53%;
+  transform: rotate(12deg);
+  animation: coreFloat 8s ease-in-out infinite;
+}
+
+@keyframes coreOrbit { to { transform: rotate(360deg); } }
+@keyframes coreFloat {
+  0%,100% { transform: rotate(12deg) scale(.96); }
+  50% { transform: rotate(-9deg) scale(1.04); }
+}
+
+.research-core-mark {
+  position: relative;
+  z-index: 2;
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 24px;
+  border: 1px solid var(--cream);
+  border-radius: 50%;
+  color: var(--cream);
+  font-family: var(--serif);
+  font-size: 32px;
+  box-shadow: 0 0 0 8px rgba(255,242,185,.08), 0 0 38px rgba(231,184,77,.18);
+  animation: markBreath 4.5s ease-in-out infinite;
+}
+
+@keyframes markBreath {
+  0%,100% { transform: scale(.94); }
+  50% { transform: scale(1.06); }
+}
+
+.research-kicker {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 14px;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+
+.research-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: var(--cream);
+  font-size: clamp(42px, 6vw, 82px);
+  line-height: .94;
+  letter-spacing: -.08em;
+  font-weight: 650;
+  text-shadow: 0 10px 30px rgba(0,0,0,.12);
+}
+
+.research-title em {
+  color: var(--lavender);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.research-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 370px;
+  margin: 20px 0 0;
+  color: var(--muted-night);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.research-node {
+  position: absolute;
+  z-index: 7;
+  width: 166px;
+  min-height: 96px;
+  padding: 16px 17px;
+  color: #fff;
+  text-align: left;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 18px;
+  background: rgba(45,43,91,.56);
+  box-shadow: 0 18px 38px rgba(8,8,30,.18);
+  backdrop-filter: blur(12px);
+  transform: translate3d(var(--node-x, 0), var(--node-y, 0), 0) rotate(var(--node-r, 0deg));
+  transition: border-color .35s ease, background .35s ease, box-shadow .35s ease, transform .55s var(--ease);
+  cursor: grab;
+}
+
+.research-node:active { cursor: grabbing; }
+
+.research-node:hover,
+.research-node.is-active {
+  border-color: var(--cream);
+  background: rgba(78,75,135,.72);
+  box-shadow: 0 0 0 7px rgba(255,242,185,.07), 0 24px 50px rgba(8,8,30,.25);
+}
+
+.research-node span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: .2em;
+}
+
+.research-node strong {
+  display: block;
+  color: var(--cream);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.research-node small {
+  display: block;
+  margin-top: 5px;
+  color: rgba(255,255,255,.67);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.research-node.node-timeline { left: 8%; top: 22%; --node-r: -7deg; }
+.research-node.node-archive { right: 7%; top: 17%; --node-r: 6deg; }
+.research-node.node-constellation { right: 15%; bottom: 15%; --node-r: -5deg; }
+.research-node.node-self { left: 11%; bottom: 12%; --node-r: 6deg; }
+
+.research-node::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  right: 15px;
+  top: 15px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 6px rgba(231,184,77,.11);
+}
+
+.research-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  width: min(430px, 74vw);
+  transform: translateX(-50%);
+  color: rgba(255,255,255,.68);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.research-footer {
+  position: absolute;
+  z-index: 10;
+  left: clamp(22px, 7vw, 100px);
+  right: clamp(22px, 7vw, 100px);
+  bottom: clamp(24px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+.research-status {
+  color: rgba(255,255,255,.6);
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.research-status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 6px rgba(231,184,77,.1);
+}
+
+.research-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.research-actions button,
+.profile-actions button,
+.profile-complete-actions button {
+  padding: 14px 20px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: .08em;
+  transition: transform .3s var(--ease), background .3s ease, color .3s ease;
+}
+
+.research-actions button:hover,
+.profile-actions button:hover,
+.profile-complete-actions button:hover {
+  transform: translateY(-4px);
+}
+
+#research-skip,
+#profile-back,
+#profile-edit {
+  color: rgba(255,255,255,.7);
+  border: 1px solid rgba(255,255,255,.2);
+}
+
+#research-start,
+#profile-next,
+#profile-export,
+#profile-enter {
+  color: #2b2a54;
+  background: var(--cream);
+}
+
+#research-start:hover,
+#profile-next:hover,
+#profile-export:hover,
+#profile-enter:hover {
+  background: var(--gold);
+}
+
+.profile-flow {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  padding: clamp(118px, 14vh, 154px) clamp(22px, 7vw, 100px) clamp(110px, 14vh, 145px);
+  background: radial-gradient(circle at 72% 46%, rgba(111,119,214,.28), transparent 25%);
+  opacity: 0;
+  transform: translateY(3vh);
+  transition: opacity .6s ease, transform .8s var(--ease);
+}
+
+.profile-flow.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.profile-head {
+  position: absolute;
+  top: clamp(112px, 13vh, 146px);
+  left: clamp(22px, 7vw, 100px);
+  right: clamp(22px, 7vw, 100px);
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255,255,255,.66);
+  font-size: 11px;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+
+.profile-head span:last-child { color: var(--cream); }
+
+.profile-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr);
+  gap: clamp(38px, 10vw, 150px);
+  align-items: center;
+  max-width: 1180px;
+  height: 100%;
+  margin: 0 auto;
+}
+
+.profile-question { max-width: 610px; }
+
+.profile-question-kicker {
+  margin: 0 0 18px;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+}
+
+.profile-question h2 {
+  margin: 0;
+  color: var(--cream);
+  font-size: clamp(42px, 6vw, 78px);
+  line-height: .95;
+  letter-spacing: -.08em;
+  font-weight: 650;
+}
+
+.profile-question h2 em {
+  color: var(--lavender);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.profile-question-copy {
+  max-width: 390px;
+  margin: 22px 0 0;
+  color: var(--muted-night);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.profile-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+.profile-option {
+  position: relative;
+  min-width: 112px;
+  padding: 13px 16px 13px 34px;
+  color: #fff;
+  text-align: left;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  background: rgba(45,43,91,.42);
+  transition: transform .3s var(--ease), border-color .3s ease, background .3s ease;
+}
+
+.profile-option::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.profile-option:hover,
+.profile-option.is-selected {
+  color: #2b2a54;
+  border-color: var(--cream);
+  background: var(--cream);
+  transform: translateY(-4px) rotate(-2deg);
+}
+
+.profile-option.is-selected::before {
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(231,184,77,.2);
+}
+
+.profile-input {
+  width: min(520px, 100%);
+  min-height: 140px;
+  margin-top: 30px;
+  padding: 16px 0;
+  color: var(--cream);
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.38);
+  background: transparent;
+  resize: vertical;
+  outline: 0;
+  line-height: 1.7;
+}
+
+.profile-input::placeholder { color: rgba(255,255,255,.46); }
+
+.profile-card {
+  position: relative;
+  width: min(360px, 75vw);
+  aspect-ratio: .78;
+  margin: 0 auto;
+  padding: 30px 26px;
+  overflow: hidden;
+  border: 1px solid rgba(255,242,185,.35);
+  border-radius: 24px;
+  background: linear-gradient(150deg, rgba(255,242,185,.16), rgba(93,92,178,.34) 48%, rgba(24,24,55,.82));
+  box-shadow: 0 26px 80px rgba(5,5,24,.26), inset 0 0 0 1px rgba(255,255,255,.04);
+  transform: rotate(4deg) translate3d(calc(var(--pointer-x, 0) * -12px), calc(var(--pointer-y, 0) * -10px), 0);
+  transition: transform .65s var(--ease), background .5s ease;
+}
+
+.profile-card::before {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border: 1px solid rgba(255,242,185,.26);
+  border-radius: 50%;
+  transform: rotate(15deg) scaleX(1.18);
+}
+
+.profile-card::after {
+  content: "SONA / PERSONAL FIELD";
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  color: rgba(255,255,255,.45);
+  font-size: 9px;
+  letter-spacing: .18em;
+  transform: rotate(-90deg) translateX(100%);
+  transform-origin: right bottom;
+}
+
+.profile-card-label {
+  position: relative;
+  z-index: 2;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+
+.profile-card-title {
+  position: relative;
+  z-index: 2;
+  margin: 40px 0 16px;
+  color: var(--cream);
+  font-size: clamp(30px, 4vw, 50px);
+  line-height: .94;
+  letter-spacing: -.08em;
+}
+
+.profile-card-note {
+  position: relative;
+  z-index: 2;
+  min-height: 90px;
+  margin: 0;
+  color: rgba(255,255,255,.72);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.profile-tags {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.profile-tag {
+  padding: 6px 10px;
+  color: #2b2a54;
+  border-radius: 999px;
+  background: rgba(255,242,185,.88);
+  font-size: 10px;
+}
+
+.profile-actions {
+  position: absolute;
+  left: clamp(22px, 7vw, 100px);
+  right: clamp(22px, 7vw, 100px);
+  bottom: clamp(24px, 4vw, 48px);
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.profile-actions-right,
+.profile-complete-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.profile-complete {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 26px;
+  text-align: center;
+  background: rgba(22,23,53,.74);
+  backdrop-filter: blur(12px);
+}
+
+.profile-complete-inner { max-width: 500px; }
+
+.profile-complete h2 {
+  margin: 0;
+  color: var(--cream);
+  font-size: clamp(46px, 7vw, 84px);
+  line-height: .92;
+  letter-spacing: -.08em;
+}
+
+.profile-complete h2 em {
+  color: var(--lavender);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.profile-complete p {
+  margin: 20px auto 28px;
+  color: var(--muted-night);
+  line-height: 1.6;
+}
+
+.profile-complete-actions { justify-content: center; }
+
+@media (max-width: 820px) {
+  .research-head { align-items: flex-start; }
+  .research-progress { flex-direction: column; align-items: flex-end; gap: 4px; }
+  .research-stage { min-height: 560px; height: 68vh; }
+  .research-core { width: 90vw; min-height: 300px; }
+  .research-node { width: 138px; min-height: 84px; padding: 12px; }
+  .research-node strong { font-size: 13px; }
+  .research-node small { font-size: 10px; }
+  .research-node.node-timeline { left: 0; top: 16%; }
+  .research-node.node-archive { right: 0; top: 15%; }
+  .research-node.node-constellation { right: 2%; bottom: 12%; }
+  .research-node.node-self { left: 2%; bottom: 10%; }
+  .research-footer { flex-direction: column; align-items: stretch; }
+  .research-actions { justify-content: space-between; }
+  .profile-body { display: flex; flex-direction: column-reverse; justify-content: center; gap: 26px; padding-top: 20px; }
+  .profile-card { width: min(270px, 66vw); }
+  .profile-question { width: 100%; }
+  .profile-question h2 { font-size: clamp(36px, 10vw, 58px); }
+  .profile-options { margin-top: 22px; }
+  .profile-option { min-width: 0; flex: 1 1 42%; }
+  .profile-actions { align-items: center; }
+  .profile-actions-right { gap: 8px; }
+  .profile-actions button { padding: 12px 14px; font-size: 11px; }
+}
+
+  </style>
 </head>
 <body>
   <main id="app" data-track="moon" aria-live="polite">
@@ -803,9 +1528,337 @@
       updateMusicVolume();
     })();
   </script>
-  <script src="research-entry.js"></script>
+  <script>
+(() => {
+  const app = document.getElementById('app');
+  if (!app || document.getElementById('research-intro')) return;
+
+  const researchIntro = document.createElement('section');
+  researchIntro.id = 'research-intro';
+  researchIntro.setAttribute('aria-label', '研究背景与耳鸣名片');
+  researchIntro.innerHTML = `
+    <div class="research-sky" aria-hidden="true"></div>
+    <canvas id="research-stars" aria-hidden="true"></canvas>
+    <div class="research-grid" aria-hidden="true"></div>
+    <div class="research-glow glow-a" aria-hidden="true"></div>
+    <div class="research-glow glow-b" aria-hidden="true"></div>
+    <header class="research-head">
+      <div class="research-brand"><span>声伴 / SONA</span><small>研究背景与个人声音画像</small></div>
+      <div class="research-progress"><span id="research-step-label">研究画布</span><span id="research-step-count">01 / 04</span></div>
+    </header>
+    <div class="research-shell" id="research-shell">
+      <div class="research-mode-label" id="research-mode-label">RESEARCH FIELD / OPEN ENTRY</div>
+      <div class="research-stage" id="research-stage">
+        <div class="research-core" id="research-core">
+          <span class="research-core-mark">◎</span>
+          <p class="research-kicker" id="research-kicker">声音研究 · 01</p>
+          <h1 class="research-title" id="research-title">先认识<br /><em>耳边的声音。</em></h1>
+          <p class="research-copy" id="research-copy">从一个人的感受开始，慢慢靠近耳鸣与日常声音之间的关系。</p>
+        </div>
+        <button class="research-node node-timeline is-active" type="button" data-research-node="timeline"><span>01 / 背景</span><strong>为什么研究耳鸣</strong><small>从日常听见的声音开始</small></button>
+        <button class="research-node node-archive" type="button" data-research-node="archive"><span>02 / 档案</span><strong>声音如何被感受</strong><small>尖、闷、沙、脉冲与留白</small></button>
+        <button class="research-node node-constellation" type="button" data-research-node="constellation"><span>03 / 星图</span><strong>场景会改变听感</strong><small>时间、空间和身体一起变化</small></button>
+        <button class="research-node node-self" type="button" data-research-node="self"><span>04 / 进入</span><strong>留下你的耳鸣名片</strong><small>把此刻的感受放进自己的声音档案</small></button>
+      </div>
+      <p class="research-caption" id="research-caption">滚轮、拖动或手机滑动，让研究线索靠近你。点击任意节点可以继续阅读。</p>
+    </div>
+    <div class="research-footer" id="research-footer">
+      <span class="research-status" id="research-status">引导序列正在展开</span>
+      <div class="research-actions"><button type="button" id="research-skip">跳过引导</button><button type="button" id="research-start">开始建立我的耳鸣名片 ↗</button></div>
+    </div>
+    <div class="profile-flow" id="profile-flow" hidden aria-label="建立耳鸣名片">
+      <div class="profile-head"><span>SONA / PERSONAL CARD</span><span id="profile-progress">01 / 05</span></div>
+      <div class="profile-body">
+        <div class="profile-question">
+          <p class="profile-question-kicker" id="profile-question-kicker">01 / 听感</p>
+          <h2 id="profile-question-title">耳边的声音，<br /><em>比较像什么？</em></h2>
+          <p class="profile-question-copy" id="profile-question-copy">选择一个最接近此刻的词。你可以继续修改，它不会变成固定答案。</p>
+          <div class="profile-options" id="profile-options"></div>
+          <textarea class="profile-input" id="profile-input" hidden placeholder="给此刻的自己留下一句话……"></textarea>
+        </div>
+        <div class="profile-card" id="profile-card-preview">
+          <span class="profile-card-label">我的耳鸣名片</span>
+          <h3 class="profile-card-title" id="profile-card-title">正在靠近<br />自己的声音</h3>
+          <p class="profile-card-note" id="profile-card-note">完成几步轻量记录，让这张名片慢慢长出属于你的形状。</p>
+          <div class="profile-tags" id="profile-tags"></div>
+        </div>
+      </div>
+      <div class="profile-actions" id="profile-actions"><button type="button" id="profile-back">返回研究画布</button><div class="profile-actions-right"><button type="button" id="profile-next">下一步 ↗</button></div></div>
+      <div class="profile-complete" id="profile-complete" hidden>
+        <div class="profile-complete-inner">
+          <h2>你的耳鸣名片<br /><em>完成了。</em></h2>
+          <p>它记录的是此刻的感受。你可以保存图片，也可以继续编辑，再进入声音空间。</p>
+          <div class="profile-complete-actions"><button type="button" id="profile-export">生成 PNG</button><button type="button" id="profile-edit">继续编辑</button><button type="button" id="profile-enter">进入声音空间 ↗</button></div>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(researchIntro);
+
+  const researchStage = researchIntro.querySelector('#research-stage');
+  const researchNodes = [...researchIntro.querySelectorAll('[data-research-node]')];
+  const researchTitle = researchIntro.querySelector('#research-title');
+  const researchKicker = researchIntro.querySelector('#research-kicker');
+  const researchCopy = researchIntro.querySelector('#research-copy');
+  const researchCaption = researchIntro.querySelector('#research-caption');
+  const researchStatus = researchIntro.querySelector('#research-status');
+  const researchStepLabel = researchIntro.querySelector('#research-step-label');
+  const researchStepCount = researchIntro.querySelector('#research-step-count');
+  const researchModeLabel = researchIntro.querySelector('#research-mode-label');
+  const researchShell = researchIntro.querySelector('#research-shell');
+  const researchFooter = researchIntro.querySelector('#research-footer');
+  const researchStart = researchIntro.querySelector('#research-start');
+  const researchSkip = researchIntro.querySelector('#research-skip');
+  const profileFlow = researchIntro.querySelector('#profile-flow');
+  const profileProgress = researchIntro.querySelector('#profile-progress');
+  const profileQuestionKicker = researchIntro.querySelector('#profile-question-kicker');
+  const profileQuestionTitle = researchIntro.querySelector('#profile-question-title');
+  const profileQuestionCopy = researchIntro.querySelector('#profile-question-copy');
+  const profileOptions = researchIntro.querySelector('#profile-options');
+  const profileInput = researchIntro.querySelector('#profile-input');
+  const profileCard = researchIntro.querySelector('#profile-card-preview');
+  const profileCardTitle = researchIntro.querySelector('#profile-card-title');
+  const profileCardNote = researchIntro.querySelector('#profile-card-note');
+  const profileTags = researchIntro.querySelector('#profile-tags');
+  const profileBack = researchIntro.querySelector('#profile-back');
+  const profileNext = researchIntro.querySelector('#profile-next');
+  const profileComplete = researchIntro.querySelector('#profile-complete');
+  const profileActions = researchIntro.querySelector('#profile-actions');
+  const profileEdit = researchIntro.querySelector('#profile-edit');
+  const profileExport = researchIntro.querySelector('#profile-export');
+  const profileEnter = researchIntro.querySelector('#profile-enter');
+  const researchCanvas = researchIntro.querySelector('#research-stars');
+  const researchContext = researchCanvas.getContext('2d');
+
+  const researchState = { node: 'timeline', drag: null, pointerX: 0, pointerY: 0 };
+  const researchDetails = {
+    timeline: { kicker: '声音研究 · 01', title: '先认识<br /><em>耳边的声音。</em>', copy: '从一个人的感受开始，慢慢靠近耳鸣与日常声音之间的关系。研究先从倾听开始。', caption: '研究背景会随着你的移动重新排列。你可以先读一段，再决定要记录什么。', mode: 'RESEARCH FIELD / CONTEXT', label: '研究画布', status: '研究线索已展开' },
+    archive: { kicker: '声音研究 · 02', title: '听见的形状，<br /><em>没有标准答案。</em>', copy: '尖细、闷、沙、脉冲，或者很难描述。每一种说法都是接近自己的入口。', caption: '拖动这个节点，看看不同的词怎样围绕中心聚拢。', mode: 'RESEARCH FIELD / ARCHIVE', label: '关键词档案', status: '词语正在靠近' },
+    constellation: { kicker: '声音研究 · 03', title: '场景改变距离，<br /><em>身体也在回应。</em>', copy: '夜晚、安静的房间、人群或压力之后，声音的边缘会出现不同的明暗。', caption: '滚轮和手机滑动会切换研究层，拖动会改变它们的距离。', mode: 'RESEARCH FIELD / CONSTELLATION', label: '声音星图', status: '场景星图已点亮' },
+    self: { kicker: '声音研究 · 04', title: '现在轮到你，<br /><em>留下自己的声音。</em>', copy: '用几步轻量记录建立一张耳鸣名片。它只属于此刻，也可以随时被编辑。', caption: '准备好后，点击按钮开始建立你的耳鸣名片。', mode: 'RESEARCH FIELD / PERSONAL ENTRY', label: '个人入口', status: '可以开始记录了' }
+  };
+  const profileSteps = [
+    { kicker: '01 / 听感', title: '耳边的声音，<br /><em>比较像什么？</em>', copy: '选择一个最接近此刻的词。你可以继续修改，它不会变成固定答案。', key: 'tone', options: ['尖细', '闷响', '沙沙', '脉冲'] },
+    { kicker: '02 / 情绪', title: '它靠近时，<br /><em>你更像哪种天气？</em>', copy: '选择一个能描述当下的感受，让名片拥有自己的色温。', key: 'mood', options: ['紧绷', '空白', '遥远', '清醒'] },
+    { kicker: '03 / 场景', title: '它通常在，<br /><em>什么时刻出现？</em>', copy: '场景不是标签，它只是帮助你记住声音和生活的距离。', key: 'scene', options: ['夜里', '安静时', '人群中', '压力之后'] },
+    { kicker: '04 / 松开', title: '什么声音，<br /><em>让你稍微松一点？</em>', copy: '选一个你愿意靠近的环境，之后可以从这里进入声音空间。', key: 'relief', options: ['雨声', '风声', '低频', '人声'] },
+    { kicker: '05 / 自我描述', title: '给此刻的自己，<br /><em>留下一句话。</em>', copy: '写一句就好。它会出现在你的名片里，也可以留空。', key: 'note', options: [] }
+  ];
+  const profileState = { index: 0, answers: JSON.parse(localStorage.getItem('sona.profile.v2') || '{}') };
+  let stars = [];
+  let animationFrame = 0;
+
+  function resizeCanvas() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    researchCanvas.width = Math.round(window.innerWidth * ratio);
+    researchCanvas.height = Math.round(window.innerHeight * ratio);
+    researchCanvas.style.width = `${window.innerWidth}px`;
+    researchCanvas.style.height = `${window.innerHeight}px`;
+    researchContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const count = Math.min(150, Math.max(70, Math.round(window.innerWidth / 11)));
+    stars = Array.from({ length: count }, () => ({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, radius: .45 + Math.random() * 1.7, alpha: .22 + Math.random() * .64, drift: .08 + Math.random() * .22, phase: Math.random() * Math.PI * 2 }));
+  }
+
+  function animateStars(now) {
+    researchContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    stars.forEach(star => {
+      researchContext.globalAlpha = star.alpha * (.78 + Math.sin(now * .001 * star.drift + star.phase) * .22);
+      researchContext.fillStyle = star.phase > 5 ? '#e7b84d' : '#fff2b9';
+      researchContext.beginPath();
+      researchContext.arc(star.x + researchState.pointerX * 8, star.y + researchState.pointerY * 8, star.radius, 0, Math.PI * 2);
+      researchContext.fill();
+    });
+    researchContext.globalAlpha = 1;
+    animationFrame = requestAnimationFrame(animateStars);
+  }
+
+  function setResearchNode(key) {
+    const detail = researchDetails[key] || researchDetails.timeline;
+    researchState.node = key;
+    researchNodes.forEach(node => node.classList.toggle('is-active', node.dataset.researchNode === key));
+    researchTitle.innerHTML = detail.title;
+    researchKicker.textContent = detail.kicker;
+    researchCopy.textContent = detail.copy;
+    researchCaption.textContent = detail.caption;
+    researchModeLabel.textContent = detail.mode;
+    researchStepLabel.textContent = detail.label;
+    researchStatus.textContent = detail.status;
+    const order = ['timeline', 'archive', 'constellation', 'self'];
+    researchStepCount.textContent = `${String(order.indexOf(key) + 1).padStart(2, '0')} / 04`;
+  }
+
+  function moveResearchPhase(direction) {
+    const order = ['timeline', 'archive', 'constellation', 'self'];
+    const current = order.indexOf(researchState.node);
+    setResearchNode(order[(current + direction + order.length) % order.length]);
+  }
+
+  function openProfileFlow() {
+    researchShell.hidden = true;
+    researchFooter.hidden = true;
+    profileFlow.hidden = false;
+    requestAnimationFrame(() => profileFlow.classList.add('is-active'));
+    renderProfileStep();
+  }
+
+  function renderProfileStep() {
+    const step = profileSteps[profileState.index];
+    profileProgress.textContent = `${String(profileState.index + 1).padStart(2, '0')} / 05`;
+    profileQuestionKicker.textContent = step.kicker;
+    profileQuestionTitle.innerHTML = step.title;
+    profileQuestionCopy.textContent = step.copy;
+    profileOptions.innerHTML = step.options.map(option => `<button class="profile-option ${profileState.answers[step.key] === option ? 'is-selected' : ''}" type="button" data-profile-option="${option}">${option}</button>`).join('');
+    profileInput.hidden = step.key !== 'note';
+    profileInput.value = profileState.answers.note || '';
+    profileOptions.hidden = step.key === 'note';
+    profileNext.textContent = profileState.index === profileSteps.length - 1 ? '完成名片 ↗' : '下一步 ↗';
+    profileOptions.querySelectorAll('[data-profile-option]').forEach(button => button.addEventListener('click', () => {
+      profileState.answers[step.key] = button.dataset.profileOption;
+      profileOptions.querySelectorAll('.profile-option').forEach(item => item.classList.toggle('is-selected', item === button));
+      updateProfilePreview();
+    }));
+    updateProfilePreview();
+  }
+
+  function updateProfilePreview() {
+    const values = Object.values(profileState.answers).filter(Boolean);
+    const tone = profileState.answers.tone || '声音';
+    const mood = profileState.answers.mood || '此刻';
+    profileCardTitle.innerHTML = `${tone}<br />${mood}`;
+    profileCardNote.textContent = profileState.answers.note || '完成几步轻量记录，让这张名片慢慢长出属于你的形状。';
+    profileTags.innerHTML = values.filter(value => value !== profileState.answers.note).slice(0, 4).map(value => `<span class="profile-tag">${value}</span>`).join('');
+    const toneHue = tone === '尖细' ? 'rgba(126,136,255,.42)' : tone === '闷响' ? 'rgba(93,109,177,.52)' : tone === '沙沙' ? 'rgba(180,159,97,.4)' : 'rgba(159,111,190,.46)';
+    profileCard.style.background = `linear-gradient(150deg, rgba(255,242,185,.16), ${toneHue} 48%, rgba(24,24,55,.88))`;
+    localStorage.setItem('sona.profile.v2', JSON.stringify(profileState.answers));
+  }
+
+  function nextProfileStep() {
+    const step = profileSteps[profileState.index];
+    if (step.key === 'note') profileState.answers.note = profileInput.value.trim();
+    if (profileState.index < profileSteps.length - 1) {
+      profileState.index += 1;
+      renderProfileStep();
+      return;
+    }
+    updateProfilePreview();
+    profileComplete.hidden = false;
+    profileActions.hidden = true;
+  }
+
+  function previousProfileStep() {
+    if (profileState.index > 0) {
+      profileState.index -= 1;
+      renderProfileStep();
+      return;
+    }
+    profileFlow.classList.remove('is-active');
+    setTimeout(() => { profileFlow.hidden = true; researchShell.hidden = false; researchFooter.hidden = false; }, 450);
+  }
+
+  function exportProfileCard() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 1500;
+    const context = canvas.getContext('2d');
+    const gradient = context.createLinearGradient(0, 0, 1200, 1500);
+    gradient.addColorStop(0, '#37356d');
+    gradient.addColorStop(.5, '#5d63ad');
+    gradient.addColorStop(1, '#171735');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.globalAlpha = .24;
+    context.strokeStyle = '#fff2b9';
+    context.lineWidth = 3;
+    for (let i = 0; i < 8; i += 1) {
+      context.beginPath();
+      context.arc(600, 650, 200 + i * 52, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.globalAlpha = 1;
+    context.fillStyle = '#e7b84d';
+    context.font = '28px Arial';
+    context.fillText('SONA / PERSONAL FIELD', 84, 110);
+    context.fillStyle = '#fff2b9';
+    context.font = '700 92px Georgia';
+    context.fillText(profileState.answers.tone || '我的声音', 84, 340);
+    context.fillText(profileState.answers.mood || '此刻', 84, 445);
+    context.fillStyle = 'rgba(255,255,255,.8)';
+    context.font = '28px Arial';
+    const note = profileState.answers.note || '给此刻的自己留下一点空间。';
+    (note.match(/.{1,18}/g) || [note]).slice(0, 5).forEach((line, index) => context.fillText(line, 84, 720 + index * 48));
+    context.fillStyle = '#fff2b9';
+    context.font = '24px Arial';
+    ['scene', 'relief'].map(key => profileState.answers[key]).filter(Boolean).forEach((value, index) => context.fillText(`· ${value}`, 84, 1030 + index * 48));
+    const link = document.createElement('a');
+    link.download = 'sona-tinnitus-card.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function enterSoundSpace() {
+    researchIntro.classList.add('is-exiting');
+    setTimeout(() => researchIntro.classList.add('is-hidden'), 820);
+  }
+
+  researchNodes.forEach(node => node.addEventListener('click', () => setResearchNode(node.dataset.researchNode)));
+  researchStart.addEventListener('click', openProfileFlow);
+  researchSkip.addEventListener('click', openProfileFlow);
+  profileNext.addEventListener('click', nextProfileStep);
+  profileBack.addEventListener('click', previousProfileStep);
+  profileEdit.addEventListener('click', () => { profileComplete.hidden = true; profileActions.hidden = false; });
+  profileExport.addEventListener('click', exportProfileCard);
+  profileEnter.addEventListener('click', enterSoundSpace);
+
+  researchIntro.addEventListener('pointermove', event => {
+    researchState.pointerX = event.clientX / window.innerWidth - .5;
+    researchState.pointerY = event.clientY / window.innerHeight - .5;
+    researchIntro.style.setProperty('--pointer-x', researchState.pointerX.toFixed(3));
+    researchIntro.style.setProperty('--pointer-y', researchState.pointerY.toFixed(3));
+    if (researchState.drag) {
+      researchState.drag.node.style.setProperty('--node-x', `${event.clientX - researchState.drag.x}px`);
+      researchState.drag.node.style.setProperty('--node-y', `${event.clientY - researchState.drag.y}px`);
+    }
+  });
+
+  researchIntro.addEventListener('pointerdown', event => {
+    if (event.target.closest('button, textarea, a')) return;
+    const node = event.target.closest('.research-node');
+    researchState.drag = node ? { x: event.clientX, y: event.clientY, node } : { x: event.clientX, y: event.clientY, node: researchStage };
+    researchStage.setPointerCapture?.(event.pointerId);
+  });
+
+  researchIntro.addEventListener('pointerup', event => {
+    if (!researchState.drag) return;
+    const dx = event.clientX - researchState.drag.x;
+    const dy = event.clientY - researchState.drag.y;
+    researchState.drag = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) <= 54) return;
+    if (profileFlow.hidden) moveResearchPhase(dx < 0 || dy < 0 ? 1 : -1);
+    else if (Math.abs(dx) > 50) {
+      if (dx < 0 && profileState.index < profileSteps.length - 1) { profileState.index += 1; renderProfileStep(); }
+      if (dx > 0 && profileState.index > 0) { profileState.index -= 1; renderProfileStep(); }
+    }
+  });
+
+  researchIntro.addEventListener('pointercancel', () => { researchState.drag = null; });
+  researchIntro.addEventListener('wheel', event => {
+    event.preventDefault();
+    if (Math.abs(event.deltaY) < 16) return;
+    if (profileFlow.hidden) moveResearchPhase(event.deltaY > 0 ? 1 : -1);
+    else if (event.deltaY > 0 && profileState.index < profileSteps.length - 1) { profileState.index += 1; renderProfileStep(); }
+    else if (event.deltaY < 0 && profileState.index > 0) { profileState.index -= 1; renderProfileStep(); }
+  }, { passive: false });
+
+  resizeCanvas();
+  requestAnimationFrame(animateStars);
+  window.addEventListener('resize', resizeCanvas);
+  setResearchNode('timeline');
+  setTimeout(() => { researchStatus.textContent = '自由探索已开启'; researchSkip.textContent = '开始建立名片'; }, 10000);
+})();
+
+  </script>
 </body>
 </html>
+
 
 
 
