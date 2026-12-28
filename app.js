@@ -827,7 +827,7 @@ if(discoveryProgress){
 
 
 function soundView(){
- show('听一听','<section class="route-scene route-scene-listen"><div class="route-orb route-orb-one"></div><div class="route-orb route-orb-two"></div><div class="route-copy"><small>LISTEN WITH THE COW</small><h3>把耳朵交给一段会呼吸的声音</h3><p>向下滑动、轻轻拖动，进入一段没有琴键的睡前陪伴。</p><button class="pill blue route-action" onclick="modal.close();document.getElementById('storyJourney').scrollIntoView({behavior:'smooth'})">进入睡前陪伴</button></div></section>')
+ show('听一听','<section class="route-scene route-scene-listen"><div class="route-orb route-orb-one"></div><div class="route-orb route-orb-two"></div><div class="route-copy"><small>LISTEN WITH THE COW</small><h3>把耳朵交给一段会呼吸的声音</h3><p>向下滑动、轻轻拖动，进入一段没有琴键的睡前陪伴。</p><button class="pill blue route-action" onclick="modal.close();document.getElementById(\'storyJourney'\).scrollIntoView({behavior:'smooth'})">进入睡前陪伴</button></div></section>')
 }
 const modalGesture={startY:0}
 modal.addEventListener('pointerdown',e=>{modalGesture.startY=e.clientY})
