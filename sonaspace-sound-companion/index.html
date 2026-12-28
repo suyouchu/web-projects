@@ -81,7 +81,7 @@
     .listen-stage::after { content: ""; position: absolute; width: min(24vw, 330px); aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 50%; transform: rotate(18deg); animation: orbit 12s linear infinite; }
     @keyframes breathe { 0%,100% { transform: scale(.87); opacity: .56; } 50% { transform: scale(1.06); opacity: .9; } }
     @keyframes orbit { to { transform: rotate(378deg); } }
-    .tone-orb { position: relative; z-index: 2; width: min(17vw, 242px); aspect-ratio: 1; border-radius: 50% 46% 52% 48%; background: radial-gradient(circle at 36% 28%, var(--paper-2) 0 5%, color-mix(in srgb, var(--accent) 68%, transparent) 6% 28%, var(--accent) 62%); box-shadow: 20px 18px 0 color-mix(in srgb, var(--accent) 12%, transparent), -15px -11px 0 color-mix(in srgb, var(--acid) 28%, transparent); animation: orbFloat 5.4s ease-in-out infinite; }
+    .tone-orb { position: relative; z-index: 2; width: min(17vw, 242px); aspect-ratio: 1; border-radius: 50% 46% 52% 48%; background: radial-gradient(circle at 36% 28%, var(--paper-2) 0 5%, color-mix(in srgb, var(--accent) 68%, transparent) 6% 28%, var(--accent) 62%); box-shadow: 20px 18px 0 color-mix(in srgb, var(--accent) 12%, transparent), -15px -11px 0 color-mix(in srgb, var(--acid) 28%, transparent); animation: orbFloat 5.4s ease-in-out infinite; translate: calc(var(--stage-x, 0) * -16px) calc(var(--stage-y, 0) * -14px); transition: translate .35s var(--ease); }
     .tone-orb::before, .tone-orb::after { content: ""; position: absolute; inset: 16%; border: 1px solid color-mix(in srgb, var(--paper-2) 60%, transparent); border-radius: 50%; transform: rotate(28deg) scaleX(1.25); opacity: .8; }
     .tone-orb::after { inset: 28%; transform: rotate(-15deg) scaleX(1.08); opacity: .5; }
     @keyframes orbFloat { 0%,100% { transform: translate3d(0, 0, 0) rotate(-7deg); } 50% { transform: translate3d(0, -19px, 0) rotate(8deg); } }
@@ -135,8 +135,33 @@
     .diary-pulse::after { inset: 29%; color: var(--accent); }
     @keyframes pulseRing { 0%,100% { transform: scale(.86) rotate(-15deg); } 50% { transform: scale(1.08) rotate(8deg); } }
 
-    #intro { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--paper); transition: opacity .8s ease, visibility 0s linear .8s; }
+    #intro { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden; background: var(--paper); transition: opacity .8s ease, visibility 0s linear .8s; }
     #intro.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #intro.is-leaving .intro-foreground { animation: introForegroundExit .7s var(--ease) both; }
+    #intro.is-leaving .intro-inner { animation: introCopyExit .55s var(--ease) both; }
+    .intro-foreground { position: absolute; inset: 0; z-index: 1; pointer-events: none; transform-style: preserve-3d; transition: transform .8s var(--ease), opacity .7s ease; }
+    .intro-giant { position: absolute; right: -1.5vw; top: 8vh; color: color-mix(in srgb, var(--accent) 60%, transparent); font-family: var(--serif); font-size: clamp(118px, 20vw, 320px); line-height: .75; letter-spacing: -.12em; opacity: .11; writing-mode: vertical-rl; transform: translate3d(calc(var(--mx, 0) * -18px), calc(var(--my, 0) * -14px), 0) rotate(4deg); animation: giantBreath 9s ease-in-out infinite; }
+    .intro-ribbon { position: absolute; left: -8vw; width: 116vw; height: clamp(42px, 5vw, 78px); border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); opacity: .75; transform: translate3d(calc(var(--mx, 0) * 9px), calc(var(--my, 0) * 12px), 0) rotate(-7deg); }
+    .intro-ribbon.a { top: 20%; background: color-mix(in srgb, var(--accent-soft) 32%, transparent); animation: ribbonSlide 11s ease-in-out infinite; }
+    .intro-ribbon.b { top: 75%; background: color-mix(in srgb, var(--acid) 22%, transparent); transform: translate3d(calc(var(--mx, 0) * -12px), calc(var(--my, 0) * -9px), 0) rotate(5deg); animation: ribbonSlide 13s ease-in-out -4s infinite reverse; }
+    .intro-block { position: absolute; width: clamp(56px, 7vw, 116px); aspect-ratio: 1; opacity: .8; transform: translate3d(calc(var(--mx, 0) * var(--parallax, 1) * 16px), calc(var(--my, 0) * var(--parallax, 1) * 16px), 0) rotate(var(--rotation)); animation: blockDrop 1.35s var(--ease) both, blockFloat 8s ease-in-out infinite; }
+    .intro-block.a { left: 12%; top: 14%; background: var(--acid); --rotation: 18deg; --parallax: 1.25; animation-delay: .1s, -1s; }
+    .intro-block.b { left: 5%; bottom: 15%; width: clamp(40px, 4.5vw, 78px); background: var(--coral); clip-path: polygon(50% 0, 100% 100%, 0 100%); --rotation: -14deg; --parallax: .7; animation-delay: .22s, -3s; }
+    .intro-block.c { right: 14%; bottom: 12%; width: clamp(34px, 4vw, 64px); background: var(--accent); border-radius: 50%; --rotation: 0deg; --parallax: 1.8; animation-delay: .32s, -5s; }
+    .intro-cross { position: absolute; color: var(--ink); font-size: clamp(24px, 3vw, 44px); line-height: 1; transform: translate3d(calc(var(--mx, 0) * -24px), calc(var(--my, 0) * 22px), 0); animation: crossBlink 4s ease-in-out infinite; }
+    .intro-cross.a { top: 24%; left: 27%; }
+    .intro-cross.b { right: 26%; bottom: 25%; animation-delay: -2s; }
+    .intro-stamp { position: absolute; left: clamp(22px, 4vw, 58px); bottom: clamp(26px, 6vh, 74px); color: var(--muted); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; transform: translate3d(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 8px), 0); }
+    .intro-hint { position: absolute; right: clamp(22px, 4vw, 58px); bottom: clamp(26px, 6vh, 74px); color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; transform: translate3d(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -8px), 0); }
+    .intro-burst { position: absolute; z-index: 2; width: 22px; height: 22px; margin: -11px; border: 1px solid var(--ink); border-radius: 50%; pointer-events: none; animation: introBurst .7s var(--ease) both; }
+    @keyframes introBurst { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(13); } }
+    @keyframes introForegroundExit { to { opacity: 0; transform: scale(1.12) rotate(-5deg); } }
+    @keyframes introCopyExit { to { opacity: 0; transform: translateY(32px) scale(.96); } }
+    @keyframes giantBreath { 0%,100% { letter-spacing: -.12em; } 50% { letter-spacing: -.06em; } }
+    @keyframes ribbonSlide { 0%,100% { translate: -2% 0; } 50% { translate: 3% 0; } }
+    @keyframes blockDrop { from { opacity: 0; transform: translate3d(0, -32vh, 0) rotate(calc(var(--rotation) - 90deg)); } to { opacity: .8; } }
+    @keyframes blockFloat { 0%,100% { margin-top: 0; } 50% { margin-top: -12px; } }
+    @keyframes crossBlink { 0%,70%,100% { opacity: .45; } 76% { opacity: 1; } 82% { opacity: .2; } }
     .intro-inner { position: relative; z-index: 2; max-width: 590px; padding: 28px; text-align: center; }
     .intro-mark { width: 64px; height: 64px; margin: 0 auto 36px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; animation: introSpin 8s linear infinite; }
     .intro-mark::before { content: ""; width: 18px; height: 18px; border: 1px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 25%, transparent); }
@@ -284,6 +309,13 @@
 
     <section id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
       <span class="intro-shape s1" aria-hidden="true"></span><span class="intro-shape s2" aria-hidden="true"></span><span class="intro-shape s3" aria-hidden="true"></span>
+      <div class="intro-foreground" aria-hidden="true">
+        <span class="intro-giant">LISTEN</span>
+        <span class="intro-ribbon a"></span><span class="intro-ribbon b"></span>
+        <span class="intro-block a"></span><span class="intro-block b"></span><span class="intro-block c"></span>
+        <span class="intro-cross a">+</span><span class="intro-cross b">+</span>
+        <span class="intro-stamp">SONA / 01 — OPEN FIELD</span><span class="intro-hint">move to wake the shapes</span>
+      </div>
       <div class="intro-inner">
         <div class="intro-mark" aria-hidden="true"></div>
         <p class="intro-kicker">sound companion for tinnitus</p>
@@ -323,6 +355,7 @@
       let touchStart = null;
       let audioContext;
       let sfxGain;
+      const listenStage = document.getElementById('listen-stage');
 
       function updateMusicVolume() {
         music.volume = audioVolume;
@@ -417,11 +450,51 @@
 
       function beginExperience() {
         initAudio();
-        intro.classList.add('is-hidden');
+        intro.classList.add('is-leaving');
+        setTimeout(() => intro.classList.add('is-hidden'), 260);
         selectTrack(0);
         renderPlaylist();
         setTimeout(() => { soundState.textContent = '移动指针，碰一碰声粒'; }, 850);
       }
+
+      function createIntroBurst(x, y) {
+        const burst = document.createElement('span');
+        burst.className = 'intro-burst';
+        burst.style.left = `${x}px`;
+        burst.style.top = `${y}px`;
+        intro.appendChild(burst);
+        burst.addEventListener('animationend', () => burst.remove(), { once: true });
+      }
+
+      intro.addEventListener('pointermove', event => {
+        const x = event.clientX / window.innerWidth - .5;
+        const y = event.clientY / window.innerHeight - .5;
+        intro.style.setProperty('--mx', x.toFixed(3));
+        intro.style.setProperty('--my', y.toFixed(3));
+      });
+      intro.addEventListener('pointerdown', event => {
+        if (!event.target.closest('#enter-button')) createIntroBurst(event.clientX, event.clientY);
+      });
+      listenStage.addEventListener('pointermove', event => {
+        const rect = listenStage.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        listenStage.style.setProperty('--stage-x', x.toFixed(3));
+        listenStage.style.setProperty('--stage-y', y.toFixed(3));
+      });
+      listenStage.addEventListener('pointerleave', () => {
+        listenStage.style.setProperty('--stage-x', '0');
+        listenStage.style.setProperty('--stage-y', '0');
+      });
+      listenStage.addEventListener('click', event => {
+        if (event.target.closest('.track-dot')) return;
+        burstParticles(event.clientX, event.clientY, 1.2);
+        if (!audioStarted) togglePlay();
+      });
+      app.addEventListener('pointerdown', event => {
+        if (event.target.closest('#intro, button, textarea, a')) return;
+        burstParticles(event.clientX, event.clientY, .82);
+      });
 
       playToggle.addEventListener('click', togglePlay);
       document.getElementById('enter-button').addEventListener('click', beginExperience);
@@ -490,6 +563,7 @@
       const pointer = { x: -9999, y: -9999, active: false };
       const particleColors = ['#111322', '#6f7bff', '#ff6a69', '#d8f04b', '#a9b2c3', '#cbd4e2'];
       const particles = [];
+      const shockwaves = [];
       let width = 0, height = 0, lastTime = performance.now(), lastTone = 0;
       function resizeCanvas() {
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -530,10 +604,42 @@
         }
         ctx.restore();
       }
+      function burstParticles(x, y, strength = 1) {
+        const range = 170;
+        let touched = false;
+        particles.forEach(p => {
+          const dx = p.x - x;
+          const dy = p.y - y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < range && distance > 0.01) {
+            const force = (1 - distance / range) * 2.2 * strength;
+            p.vx += dx / distance * force;
+            p.vy += dy / distance * force - .45 * strength;
+            p.rotation += force * .1;
+            touched = true;
+          }
+        });
+        shockwaves.push({ x, y, radius: 8, alpha: .75, color: getComputedStyle(app).getPropertyValue('--accent').trim() || '#6f7bff' });
+        if (touched) playCollisionTone(strength);
+      }
       function animate(now) {
         const dt = Math.min(2, (now - lastTime) / 16.67);
         lastTime = now;
         ctx.clearRect(0, 0, width, height);
+        for (let i = shockwaves.length - 1; i >= 0; i -= 1) {
+          const wave = shockwaves[i];
+          wave.radius += 5.5 * dt;
+          wave.alpha *= .935;
+          ctx.save();
+          ctx.globalAlpha = wave.alpha;
+          ctx.strokeStyle = wave.color;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          if (wave.alpha < .035) shockwaves.splice(i, 1);
+        }
         const floor = height * .965;
         particles.forEach(p => {
           p.vy += .055 * dt;
