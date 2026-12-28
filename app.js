@@ -151,11 +151,14 @@ function paint(){
  hint.textContent=''
  $('theme').innerHTML=icon(dark?'sun':'moon')
  showCow()
- $('label').innerHTML=icon('piano'); $('label').append(mode?(activeMidi?imported.name:tunes[song][0]):'')
+ $('label').innerHTML=icon('sound'); $('label').append(mode?(activeMidi?imported.name:tunes[song][0]):'')
 }
 function night(){dark=!dark;save('night',dark);paint();if(dark&&!mode)showCow(9,2200)}
 function home(){
- stop();mode='';paint();$('calmField')?.classList.remove('playing')
+ stop();mode='';paint();$('calmField')?.classList.remove('playing');
+ const title=$('calmField')?.querySelector('strong'),subtitle=$('calmField')?.querySelector('small');
+ if(title)title.textContent='轻触一下';
+ if(subtitle)subtitle.textContent='让声音慢慢铺开';
 }
 function togglePlay(){mode==='listen'?pause():listen(mode==='pause')}
 function listen(resume=false){
@@ -316,12 +319,17 @@ function soothe(){
  const field=$('calmField'); if(!field)return
  if(mode==='listen'){pause();return}
  field.classList.add('playing');hint.textContent='正在播放安抚片段 · 可以轻轻拖动'
+ const title=field.querySelector('strong'),subtitle=field.querySelector('small');
+ if(title)title.textContent='声音正在铺开';
+ if(subtitle)subtitle.textContent='轻轻拖动，跟着波纹呼吸';
  listen();showCow(1,2600)
 }
 const calmField=$('calmField')
 if(calmField){
  calmField.addEventListener('pointerdown',e=>{e.preventDefault();calmField.setPointerCapture?.(e.pointerId);soothe()})
- calmField.addEventListener('pointermove',e=>{if(e.buttons)calmField.style.setProperty('--drag-x',Math.max(-24,Math.min(24,(e.offsetX-calmField.clientWidth/2)/8))+'px')})
+ calmField.addEventListener('pointermove',e=>{if(e.buttons)calmField.style.setProperty('--drag-shift',Math.max(-24,Math.min(24,(e.offsetX-calmField.clientWidth/2)/8))+'px')})
+ const resetDrag=()=>calmField.style.setProperty('--drag-shift','0px');
+ calmField.addEventListener('pointerup',resetDrag);calmField.addEventListener('pointercancel',resetDrag);
  calmField.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();soothe()}})
 }
 window.addEventListener('keydown',e=>{
@@ -344,7 +352,7 @@ function select(label,k,items,value){
  return '<label>'+label+'<select id="'+k+'">'+items.map(([v,s])=>'<option value="'+v+'" '+(v==value?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'
 }
 function settings(){
- show('听感调节','<label>音量<input type="range" id="gain" min="0" max="100" value="'+vol.value+'" oninput="this.nextElementSibling.value=this.value+&quot;%&quot;"><output>'+vol.value+'%</output></label>'+select('琴键触感','soft',[[1,'柔一点'],[0,'清脆']],+prefs.soft)+select('播放声部','solo',[[0,'全部声部'],[1,'只听主旋律']],prefs.solo||0)+(activeMidi?trackControls():!duos[song]?select('伴奏','bed',[[0,'关闭'],[1,'轻柔长音']],+prefs.bed):'')+select('音调','lower',[[0,'原调'],[1,'低八度']],+prefs.lower)+select('速度','speed',[[.75,'慢一点'],[1,'原速'],[1.2,'快一点']],prefs.speed)+select('陪听定时','time',[[0,'播放一遍'],[1,'1 分钟'],[5,'5 分钟'],[15,'15 分钟'],[30,'30 分钟']],prefs.time)+'<small>定时播放会整首循环，应用设置或继续播放时重新计时，最后 8 秒渐弱。切到后台将停声。</small><button class="pill blue" onclick="applyPrefs()">应用设置</button>')
+ show('听感调节','<label>音量<input type="range" id="gain" min="0" max="100" value="'+vol.value+'" oninput="this.nextElementSibling.value=this.value+&quot;%&quot;"><output>'+vol.value+'%</output></label>'+select('声音质感','soft',[[1,'柔一点'],[0,'清脆']],+prefs.soft)+select('播放声部','solo',[[0,'全部声部'],[1,'只听主旋律']],prefs.solo||0)+(activeMidi?trackControls():!duos[song]?select('伴奏','bed',[[0,'关闭'],[1,'轻柔长音']],+prefs.bed):'')+select('音调','lower',[[0,'原调'],[1,'低八度']],+prefs.lower)+select('速度','speed',[[.75,'慢一点'],[1,'原速'],[1.2,'快一点']],prefs.speed)+select('陪听定时','time',[[0,'播放一遍'],[1,'1 分钟'],[5,'5 分钟'],[15,'15 分钟'],[30,'30 分钟']],prefs.time)+'<small>定时播放会整首循环，应用设置或继续播放时重新计时，最后 8 秒渐弱。切到后台将停声。</small><button class="pill blue" onclick="applyPrefs()">应用设置</button>')
  if(activeMidi)trackNames()
 }
 function applyPrefs(){
@@ -431,7 +439,7 @@ function records(confirm=false){
 }
 const advice='<small>若耳鸣同时伴随突然听力下降，请立即去耳鼻喉科或急诊，争取在 24 小时内接受评估。<a href="https://www.nice.org.uk/guidance/ng155/chapter/Recommendations#referral" target="_blank" rel="noopener">NICE 指南 1.2.3</a></small>'
 function guide(){
- show('怎么玩？','<p>点一下小牛，它会回应你。听小牛弹一曲，或用键盘 A 到分号演奏白键。鼠标和触屏可以弹所有琴键。</p><p>点圆形按钮播放或暂停。可以跟着粉色琴键弹，也可以自己弹。</p><p>点「琴房」或按 Esc 停声并返回。切到后台会停止播放。曲目、调音偏好和可选记录保存在本机。</p><p>本网站提供音乐陪伴，不能诊断或治疗耳鸣。</p>'+advice)
+ show('怎么玩？','<p>轻触或拖动安抚区，小牛会回应你，并播放一段舒缓旋律。</p><p>点击播放按钮可暂停或继续，声音会在背景中慢慢铺开。</p><p>点「琴房」或按 Esc 停声并返回。切到后台会停止播放。曲目、调音偏好和可选记录保存在本机。</p><p>本网站提供音乐陪伴，不能诊断或治疗耳鸣。</p>'+advice)
 }
 const tinnitusMemory={
  topic:'',
