@@ -42,7 +42,7 @@ edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
 pause:'M7 5h2v14H7zm8 0h2v14h-2z'}
 const icon=k=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
-if(!document.querySelector('link[data-scene-style]')){const sceneStyle=document.createElement('link');sceneStyle.rel='stylesheet';sceneStyle.href='style.css?v=scene-live4';sceneStyle.dataset.sceneStyle='1';document.head.append(sceneStyle)}
+if(!document.querySelector('link[data-scene-style]')){const sceneStyle=document.createElement('link');sceneStyle.rel='stylesheet';sceneStyle.href='style.css?v=scene-live5';sceneStyle.dataset.sceneStyle='1';document.head.append(sceneStyle)}
 const $=s=>document.getElementById(s), modal=$('modal'),hint=$('hint'),vol={value:22},letters='ASDFGHJKL;', pitches=[0,2,4,5,7,9,11,12,14,16]
 const tunes=[
 ['月夜牧场','0245 42  1354 21  0247 54  3210    ','0235 47  1356 54  0425 42  3100    '],
