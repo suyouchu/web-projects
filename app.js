@@ -896,3 +896,9 @@ if(freshHome){
  const freshObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('is-seen',entry.isIntersecting)),{threshold:.32})
  freshScenes.forEach(scene=>freshObserver.observe(scene))
 }
+
+
+if(freshHome){
+ const freshActions={sound:soundView,songs:songs,records:records,chat:chat}
+ freshHome.querySelectorAll('[data-fresh-action]').forEach(button=>button.addEventListener('click',e=>{e.preventDefault();freshActions[button.dataset.freshAction]?.()}))
+}
