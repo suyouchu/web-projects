@@ -346,6 +346,7 @@ function advanceExperience(){setExperienceScene(experienceScene>=4?1:experienceS
 function startExperience(){
  if(!sleepScene)return
  experienceOpen=true;experienceScene=1
+ if(sleepScene.parentElement!==document.body)document.body.append(sleepScene)
  document.body.classList.add('sleep-open')
  sleepScene.classList.add('is-open');sleepScene.setAttribute('aria-hidden','false')
  $('calmField')?.setAttribute('aria-label','停止安抚旋律')
