@@ -1,12 +1,49 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=explore5">
-<header><div class="wrap">
+<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=explore6">
+<div id="freshHome" class="fresh-home">
+  <div class="fresh-nav">
+    <button class="fresh-brand" onclick="soundView()">对牛弹琴 <small>EAR FOR REST</small></button>
+    <nav class="fresh-links" aria-label="主要入口">
+      <button class="is-active" onclick="soundView()">听一听</button>
+      <button onclick="songs()">我的曲单</button>
+      <button onclick="records()">耳鸣日记</button>
+    </nav>
+    <button class="fresh-chat" onclick="chat()">和小牛聊聊 <span>↗</span></button>
+  </div>
+  <section class="fresh-scene fresh-cover">
+    <div class="fresh-copy">
+      <small class="fresh-kicker">A QUIET SOUND JOURNEY</small>
+      <h1>今晚，让声音<br><em>慢一点落下</em></h1>
+      <p>小牛替你守着夜色。向下滚动，或轻轻上滑，进入一段会呼吸的陪伴。</p>
+      <button class="fresh-enter" onclick="soundView()">进入一段陪伴 <span>↓</span></button>
+    </div>
+    <div class="fresh-cow" aria-label="夜色里的小牛" role="img"><i></i><b></b><span></span></div>
+    <div class="fresh-orbit fresh-orbit-a"></div><div class="fresh-orbit fresh-orbit-b"></div>
+    <div class="fresh-scroll-cue">SCROLL TO EXPLORE <span>↓</span></div>
+  </section>
+  <section class="fresh-scene fresh-breathe">
+    <div class="fresh-index">01 / BREATHE</div>
+    <div class="fresh-scene-copy"><h2>呼吸先到，<br><em>声音再来</em></h2><p>滚轮和上滑会带你向下一幕。拖动圆环，找一条舒服的节奏。</p></div>
+    <div class="fresh-breathe-ring"><span></span><strong>06:00</strong></div>
+  </section>
+  <section class="fresh-scene fresh-water">
+    <div class="fresh-index">02 / SOUND LIKE WATER</div>
+    <div class="fresh-scene-copy"><h2>让波纹<br><em>替你走远一点</em></h2><p>触摸、拖动，或者只是看它扩散。今晚不需要把一切解决。</p></div>
+    <div class="fresh-water-lines"><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+  <section class="fresh-scene fresh-end">
+    <div class="fresh-index">03 / GOOD NIGHT</div>
+    <div class="fresh-scene-copy"><h2>晚安，<br><em>小牛在这里</em></h2><p>需要时打开曲单、耳鸣日记，或者和小牛聊一聊。</p><div class="fresh-end-links"><button onclick="songs()">我的曲单</button><button onclick="records()">耳鸣日记</button><button onclick="chat()">和小牛聊聊</button></div></div>
+    <div class="fresh-moon"></div>
+  </section>
+</div>
+<header class="legacy-header"><div class="wrap">
 <button class="brand" onclick="home()"><svg width="55" height="51" viewBox="0 0 60 55"><g fill="#2d2724"><path d="M21 17Q8 12 13 2Q4 7 10 18M39 17Q52 12 47 2Q56 7 50 18" fill="#ffc94b"/><ellipse cx="12" cy="20" rx="12" ry="6" transform="rotate(-26 12 20)"/><ellipse cx="48" cy="20" rx="12" ry="6" transform="rotate(26 48 20)"/><path d="M15 18 Q30 6 45 18L41 42H19Z"/><ellipse cx="30" cy="41" rx="14" ry="9" fill="#ff9480"/><ellipse cx="25" cy="41" rx="1.6" ry="3"/><ellipse cx="35" cy="41" rx="1.6" ry="3"/></g><path d="M22 23q2 7 5 0m6 0q2 7 5 0" fill="none" stroke="#fff1cf" stroke-width="2"/></svg><span>对牛弹琴<small>耳鸣声音陪伴</small></span></button>
 <nav><button data-i="moon" onclick="soundView()" class="active">听一听</button><button data-i="list" onclick="songs()">我的曲单</button><button data-i="book" onclick="records()">耳鸣日记</button></nav>
 <div class="tools"><button data-i="moon" id="theme" onclick="night()" aria-label="切换夜间模式"></button><button data-i="help" onclick="guide()" aria-label="使用帮助"></button></div>
 </div></header>
-<main class="wrap"><div class="story-toolbar" aria-label="快速入口"><button class="story-toolbar-primary" onclick="soothe()">进入睡前引导</button><button onclick="records()">耳鸣日记</button><button onclick="chat()">和小牛聊聊</button></div>
+<main class="wrap legacy-main"><div class="story-toolbar" aria-label="快速入口"><button class="story-toolbar-primary" onclick="soothe()">进入睡前引导</button><button onclick="records()">耳鸣日记</button><button onclick="chat()">和小牛聊聊</button></div>
 <div id="storyDiscovery" class="story-discovery" role="region" aria-label="探索进度">
   <div class="story-discovery-head"><span>探索进度</span><strong><span id="storyProgressCount">0</span> / 7</strong></div>
   <div class="story-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-label="探索完成度"><span id="storyProgressFill"></span></div>
@@ -78,7 +115,7 @@
 <footer><button data-i="edit" onclick="record()">记下此刻的耳鸣</button><button onclick="chat()" data-i="chat">和小牛聊聊</button></footer></main>
 <div id="trackPlayground" class="track-playground" aria-label="曲目几何互动区"></div>
 <dialog id="modal"><button class="close" onclick="modal.close()" aria-label="关闭">×</button><div id="content"></div></dialog>
-<script src="app.js?v=explore5"></script></html>
+<script src="app.js?v=explore6"></script></html>
 
 
 
