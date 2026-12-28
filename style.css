@@ -227,3 +227,46 @@ mark{color:#494b9e}
 @keyframes calmFloat{50%{transform:translate(12px,-8px) scale(1.5);opacity:1}}
 @keyframes calmBreathe{50%{transform:scale(1.04);letter-spacing:.04em}}
 @media(prefers-reduced-motion:reduce){.calm-orbit,.calm-dot,.calm-field.playing strong{animation:none}.calm-field.playing .calm-progress i{transition:none;width:100%}}
+
+/* Video-inspired sleep journey */
+body.sleep-open{overflow:hidden}
+.sleep-scene{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;opacity:0;pointer-events:none;background:#f6edc7;color:#1f2254;transition:opacity .45s ease,background .7s ease}
+.sleep-scene.is-open{opacity:1;pointer-events:auto}
+.sleep-scene[data-scene="0"]{background:#f6edc7;color:#1f2254}
+.sleep-scene[data-scene="1"],.sleep-scene[data-scene="2"],.sleep-scene[data-scene="3"],.sleep-scene[data-scene="4"]{background:#171b71;color:#fff8dc}
+.sleep-scene-close{position:absolute;top:24px;right:26px;z-index:8;width:42px;height:42px;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;font-size:28px;line-height:1}
+.sleep-stars{position:absolute;inset:-10%;z-index:-1;opacity:0;background-image:radial-gradient(circle at 16% 23%,#fff8 0 1px,transparent 1.7px),radial-gradient(circle at 72% 18%,#fff6 0 1px,transparent 1.6px),radial-gradient(circle at 48% 67%,#fff7 0 1px,transparent 1.8px),radial-gradient(circle at 83% 78%,#fff5 0 1px,transparent 1.6px),radial-gradient(circle at 31% 86%,#f7e8a855 0 1.4px,transparent 2px);background-size:170px 150px,220px 190px,260px 210px,190px 240px,280px 220px;animation:sleepStars 18s linear infinite;transition:opacity .55s ease,transform .7s ease}
+.sleep-scene[data-scene="1"] .sleep-stars,.sleep-scene[data-scene="2"] .sleep-stars,.sleep-scene[data-scene="3"] .sleep-stars,.sleep-scene[data-scene="4"] .sleep-stars{opacity:.8}
+.sleep-orb{position:absolute;border:1px solid #f9efc733;border-radius:50%;width:min(72vw,520px);height:min(72vw,520px);opacity:0;transform:scale(.7);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.sleep-orb-a{border-style:dashed}.sleep-orb-b{width:min(92vw,680px);height:min(92vw,680px);border-color:#f9efc51a}
+.sleep-scene[data-scene="1"] .sleep-orb,.sleep-scene[data-scene="2"] .sleep-orb,.sleep-scene[data-scene="3"] .sleep-orb,.sleep-scene[data-scene="4"] .sleep-orb{opacity:.65;transform:scale(1)}
+.sleep-figure{position:absolute;top:31%;width:62px;height:118px;border-radius:48% 48% 22% 22%;background:#f6edc7;box-shadow:0 0 0 5px #f6edc71f;opacity:0;transform:translateY(28px) scale(.86);transition:opacity .65s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.sleep-figure:before{content:"";position:absolute;left:8px;top:-22px;width:46px;height:46px;border-radius:48% 52% 45% 45%;background:#f6edc7}
+.sleep-figure:after{content:"";position:absolute;left:11px;bottom:-28px;width:9px;height:34px;background:#f6edc7;box-shadow:31px 0 #f6edc7;transform:skew(-4deg)}
+.sleep-figure i{position:absolute;left:12px;top:-16px;width:12px;height:12px;border-radius:50%;background:#171b71;box-shadow:23px 0 #171b71;z-index:1}
+.sleep-scene[data-scene="1"] .sleep-figure{opacity:.95;transform:translateY(0) scale(1)}
+.sleep-ring{position:absolute;width:min(48vw,340px);height:min(48vw,340px);border:1px solid #f8edc855;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.6) rotate(-15deg);transition:opacity .65s ease,transform .85s cubic-bezier(.2,.7,.2,1)}
+.sleep-ring:before,.sleep-ring:after{content:"";position:absolute;inset:10%;border:1px dashed #f8edc844;border-radius:50%;animation:sleepSpin 14s linear infinite}
+.sleep-ring:after{inset:-8%;border-style:solid;border-color:#f8edc722 transparent transparent;animation-direction:reverse;animation-duration:9s}
+.sleep-ring span{width:18px;height:18px;border-radius:50%;background:#f7e9a9;box-shadow:0 0 26px #f7e9a999}
+.sleep-ring strong{position:absolute;top:53%;font:500 clamp(28px,5vw,54px)/1 Georgia,serif;letter-spacing:.04em}
+.sleep-scene[data-scene="2"] .sleep-ring{opacity:1;transform:scale(1) rotate(0)}
+.sleep-wave{position:absolute;bottom:28%;display:flex;gap:8px;align-items:center;opacity:0;transform:scaleX(.5);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.sleep-wave i{display:block;width:2px;height:12px;border-radius:99px;background:#f7e9a9;transform-origin:center;animation:sleepWave 2.2s ease-in-out infinite}
+.sleep-wave i:nth-child(2){height:28px;animation-delay:.12s}.sleep-wave i:nth-child(3){height:48px;animation-delay:.24s}.sleep-wave i:nth-child(4){height:74px;animation-delay:.36s}.sleep-wave i:nth-child(5){height:48px;animation-delay:.48s}.sleep-wave i:nth-child(6){height:28px;animation-delay:.6s}.sleep-wave i:nth-child(7){height:12px;animation-delay:.72s}
+.sleep-scene[data-scene="3"] .sleep-wave{opacity:.9;transform:scaleX(1.8)}
+.sleep-moon{position:absolute;width:min(34vw,260px);height:min(34vw,260px);border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff7d9 0 4%,#f4e5a7 5% 58%,#e2c778 59% 100%);box-shadow:0 0 70px #f7e9a966;opacity:0;transform:translateY(30px) scale(.65);transition:opacity .75s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.sleep-moon:after{content:"";position:absolute;inset:10% 14% 46% 18%;border-radius:50%;background:#d7bd6a55;transform:rotate(-18deg)}
+.sleep-scene[data-scene="4"] .sleep-moon{opacity:1;transform:translateY(0) scale(1)}
+.sleep-scene-copy{position:absolute;top:18%;left:8%;right:8%;text-align:center;transition:transform .55s ease,opacity .45s ease}
+.sleep-scene-copy small{font:600 11px/1.4 system-ui;letter-spacing:.34em;opacity:.65}
+.sleep-scene-copy h2{margin:20px 0 12px;font:500 clamp(34px,6vw,72px)/1.1 Georgia,serif;letter-spacing:.04em}
+.sleep-scene-copy p{margin:0 auto;max-width:520px;font-size:15px;letter-spacing:.08em;opacity:.72}
+.sleep-scene[data-scene="0"] .sleep-scene-copy h2{font-size:clamp(30px,5vw,58px)}
+.sleep-scene-controls{position:absolute;bottom:8%;display:flex;flex-direction:column;align-items:center;gap:22px}
+.sleep-advance{min-width:132px;padding:12px 22px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font-size:15px;letter-spacing:.12em;transition:background .25s ease,color .25s ease,transform .2s ease}
+.sleep-advance:hover{background:#f7e9a9;color:#171b71}.sleep-advance:active{transform:scale(.96)}
+.sleep-dots{display:flex;gap:10px}.sleep-dots button{width:7px;height:7px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;opacity:.45}.sleep-dots button[aria-selected="true"]{width:22px;border-radius:99px;background:currentColor;opacity:1}
+@keyframes sleepStars{to{transform:translate3d(var(--scene-drift,0px),12px,0)}}@keyframes sleepSpin{to{transform:rotate(360deg)}}@keyframes sleepWave{50%{transform:scaleY(.28);opacity:.4}}
+@media(max-width:800px){.sleep-scene-copy{top:16%;left:18px;right:18px}.sleep-scene-copy h2{font-size:36px}.sleep-scene-copy p{font-size:13px;line-height:1.7}.sleep-figure{top:30%}.sleep-ring{width:250px;height:250px}.sleep-wave{bottom:30%}.sleep-scene-controls{bottom:7%}.sleep-scene-close{top:16px;right:16px}.calm-field{min-height:175px}}
+@media(prefers-reduced-motion:reduce){.sleep-stars,.sleep-ring:before,.sleep-ring:after,.sleep-wave i{animation:none}.sleep-scene,.sleep-figure,.sleep-ring,.sleep-wave,.sleep-moon{transition:opacity .35s ease,transform .35s ease}}
