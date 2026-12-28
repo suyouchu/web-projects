@@ -166,7 +166,7 @@ function home(){
 }
 function togglePlay(){mode==='listen'?pause():listen(mode==='pause')}
 function listen(resume=false){
- stop();audio();mode='listen';if(!resume)pos=0
+ stop();audio();mode='listen';document.body.dataset.trackMotion=activeMidi?'midi':String((song%4+4)%4);if(!resume)pos=0
  if(prefs.time)end=Date.now()+prefs.time*60000
  paint()
  if(activeMidi)return midiStart(resume)
@@ -400,8 +400,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode===
 home()
 
 function show(title,html){
- $('content').innerHTML='<h2>'+title+'</h2>'+html+(mode==='listen'?'<button class="link" onclick="modal.close();home()">立即停声</button>':'')
- if(!modal.open)modal.showModal()
+ const route=title==='我的曲单'?'songs':title==='耳鸣日记'?'diary':title==='和小牛聊聊'?'chat':title==='听一听'?'listen':'panel'
+ const stopLink=mode==='listen'?'<button class="link" onclick="modal.close();home()">立即停声</button>':''
+ modal.dataset.route=route
+ modal.className='full-view '+route
+ $('content').innerHTML='<div class="full-view-kicker">'+(route==='songs'?'SOUND LIBRARY':route==='diary'?'A SMALL DAILY LOG':route==='chat'?'TALK WITH THE COW':route==='listen'?'LISTEN WITH THE COW':'A QUIET MOMENT')+'</div><h2>'+title+'</h2><div class="full-view-body">'+html+stopLink+'</div>'
+ if(!modal.open){modal.showModal();modal.scrollTop=0}
 }
 modal.onclick=e=>{if(e.target===modal&&!(e.clientX>=modal.getBoundingClientRect().left&&e.clientX<=modal.getBoundingClientRect().right&&e.clientY>=modal.getBoundingClientRect().top&&e.clientY<=modal.getBoundingClientRect().bottom))modal.close()}
 function songs(){
@@ -820,3 +824,12 @@ if(discoveryProgress){
  }
  updateDiscovery()
 }
+
+
+function soundView(){
+ show('听一听','<section class="route-scene route-scene-listen"><div class="route-orb route-orb-one"></div><div class="route-orb route-orb-two"></div><div class="route-copy"><small>LISTEN WITH THE COW</small><h3>把耳朵交给一段会呼吸的声音</h3><p>向下滑动、轻轻拖动，进入一段没有琴键的睡前陪伴。</p><button class="pill blue route-action" onclick="modal.close();document.getElementById('storyJourney').scrollIntoView({behavior:'smooth'})">进入睡前陪伴</button></div></section>')
+}
+const modalGesture={startY:0}
+modal.addEventListener('pointerdown',e=>{modalGesture.startY=e.clientY})
+modal.addEventListener('pointerup',e=>{const dy=e.clientY-modalGesture.startY;if(Math.abs(dy)<54)return;if(dy<0)modal.scrollBy({top:Math.min(innerHeight*.72,560),behavior:'smooth'});else if(modal.scrollTop<18)modal.close()})
+requestAnimationFrame(()=>{document.body.classList.add('app-entered')})
