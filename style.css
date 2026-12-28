@@ -337,8 +337,8 @@ body.sleep-open{overflow:hidden}
 
 
 /* Full-screen route scenes */
-dialog.full-view{position:fixed;inset:0;z-index:80;display:block;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(32px,7vw,86px) clamp(20px,7vw,100px) 50px;border:0;border-radius:0;background:#f8efcf;color:#20235d;box-shadow:none;overflow:auto;scroll-behavior:smooth;overscroll-behavior:contain}
-dialog.full-view::backdrop{background:#11153dcc;backdrop-filter:blur(22px) saturate(.9)}
+dialog.full-view{position:fixed;inset:0;z-index:80;display:none;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(32px,7vw,86px) clamp(20px,7vw,100px) 50px;border:0;border-radius:0;background:#f8efcf;color:#20235d;box-shadow:none;overflow:auto;scroll-behavior:smooth;overscroll-behavior:contain}
+dialog.full-view[open]{display:block}\ndialog.full-view::backdrop{background:#11153dcc;backdrop-filter:blur(22px) saturate(.9)}
 dialog.full-view .close{position:fixed;z-index:5;right:clamp(18px,4vw,52px);top:clamp(18px,4vw,32px);font-size:38px;color:inherit;font-weight:300;-webkit-tap-highlight-color:transparent}
 dialog.full-view #content{position:relative;min-height:calc(100dvh - 110px);width:min(1180px,100%);margin:0 auto;display:flex;flex-direction:column;align-items:center;padding-bottom:40px}
 dialog.full-view .full-view-kicker{font:600 11px/1.4 system-ui;letter-spacing:.35em;opacity:.65;animation:routeDrop .7s cubic-bezier(.2,.7,.2,1) both}
