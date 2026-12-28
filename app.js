@@ -358,6 +358,9 @@ function endExperience(){
  experienceOpen=false;document.body.classList.remove('sleep-open')
  sleepScene.classList.remove('is-open');sleepScene.setAttribute('aria-hidden','true')
  $('calmField')?.classList.remove('playing');$('calmField')?.setAttribute('aria-label','开始安抚旋律')
+ const title=$('calmField')?.querySelector('strong'),subtitle=$('calmField')?.querySelector('small')
+ if(title)title.textContent='轻触一下';if(subtitle)subtitle.textContent='让声音慢慢铺开'
+ hint.textContent='轻触或拖动，让小牛开始一段安抚旋律'
  if(mode==='listen')pause()
  $('calmField')?.focus({preventScroll:true})
 }
