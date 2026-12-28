@@ -30,7 +30,7 @@
     button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 
-    #app { position: relative; width: 100vw; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--paper); transition: background 900ms var(--ease), color 600ms var(--ease); touch-action: none; }
+    #app { position: relative; width: 100vw; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--paper); transition: background 900ms var(--ease), color 600ms var(--ease); touch-action: none; transform: translate3d(var(--swipe-offset, 0px), 0, 0); }
     #app[data-track="rain"] { --paper: #f5edda; --paper-2: #fbf4e6; --ink: #1d1c2f; --muted: #777287; --accent: #2c3b96; --accent-soft: #b9c0ef; --acid: #e2df63; --coral: #f58e6d; }
     #app[data-track="forest"] { --paper: #edf5e8; --paper-2: #f8fbf3; --ink: #152c28; --muted: #667971; --accent: #1c6d5b; --accent-soft: #abd9ba; --acid: #dbef62; --coral: #ef7c65; }
 
@@ -166,7 +166,28 @@
     .intro-stamp { position: absolute; left: clamp(22px, 4vw, 58px); bottom: clamp(26px, 6vh, 74px); color: var(--muted); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; transform: translate3d(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 8px), 0); }
     .intro-hint { position: absolute; right: clamp(22px, 4vw, 58px); bottom: clamp(26px, 6vh, 74px); color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; transform: translate3d(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -8px), 0); }
     .intro-burst { position: absolute; z-index: 2; width: 22px; height: 22px; margin: -11px; border: 1px solid var(--ink); border-radius: 50%; pointer-events: none; animation: introBurst .7s var(--ease) both; }
+    .intro-sequence { position: absolute; inset: 0; pointer-events: none; }
+    .sequence-back { opacity: 0; transform: rotate(-7deg) scale(.82); animation: sequenceBackIn 1.4s var(--ease) .08s both; }
+    .sequence-mid { opacity: 0; transform: translateY(-24vh) rotate(5deg); animation: sequenceMidIn 1.35s var(--ease) .28s both; }
+    .sequence-front { opacity: 0; transform: translateY(-30vh); animation: sequenceFrontIn 1.35s var(--ease) .48s both; }
+    .seq-arc { position: absolute; left: -12vw; right: -12vw; height: 18vh; border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); transform: rotate(var(--tilt)); }
+    .seq-arc.a { top: 12%; background: color-mix(in srgb, var(--accent-soft) 18%, transparent); }
+    .seq-arc.b { top: 57%; background: color-mix(in srgb, var(--acid) 15%, transparent); }
+    .seq-grid { position: absolute; left: 50%; top: 50%; width: min(76vw, 920px); height: min(48vw, 540px); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); transform: translate(-50%, -50%) rotate(-10deg); }
+    .seq-grid::before, .seq-grid::after { content: ""; position: absolute; inset: 12% 24%; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 50%; }
+    .seq-grid::after { inset: 24% 12%; transform: rotate(52deg); }
+    .seq-shape { position: absolute; width: clamp(30px, 4vw, 66px); aspect-ratio: 1; background: var(--fill); transform: rotate(var(--r)); }
+    .seq-shape.a { left: 18%; top: 20%; --fill: var(--accent); --r: 18deg; }
+    .seq-shape.b { right: 18%; top: 32%; --fill: var(--coral); --r: -22deg; border-radius: 50%; }
+    .seq-shape.c { left: 27%; bottom: 18%; --fill: var(--acid); --r: 12deg; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .seq-word { position: absolute; color: var(--ink); font-size: clamp(30px, 5.6vw, 84px); line-height: .85; letter-spacing: -.08em; white-space: nowrap; }
+    .seq-word.a { left: 12%; top: 36%; font-family: var(--serif); color: var(--accent); }
+    .seq-word.b { right: 12%; top: 54%; }
+    .seq-word.c { left: 38%; bottom: 12%; font-size: clamp(18px, 2vw, 30px); font-family: var(--sans); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
     @keyframes introBurst { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(13); } }
+    @keyframes sequenceBackIn { 0% { opacity: 0; transform: rotate(-15deg) scale(.72); } 55% { opacity: .72; } 100% { opacity: 1; transform: rotate(-7deg) scale(1); } }
+    @keyframes sequenceMidIn { 0% { opacity: 0; transform: translateY(-24vh) rotate(12deg); } 55% { opacity: .72; } 100% { opacity: 1; transform: translateY(0) rotate(5deg); } }
+    @keyframes sequenceFrontIn { 0% { opacity: 0; transform: translateY(-30vh) rotate(-4deg); } 55% { opacity: .72; } 100% { opacity: 1; transform: translateY(0) rotate(0); } }
     @keyframes introForegroundExit { to { opacity: 0; transform: scale(1.12) rotate(-5deg); } }
     @keyframes introCopyExit { to { opacity: 0; transform: translateY(32px) scale(.96); } }
     @keyframes giantBreath { 0%,100% { letter-spacing: -.12em; } 50% { letter-spacing: -.06em; } }
@@ -323,6 +344,9 @@
     <section id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
       <span class="intro-shape s1" aria-hidden="true"></span><span class="intro-shape s2" aria-hidden="true"></span><span class="intro-shape s3" aria-hidden="true"></span>
       <div class="intro-foreground" aria-hidden="true">
+        <div class="intro-sequence sequence-back"><span class="seq-arc a"></span><span class="seq-arc b"></span><span class="seq-grid"></span></div>
+        <div class="intro-sequence sequence-mid"><span class="seq-shape a"></span><span class="seq-shape b"></span><span class="seq-shape c"></span></div>
+        <div class="intro-sequence sequence-front"><span class="seq-word a">慢一点</span><span class="seq-word b">落下来</span><span class="seq-word c">a softer entry / 01</span></div>
         <span class="intro-giant">LISTEN</span>
         <span class="intro-ribbon a"></span><span class="intro-ribbon b"></span>
         <span class="intro-block a"></span><span class="intro-block b"></span><span class="intro-block c"></span>
@@ -515,6 +539,24 @@
         }
       }
 
+      let swipeFrame = 0;
+      function playSwipeInertia(delta, elapsed = 260) {
+        const direction = delta >= 0 ? 1 : -1;
+        const velocity = Math.min(1.45, Math.max(.4, Math.abs(delta) / Math.max(90, elapsed * 1.8)));
+        const amplitude = Math.min(36, 11 + velocity * 17);
+        const started = performance.now();
+        cancelAnimationFrame(swipeFrame);
+        const spring = now => {
+          const progress = Math.min(1, (now - started) / 620);
+          const damping = Math.exp(-4.6 * progress);
+          const offset = direction * amplitude * damping * Math.sin(progress * 11.5);
+          app.style.setProperty('--swipe-offset', `${offset.toFixed(2)}px`);
+          if (progress < 1) swipeFrame = requestAnimationFrame(spring);
+          else app.style.setProperty('--swipe-offset', '0px');
+        };
+        swipeFrame = requestAnimationFrame(spring);
+      }
+
       intro.addEventListener('pointermove', event => {
         const x = event.clientX / window.innerWidth - .5;
         const y = event.clientY / window.innerHeight - .5;
@@ -576,17 +618,21 @@
         switchView(event.deltaY > 0 ? (activeView === 'listen' ? 'playlist' : activeView === 'playlist' ? 'diary' : 'listen') : (activeView === 'listen' ? 'diary' : activeView === 'playlist' ? 'listen' : 'playlist'));
       }, { passive: true });
 
-      app.addEventListener('pointerdown', event => { touchStart = { x: event.clientX, y: event.clientY }; event.currentTarget.setPointerCapture?.(event.pointerId); });
+      app.addEventListener('pointerdown', event => { touchStart = { x: event.clientX, y: event.clientY, time: performance.now() }; event.currentTarget.setPointerCapture?.(event.pointerId); });
       app.addEventListener('pointerup', event => {
         if (!touchStart) return;
         const dx = event.clientX - touchStart.x;
         const dy = event.clientY - touchStart.y;
+        const elapsed = performance.now() - touchStart.time;
         touchStart = null;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 54) return;
-        triggerScrollMotion(Math.abs(dx) > Math.abs(dy) ? dx : dy);
+        const swipeDelta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+        playSwipeInertia(swipeDelta, elapsed);
+        triggerScrollMotion(swipeDelta);
         if (Math.abs(dx) > Math.abs(dy)) switchView(dx < 0 ? (activeView === 'listen' ? 'playlist' : activeView === 'playlist' ? 'diary' : 'listen') : (activeView === 'listen' ? 'diary' : activeView === 'playlist' ? 'listen' : 'playlist'));
         else switchView(dy < 0 ? (activeView === 'listen' ? 'playlist' : activeView === 'playlist' ? 'diary' : 'listen') : (activeView === 'listen' ? 'diary' : activeView === 'playlist' ? 'listen' : 'playlist'));
       });
+      app.addEventListener('pointercancel', () => { touchStart = null; app.style.setProperty('--swipe-offset', '0px'); });
 
       const moodButtons = [...document.querySelectorAll('[data-mood]')];
       const diaryNote = document.getElementById('diary-note');
