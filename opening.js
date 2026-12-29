@@ -20,7 +20,26 @@
   function finish(){if(done)return;done=true;opening.classList.add('is-leaving');setTimeout(()=>{opening.classList.add('is-gone');opening.setAttribute('aria-hidden','true')},980)}
   function enterProfile(e){if(e)e.stopPropagation();showProfile(true)}
   function choose(button){const group=button.closest('[data-profile-group]');if(!group)return;group.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b===button))});profileState[group.dataset.profileGroup]=button.dataset.value}
-  function saveProfile(){try{localStorage.setItem('tinnitusProfile',JSON.stringify({...profileState,savedAt:new Date().toISOString()}))}catch{};save.querySelector('span').textContent='已记录，进入陪伴';opening.classList.add('profile-saved');setTimeout(finish,620)}
+  function dayKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
+  function saveDiaryEntry(){
+    const now=new Date(),impact=profileState.impact||'未记录',sound=profileState.sound||'未记录',side=profileState.side||'未记录';
+    const decal=/很困扰/.test(impact)?5:/有些困扰/.test(impact)?1:/轻微/.test(impact)?0:4;
+    const entry={day:dayKey(now),time:now.toTimeString().slice(0,8),content:'声音　'+sound+'\\n位置　'+side+'\\n困扰　'+impact,decal,memo:'开屏档案 · 今天的第一条记录'};
+    try{
+      const list=JSON.parse(localStorage.getItem('moo-log')||'[]');
+      list.unshift(entry);
+      localStorage.setItem('moo-log',JSON.stringify(list.slice(0,100)));
+    }catch{}
+    window.dispatchEvent(new CustomEvent('moo:log-updated',{detail:entry}));
+  }
+  function saveProfile(){
+    const savedAt=new Date().toISOString();
+    try{localStorage.setItem('tinnitusProfile',JSON.stringify({...profileState,savedAt}))}catch{}
+    saveDiaryEntry();
+    save.querySelector('span').textContent='已记录，进入陪伴';
+    opening.classList.add('profile-saved');
+    setTimeout(finish,620)
+  }
   function tick(now){if(mode==='intro'){const progress=Math.min(1,(now-started)/INTRO_MS);bar.style.width=(progress*100).toFixed(1)+'%';if(progress>=1)showProfile(false)}}
   enter.addEventListener('click',enterProfile);cow?.addEventListener('click',enterProfile);save?.addEventListener('click',saveProfile);skip?.addEventListener('click',finish);
   profile.querySelectorAll('[data-profile-group] button').forEach(button=>button.addEventListener('click',()=>choose(button)));
