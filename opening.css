@@ -78,6 +78,7 @@
 #opening.profile-mode .opening-star-map,#opening.profile-mode .opening-discovery{opacity:0;scale:.8;pointer-events:none}
 @keyframes openingCowBreath{0%,100%{scale:1;box-shadow:0 0 0 9px #fff2ba18,0 0 56px #ffe9a955}50%{scale:1.075;box-shadow:0 0 0 22px #fff2ba22,0 0 86px #ffe9a988}}
 @media(max-width:700px){
-  .opening-star-map{width:112vw;height:112vw}.opening-star{width:50px;height:50px}.opening-star:nth-child(1){left:2%;top:42%}.opening-star:nth-child(2){right:2%;top:24%}.opening-star:nth-child(3){bottom:5%}.opening-discovery{gap:14px;font-size:9px;margin-bottom:13px}
+  .opening-center{translate:var(--cx) calc(var(--cy) + 20px)}
+  .opening-star-map{width:100vw;height:100vw}.opening-star{width:50px;height:50px}.opening-star:nth-child(1){left:2%;top:42%}.opening-star:nth-child(2){right:2%;top:24%}.opening-star:nth-child(3){bottom:5%}.opening-discovery{gap:14px;font-size:9px;margin-bottom:13px}
 }
 @media(prefers-reduced-motion:reduce){.opening-star-map,.opening-star,.opening-discovery{transition:none!important}}
