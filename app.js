@@ -926,7 +926,7 @@ function initResearchCanvas(){
  const stage=document.getElementById('researchStage'),canvas=document.getElementById('researchCanvas'),world=document.getElementById('researchWorld')
  if(!stage||!canvas||!world)return
  const ctx=canvas.getContext('2d'),zoomLabel=document.getElementById('researchZoom'),caption=document.getElementById('researchCaption')
- let scale=1,x=0,y=0,dragging=false,moved=false,lastX=0,lastY=0
+ let scale=window.matchMedia('(max-width:800px)').matches?.78:1,x=0,y=0,dragging=false,moved=false,lastX=0,lastY=0
  const starSeed=Array.from({length:72},(_,i)=>({x:(i*83)%1000/1000,y:(i*47)%700/700,r:i%3===0?1.7:1}))
  const resize=()=>{const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=stage.clientWidth*dpr;canvas.height=stage.clientHeight*dpr;canvas.style.width=stage.clientWidth+'px';canvas.style.height=stage.clientHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
  const draw=()=>{
