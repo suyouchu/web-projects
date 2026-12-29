@@ -17,7 +17,7 @@
   }
   function updateParallax(e){pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;const mx=e.clientX/width-.5,my=e.clientY/height-.5;opening.style.setProperty('--px',(mx*18).toFixed(2)+'px');opening.style.setProperty('--py',(my*12).toFixed(2)+'px');opening.style.setProperty('--cx',(mx*10).toFixed(2)+'px');opening.style.setProperty('--cy',(my*7).toFixed(2)+'px');if(mode==='intro')addTrail(e.clientX,e.clientY)}
   function showProfile(withBurst=true){if(mode!=='intro'||done)return;mode='profile';if(withBurst){opening.classList.add('is-burst');const rect=cow.getBoundingClientRect();addBurst(rect.left+rect.width/2,rect.top+rect.height/2,42);setTimeout(()=>opening.classList.remove('is-burst'),1450)}bar.style.width='100%';hint.textContent='把此刻的声音留下来，给小牛一个陪伴线索';setTimeout(()=>opening.classList.add('profile-mode'),withBurst?560:140)}
-  function finish(){if(done)return;done=true;opening.classList.add('is-leaving');setTimeout(()=>{opening.classList.add('is-gone');opening.setAttribute('aria-hidden','true')},980)}
+  function finish(after){if(done)return;done=true;opening.classList.add('is-leaving');setTimeout(()=>{opening.classList.add('is-gone');opening.setAttribute('aria-hidden','true');if(typeof after==='function')after()},980)}
   function enterProfile(e){if(e)e.stopPropagation();showProfile(true)}
   function choose(button){const group=button.closest('[data-profile-group]');if(!group)return;group.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b===button))});profileState[group.dataset.profileGroup]=button.dataset.value}
   function dayKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
@@ -36,9 +36,9 @@
     const savedAt=new Date().toISOString();
     try{localStorage.setItem('tinnitusProfile',JSON.stringify({...profileState,savedAt}))}catch{}
     saveDiaryEntry();
-    save.querySelector('span').textContent='已记录，进入陪伴';
+    save.querySelector('span').textContent='已记录，打开耳鸣日记';
     opening.classList.add('profile-saved');
-    setTimeout(finish,620)
+    setTimeout(()=>finish(()=>{if(typeof records==='function')records()}),620)
   }
   function tick(now){if(mode==='intro'){const progress=Math.min(1,(now-started)/INTRO_MS);bar.style.width=(progress*100).toFixed(1)+'%';if(progress>=1)showProfile(false)}}
   enter.addEventListener('click',enterProfile);cow?.addEventListener('click',enterProfile);save?.addEventListener('click',saveProfile);skip?.addEventListener('click',finish);
