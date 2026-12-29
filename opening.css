@@ -1,0 +1,52 @@
+/* A single opening layer. The page beneath remains the reference version. */
+#opening{
+  --night:#181c46;
+  --sky:#383a79;
+  --ink:#fff9e5;
+  --gold:#ffe69b;
+  --pink:#ffb7c4;
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;
+  color:var(--ink);background:
+    radial-gradient(circle at 50% 42%,#7770b4 0,#454783 25%,var(--sky) 58%,var(--night) 100%);
+  isolation:isolate;opacity:1;transition:opacity .82s cubic-bezier(.2,.68,.32,1),visibility .82s;
+  touch-action:none;
+}
+#opening.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#opening.is-gone{display:none}
+#openingCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.opening-glow{position:absolute;left:50%;top:43%;width:min(76vw,760px);aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle,#fff4bd34 0 13%,#ffe3a315 31%,transparent 70%);
+  filter:blur(2px);animation:openingBreathe 5.4s ease-in-out infinite;pointer-events:none}
+.opening-orbit{position:absolute;left:50%;top:43%;width:min(61vw,650px);aspect-ratio:1;translate:-50% -50%;border:1px solid #fff0b944;border-radius:50%;pointer-events:none}
+.opening-orbit:before,.opening-orbit:after{content:"";position:absolute;inset:8%;border:1px solid #ffe7a52b;border-radius:48% 52% 50% 46%;transform:rotate(24deg) scaleX(1.12)}
+.opening-orbit:after{inset:18%;transform:rotate(-18deg) scaleX(1.18);border-color:#ffb7c42e}
+.opening-orbit-a{animation:openingOrbit 22s linear infinite}
+.opening-orbit-b{width:min(43vw,460px);border-style:dashed;border-color:#fff5c93d;animation:openingOrbitReverse 16s linear infinite}
+.opening-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;translate:0 1vh}
+.opening-cow{width:clamp(142px,22vw,268px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;
+  background:#fff1c1;box-shadow:0 0 0 9px #fff2ba18,0 0 56px #ffe9a955;animation:openingCowFloat 5.5s ease-in-out infinite}
+.opening-cow img{width:88%;height:88%;object-fit:contain;filter:url(#cream);pointer-events:none;transform:rotate(-4deg)}
+.opening-overline{margin:clamp(28px,4vh,46px) 0 13px;color:#fff0bdc7;font-size:11px;letter-spacing:.28em}
+.opening-center h1{margin:0;font-size:clamp(35px,6.5vw,76px);line-height:.95;letter-spacing:-.065em;font-weight:650;text-shadow:0 7px 28px #11143c66}
+.opening-center h1 em{color:var(--gold);font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.07em}
+.opening-sub{margin:22px 0 25px;color:#fff8decc;font-size:clamp(14px,1.7vw,18px);letter-spacing:.08em}
+#openingEnter{min-height:48px;padding:0 21px 0 24px;border:1px solid #fff2bf77;border-radius:999px;background:#ffe69b;color:#29265c;box-shadow:0 0 0 7px #fff2ba12,0 12px 28px #090d2c33;font-weight:700;letter-spacing:.08em;transition:transform .3s,box-shadow .3s,background .3s}
+#openingEnter span{font-size:14px}#openingEnter b{font-size:22px;font-weight:500;line-height:1;transform:translateY(-1px)}
+#openingEnter:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 0 0 9px #fff2ba18,0 18px 36px #090d2c55;background:#fff1bd}
+#openingEnter:active{transform:scale(.96)}
+.opening-skip{margin-top:15px;color:#fff2c37a;font-size:11px;letter-spacing:.12em}
+.opening-corner{position:absolute;z-index:2;color:#fff0bd94;font-size:10px;letter-spacing:.22em}
+.opening-corner-t{left:clamp(20px,4vw,55px);top:clamp(22px,4vh,42px)}
+.opening-corner-b{right:clamp(20px,4vw,55px);bottom:clamp(22px,4vh,42px)}
+@keyframes openingBreathe{0%,100%{transform:translate(-50%,-50%) scale(.86);opacity:.55}50%{transform:translate(-50%,-50%) scale(1.08);opacity:1}}
+@keyframes openingOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes openingOrbitReverse{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes openingCowFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-13px) rotate(3deg)}}
+@media(max-width:700px){
+  .opening-orbit{width:112vw}.opening-orbit-b{width:80vw}.opening-glow{width:130vw}
+  .opening-center{translate:0 0}.opening-overline{margin-top:29px}.opening-sub{margin-top:17px;margin-bottom:20px}
+  .opening-corner{font-size:9px;letter-spacing:.16em}.opening-corner-b{right:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  #opening *{animation:none!important;transition:none!important}
+}
