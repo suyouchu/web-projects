@@ -24,7 +24,7 @@
   function saveDiaryEntry(){
     const now=new Date(),impact=profileState.impact||'未记录',sound=profileState.sound||'未记录',side=profileState.side||'未记录';
     const decal=/很困扰/.test(impact)?5:/有些困扰/.test(impact)?1:/轻微/.test(impact)?0:4;
-    const entry={day:dayKey(now),time:now.toTimeString().slice(0,8),content:'声音　'+sound+'\\n位置　'+side+'\\n困扰　'+impact,decal,memo:'开屏档案 · 今天的第一条记录'};
+    const entry={day:dayKey(now),time:now.toTimeString().slice(0,8),content:'声音　'+sound+'\n位置　'+side+'\n困扰　'+impact,decal,memo:'开屏档案 · 今天的第一条记录'};
     try{
       const list=JSON.parse(localStorage.getItem('moo-log')||'[]');
       list.unshift(entry);
