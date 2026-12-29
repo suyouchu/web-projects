@@ -334,11 +334,13 @@ button:disabled{cursor:default}
 header{position:absolute;z-index:5;top:max(14px,env(safe-area-inset-top));left:clamp(10px,2vw,28px);right:clamp(10px,2vw,28px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .left button,#topbar,header>button,.brand,#back{pointer-events:auto}
 #topbar,.left{display:flex;gap:8px;align-items:center}
+#topbar{gap:4px;padding:4px 5px;border:1px solid #c29d7b;border-radius:27px;background:#fffaf0b8;box-shadow:0 4px 14px #442d2526;backdrop-filter:blur(8px)}
 header button,#back,#enter,#direct button,.brand{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:bold;min-height:42px;padding:7px 16px;background:linear-gradient(180deg,#fffdf8,#f8ecda);border:1px solid #c29d7b;border-radius:20px;box-shadow:0 2px 0 #fffaf0,0 5px 14px #442d2526,0 1px 2px #54372724;transition:filter .16s,translate .16s,box-shadow .16s}
 header button,#topbar button{width:43px;height:43px;padding:0}
 header .left button{width:auto;padding:0 15px}
 .brand,.left button{position:relative;border-radius:18px;padding:6px 13px 6px 9px;line-height:1.18;font-size:15px;text-align:center;display:block}
 .brand:after,.left button:after{content:"";position:absolute;inset:3px;border-radius:inherit;border:1px solid #c48668;pointer-events:none}
+.left button:after{display:none}
 .brand small{display:block;color:var(--red);font:700 10px Georgia;letter-spacing:.14em}
 #topbar button.unread:after{content:'';position:absolute;right:1px;top:0;width:10px;height:10px;border-radius:50%;border:2px solid var(--cream);background:var(--red)}
 #topbar button{position:relative}
