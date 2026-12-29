@@ -1,22 +1,31 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=tunnel20"><link rel="stylesheet" href="opening.css?v=opening6">
+<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=tunnel20"><link rel="stylesheet" href="opening.css?v=opening7">
 <div id="opening" aria-label="进入对牛弹琴" role="dialog">
   <canvas id="openingCanvas" aria-hidden="true"></canvas>
   <div class="opening-glow" aria-hidden="true"></div>
   <div class="opening-orbit opening-orbit-a" aria-hidden="true"></div>
   <div class="opening-orbit opening-orbit-b" aria-hidden="true"></div>
   <div class="opening-burst" aria-hidden="true"></div>
+  <div class="opening-star-map" id="openingStarMap" aria-label="牵着小牛看星星">
+    <button class="opening-star" type="button" data-star="sound" aria-label="声音星星"><span>♫</span><small>声音</small></button>
+    <button class="opening-star" type="button" data-star="side" aria-label="位置星星"><span>↔</span><small>位置</small></button>
+    <button class="opening-star" type="button" data-star="impact" aria-label="困扰星星"><span>✦</span><small>困扰</small></button>
+  </div>
   <div class="opening-center">
-    <button class="opening-cow" id="openingCow" type="button" aria-label="摸摸小牛，绽放星环">
+    <button class="opening-cow" id="openingCow" type="button" aria-label="摸摸小牛，长按和它呼吸，拖着它看星星">
       <img src="https://annbutterfly.github.io/cow-piano-v2/8.webp" alt="" draggable="false">
     </button>
     <p class="opening-overline">A QUIET SOUND SPACE · LOADING</p>
     <h1>让声音<br><em>慢一点落下</em></h1>
-    <p class="opening-sub">小牛正在为你铺开一段安静的夜色。</p>
+    <p class="opening-sub">摸摸小牛，和它呼吸，再牵着它看三颗星星。</p>
     <div class="opening-progress" aria-hidden="true"><span id="openingProgressBar"></span></div>
+    <div class="opening-discovery" aria-live="polite">
+      <span id="openingBreathState">呼吸 0/3</span>
+      <span id="openingStarState">星星 0/3</span>
+    </div>
     <button id="openingEnter" type="button"><span>开始建立耳鸣档案</span><b>↗</b></button>
-    <small class="opening-skip" id="openingHint">移动鼠标或轻触小牛，唤醒星环</small>
+    <small class="opening-skip" id="openingHint">短滑摸摸小牛，长按和它呼吸</small>
   </div>
   <section class="opening-profile" id="openingProfile" aria-labelledby="openingProfileTitle">
     <div class="profile-head">
@@ -87,4 +96,4 @@
 <footer><button data-i="edit" onclick="record()">记下此刻</button><button data-i="tune" onclick="settings()" id="tune">听感调节</button><button onclick="chat()" data-i="chat">和小牛聊聊</button></footer>
 </main>
 <dialog id="modal"><div id="grip" aria-hidden="true"></div><button class="close" onclick="modal.close()" aria-label="关闭">×</button><div id="content"></div><div id="dock"><button id="dockPlay" onclick="togglePlay()"></button><button onclick="visit(0)" id="dockName"></button><button onclick="stepSong(1)" aria-label="下一首">▷|</button></div></dialog>
-<script async src="dynamics.js?v=flow19"></script><script src="motion.js?v=flow19"></script><script src="app.js?v=flow19"></script><script src="navigation.js?v=tunnel20"></script><script src="opening.js?v=opening6"></script></html>
+<script async src="dynamics.js?v=flow19"></script><script src="motion.js?v=flow19"></script><script src="app.js?v=flow19"></script><script src="navigation.js?v=tunnel20"></script><script src="opening.js?v=opening7"></script></html>
