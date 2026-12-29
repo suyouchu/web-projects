@@ -437,6 +437,7 @@ function addLog(v){
 }
 let focusDate,monthDate,byDate
 function records(){
+ log=read('log',[])
  focusDate=dayKey(new Date())
  monthDate=new Date(focusDate+'T12:00:00')
  monthDate.setDate(1)
