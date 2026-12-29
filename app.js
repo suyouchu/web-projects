@@ -400,12 +400,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode===
 home()
 
 function show(title,html){
- const route=title==='我的曲单'?'songs':title==='耳鸣日记'?'diary':title==='和小牛聊聊'?'chat':title==='听一听'?'listen':'panel'
+ const route=title==='我的曲单'?'songs':title==='耳鸣日记'?'diary':title==='和小牛聊聊'?'chat':title==='听一听'?'listen':title==='研究背景'?'research':title==='耳鸣名片'?'card':'panel'
  const stopLink=mode==='listen'?'<button class="link" onclick="modal.close();home()">立即停声</button>':''
+ const kicker=route==='songs'?'SOUND LIBRARY':route==='diary'?'A SMALL DAILY LOG':route==='chat'?'TALK WITH THE COW':route==='listen'?'LISTEN WITH THE COW':route==='research'?'RESEARCH MAP':route==='card'?'TINNITUS CARD':'A QUIET MOMENT'
  modal.dataset.route=route
  modal.className='full-view '+route
- $('content').innerHTML='<div class="full-view-kicker">'+(route==='songs'?'SOUND LIBRARY':route==='diary'?'A SMALL DAILY LOG':route==='chat'?'TALK WITH THE COW':route==='listen'?'LISTEN WITH THE COW':'A QUIET MOMENT')+'</div><h2>'+title+'</h2><div class="full-view-body">'+html+stopLink+'</div>'
+ $('content').innerHTML='<div class="full-view-kicker">'+kicker+'</div><h2>'+title+'</h2><div class="full-view-body">'+html+stopLink+'</div>'
  if(!modal.open){modal.showModal();modal.scrollTop=0}
+ requestAnimationFrame(()=>{if(route==='research')initResearchCanvas();if(route==='card')initTinnitusCard()})
 }
 modal.onclick=e=>{if(e.target===modal&&!(e.clientX>=modal.getBoundingClientRect().left&&e.clientX<=modal.getBoundingClientRect().right&&e.clientY>=modal.getBoundingClientRect().top&&e.clientY<=modal.getBoundingClientRect().bottom))modal.close()}
 function songs(){
@@ -899,6 +901,76 @@ if(freshHome){
 
 
 if(freshHome){
- const freshActions={sound:soundView,songs:songs,records:records,chat:chat}
+ const freshActions={sound:soundView,songs:songs,records:records,chat:chat,research:openResearchCanvas,card:openTinnitusCard}
  freshHome.querySelectorAll('[data-fresh-action]').forEach(button=>button.addEventListener('click',e=>{e.preventDefault();freshActions[button.dataset.freshAction]?.()}))
+}
+
+
+function openResearchCanvas(){
+ show('研究背景',`<section class="research-stage" id="researchStage" aria-label="耳鸣研究背景画布">
+  <canvas id="researchCanvas"></canvas>
+  <div class="research-hud"><span>拖动移动 · 滚轮缩放 · 手机上滑动</span><strong id="researchZoom">100%</strong></div>
+  <div class="research-world" id="researchWorld">
+   <button class="research-node research-node-center" data-research-key="tinnitus"><small>CORE</small><strong>耳鸣</strong><span>一种感知</span></button>
+   <button class="research-node research-node-hearing" data-research-key="hearing"><small>HEARING</small><strong>听力变化</strong><span>耳科与听力评估</span></button>
+   <button class="research-node research-node-attention" data-research-key="attention"><small>ATTENTION</small><strong>注意力</strong><span>安静时更容易被听见</span></button>
+   <button class="research-node research-node-stress" data-research-key="stress"><small>STRESS</small><strong>压力与焦虑</strong><span>会放大困扰感</span></button>
+   <button class="research-node research-node-sleep" data-research-key="sleep"><small>SLEEP</small><strong>睡眠</strong><span>先恢复一点掌控感</span></button>
+   <button class="research-node research-node-sound" data-research-key="sound"><small>SOUND</small><strong>声音陪伴</strong><span>舒适背景声与节奏</span></button>
+  </div>
+  <div class="research-caption" id="researchCaption">拖动节点之间的空间，点开任意词条继续探索。</div>
+  <button class="research-reset" id="researchReset" type="button">重置视图</button>
+ </section>`)
+}
+function initResearchCanvas(){
+ const stage=document.getElementById('researchStage'),canvas=document.getElementById('researchCanvas'),world=document.getElementById('researchWorld')
+ if(!stage||!canvas||!world)return
+ const ctx=canvas.getContext('2d'),zoomLabel=document.getElementById('researchZoom'),caption=document.getElementById('researchCaption')
+ let scale=1,x=0,y=0,dragging=false,moved=false,lastX=0,lastY=0
+ const starSeed=Array.from({length:72},(_,i)=>({x:(i*83)%1000/1000,y:(i*47)%700/700,r:i%3===0?1.7:1}))
+ const resize=()=>{const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=stage.clientWidth*dpr;canvas.height=stage.clientHeight*dpr;canvas.style.width=stage.clientWidth+'px';canvas.style.height=stage.clientHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+ const draw=()=>{
+  const w=stage.clientWidth,h=stage.clientHeight;ctx.clearRect(0,0,w,h)
+  const glow=ctx.createRadialGradient(w*.5,h*.45,10,w*.5,h*.45,Math.max(w,h)*.7);glow.addColorStop(0,'rgba(244,217,145,.12)');glow.addColorStop(1,'rgba(17,23,57,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
+  starSeed.forEach((star,i)=>{ctx.fillStyle=i%5===0?'rgba(247,241,214,.9)':'rgba(247,241,214,.42)';ctx.beginPath();ctx.arc(star.x*w,star.y*h,star.r,0,Math.PI*2);ctx.fill()})
+  ctx.strokeStyle='rgba(247,241,214,.22)';ctx.lineWidth=1
+  for(let row=0;row<4;row++){ctx.beginPath();for(let px=0;px<=w;px+=8){const py=h*.78+row*10+Math.sin(px*.012+row)*10;if(px===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.stroke()}
+ }
+ const apply=()=>{world.style.transform='translate3d(calc(-50% + '+x+'px),calc(-50% + '+y+'px),0) scale('+scale+')';if(zoomLabel)zoomLabel.textContent=Math.round(scale*100)+'%'}
+ const setScale=value=>{scale=Math.max(.68,Math.min(1.65,value));apply()}
+ stage.addEventListener('wheel',e=>{e.preventDefault();setScale(scale+(e.deltaY<0?.08:-.08))},{passive:false})
+ stage.addEventListener('pointerdown',e=>{if(e.target.closest('.research-node'))return;dragging=true;moved=false;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture?.(e.pointerId)})
+ stage.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;x+=dx;y+=dy;lastX=e.clientX;lastY=e.clientY;apply()})
+ stage.addEventListener('pointerup',e=>{dragging=false;stage.releasePointerCapture?.(e.pointerId)})
+ stage.addEventListener('pointercancel',()=>{dragging=false})
+ document.getElementById('researchReset')?.addEventListener('click',()=>{x=0;y=0;scale=1;apply()})
+ const copy={tinnitus:'耳鸣是感知层面的声音体验，需要把感受、听力和生活影响放在一起看。',hearing:'听力变化、耳闷或单侧持续时，耳鼻喉科和听力评估更重要。',attention:'周围安静时，注意力更容易聚焦到耳鸣，并不代表一定变严重。',stress:'压力会让声音更难被忽略，先降低困扰感，比追求立刻消失更实际。',sleep:'睡眠是恢复的一部分，舒适的背景声和固定的睡前节奏都可以尝试。',sound:'声音陪伴以舒适为准，不追求完全盖住耳鸣，也不使用刺耳的大音量。'}
+ document.querySelectorAll('.research-node').forEach(node=>node.addEventListener('click',()=>{document.querySelectorAll('.research-node').forEach(item=>item.classList.remove('is-active'));node.classList.add('is-active');if(caption)caption.textContent=copy[node.dataset.researchKey]||'继续沿着这条线索探索。'}))
+ window.addEventListener('resize',resize,{once:true});resize();apply()
+}
+function openTinnitusCard(){
+ show('耳鸣名片',`<section class="card-flow" id="cardFlow" data-step="1" aria-label="耳鸣名片生成流程">
+  <div class="card-progress"><span data-card-progress="1" class="is-active">01 声音</span><span data-card-progress="2">02 情况</span><span data-card-progress="3">03 生成</span></div>
+  <div class="card-step" data-card-step="1"><small>先选一个最接近的描述</small><h3>你听见的声音像什么？</h3><div class="card-choices"><button class="card-choice" data-card-sound="嗡鸣声"><strong>嗡鸣</strong><span>持续、低沉的声音</span></button><button class="card-choice" data-card-sound="嘶嘶声"><strong>嘶嘶</strong><span>像气流或电流</span></button><button class="card-choice" data-card-sound="蝉鸣声"><strong>蝉鸣</strong><span>细而连续的高频</span></button><button class="card-choice" data-card-sound="搏动声"><strong>搏动</strong><span>像心跳一样有节奏</span></button></div></div>
+  <div class="card-step" data-card-step="2" hidden><small>用两项信息留下今天的轮廓</small><h3>它现在怎样陪着你？</h3><div class="card-question"><span>位置</span><div class="card-inline"><button class="card-chip" data-card-side="左耳">左耳</button><button class="card-chip" data-card-side="右耳">右耳</button><button class="card-chip is-selected" data-card-side="双耳">双耳</button></div></div><div class="card-question"><span>困扰程度</span><div class="card-inline"><button class="card-chip" data-card-impact="轻微">轻微</button><button class="card-chip is-selected" data-card-impact="有些困扰">有些困扰</button><button class="card-chip" data-card-impact="很困扰">很困扰</button></div></div></div>
+  <div class="card-step" data-card-step="3" hidden><small>一张只属于今天的声音名片</small><h3>准备好了吗？</h3><div class="tinnitus-card-preview" id="tinnitusCardPreview"><span class="card-preview-mark">耳</span><small>MY TINNITUS NOTE</small><strong id="cardPreviewSound">嗡鸣声</strong><p id="cardPreviewMeta">双耳 · 有些困扰</p><em id="cardPreviewNote">今天，我先把它记录下来。</em><button class="card-copy" id="cardCopy" type="button">复制名片文字</button></div><div class="card-generated-note" id="cardGeneratedNote" role="status"></div></div>
+  <div class="card-actions"><button class="card-back" id="cardBack" type="button">返回</button><button class="card-next" id="cardNext" type="button">下一步 <span>→</span></button><button class="card-generate" id="cardGenerate" type="button" hidden>生成名片</button></div>
+ </section>`)
+}
+function initTinnitusCard(){
+ const flow=document.getElementById('cardFlow');if(!flow)return
+ let step=1,swipeStart=0,cardState={sound:'嗡鸣声',side:'双耳',impact:'有些困扰'}
+ const panels=[...flow.querySelectorAll('[data-card-step]')],progress=[...flow.querySelectorAll('[data-card-progress]')],next=document.getElementById('cardNext'),back=document.getElementById('cardBack'),generate=document.getElementById('cardGenerate'),previewSound=document.getElementById('cardPreviewSound'),previewMeta=document.getElementById('cardPreviewMeta'),generated=document.getElementById('cardGeneratedNote'),preview=document.getElementById('tinnitusCardPreview')
+ const render=()=>{flow.dataset.step=String(step);panels.forEach(panel=>panel.hidden=panel.dataset.cardStep!==String(step));progress.forEach(item=>item.classList.toggle('is-active',item.dataset.cardProgress===String(step)));if(next)next.hidden=step===3;if(generate)generate.hidden=step!==3;if(back)back.disabled=step===1;if(previewSound)previewSound.textContent=cardState.sound;if(previewMeta)previewMeta.textContent=cardState.side+' · '+cardState.impact}
+ const go=nextStep=>{step=Math.max(1,Math.min(3,nextStep));render()}
+ flow.querySelectorAll('[data-card-sound]').forEach(button=>button.addEventListener('click',()=>{flow.querySelectorAll('[data-card-sound]').forEach(item=>item.classList.remove('is-selected'));button.classList.add('is-selected');cardState.sound=button.dataset.cardSound}))
+ flow.querySelectorAll('[data-card-side]').forEach(button=>button.addEventListener('click',()=>{flow.querySelectorAll('[data-card-side]').forEach(item=>item.classList.remove('is-selected'));button.classList.add('is-selected');cardState.side=button.dataset.cardSide;render()}))
+ flow.querySelectorAll('[data-card-impact]').forEach(button=>button.addEventListener('click',()=>{flow.querySelectorAll('[data-card-impact]').forEach(item=>item.classList.remove('is-selected'));button.classList.add('is-selected');cardState.impact=button.dataset.cardImpact;render()}))
+ next?.addEventListener('click',()=>go(step+1));back?.addEventListener('click',()=>go(step-1))
+ generate?.addEventListener('click',()=>{preview?.classList.add('is-generated');if(generated)generated.textContent='名片已生成，可以复制这段文字留给自己或带去复诊。';if(generate)generate.textContent='已生成'})
+ document.getElementById('cardCopy')?.addEventListener('click',async()=>{const text='我的耳鸣名片｜'+cardState.sound+'｜'+cardState.side+'｜'+cardState.impact;try{await navigator.clipboard?.writeText(text);if(generated)generated.textContent='已复制名片文字。'}catch{if(generated)generated.textContent=text}})
+ flow.addEventListener('pointerdown',e=>{swipeStart=e.clientX})
+ flow.addEventListener('pointerup',e=>{const dx=e.clientX-swipeStart;if(Math.abs(dx)>55)go(step+(dx<0?1:-1))})
+ flow.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>24){e.preventDefault();go(step+(e.deltaY>0?1:-1))}},{passive:false})
+ render()
 }
