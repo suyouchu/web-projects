@@ -334,29 +334,29 @@ button:disabled{cursor:default}
 header{position:absolute;z-index:5;top:max(14px,env(safe-area-inset-top));left:clamp(10px,2vw,28px);right:clamp(10px,2vw,28px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .left button,#topbar,header>button,.brand,#back{pointer-events:auto}
 #topbar,.left{display:flex;gap:8px;align-items:center}
-header button,#back,#enter,#direct button,.brand{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:bold;min-height:42px;padding:7px 16px;background:var(--cream);border:1px solid #b79170;border-radius:28px;box-shadow:0 3px 9px #442d2533,0 1px 2px #54372724}
+header button,#back,#enter,#direct button,.brand{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:bold;min-height:42px;padding:7px 16px;background:linear-gradient(180deg,#fffdf8,#f8ecda);border:1px solid #c29d7b;border-radius:20px;box-shadow:0 2px 0 #fffaf0,0 5px 14px #442d2526,0 1px 2px #54372724;transition:filter .16s,translate .16s,box-shadow .16s}
 header button,#topbar button{width:43px;height:43px;padding:0}
 header .left button{width:auto;padding:0 15px}
-.brand,.left button{position:relative;border-radius:3px 26px 26px 3px;transform:rotate(-2deg);padding:6px 13px 6px 9px;line-height:1.18;font-size:15px;text-align:center;display:block}
+.brand,.left button{position:relative;border-radius:18px;padding:6px 13px 6px 9px;line-height:1.18;font-size:15px;text-align:center;display:block}
 .brand:after,.left button:after{content:"";position:absolute;inset:3px;border-radius:inherit;border:1px solid #c48668;pointer-events:none}
 .brand small{display:block;color:var(--red);font:700 10px Georgia;letter-spacing:.14em}
 #topbar button.unread:after{content:'';position:absolute;right:1px;top:0;width:10px;height:10px;border-radius:50%;border:2px solid var(--cream);background:var(--red)}
 #topbar button{position:relative}
-#topbar button[aria-pressed=true]{color:var(--red);box-shadow:inset 0 0 0 3px #fff4e7,inset 0 0 0 4px #bb8970,0 3px 8px #4c302644}
+#topbar button[aria-pressed=true]{color:var(--red);box-shadow:inset 0 0 0 3px #fff4e7,inset 0 0 0 4px #bb8970,4px 4px 0 #4c302644}
 #topbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #topbar .booklet span{display:none}
 #direct,#hint{position:absolute;bottom:calc(43px + var(--safe));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
 #hint{bottom:var(--safe);width:max-content;max-width:94%;color:white;background:#17233caa;border-radius:18px;font:13px/1.5 system-ui;padding:4px 13px;text-align:center;pointer-events:none}
 #hint:empty{display:none}
 #back{position:absolute;left:16px;bottom:calc(43px + var(--safe));font-size:14px;z-index:3}
-#direct button.primary,#enter,#direct button[aria-pressed=true]{background:#a7332d;color:#fff9f0;border-color:#fff5e5;box-shadow:inset 0 0 0 3px #a7332d,inset 0 0 0 4px #fff3e5a6,0 4px 10px #442b2545}
-#pad{position:absolute;z-index:3;left:6%;bottom:calc(var(--safe) + 18px);width:100px;height:100px;border-radius:50%;border:2px solid #fff9e5c9;background:#23375742;box-shadow:0 3px 9px #37323136,inset 0 0 0 10px #fff3;display:grid;place-items:center;touch-action:none}
+#direct button.primary,#enter,#direct button[aria-pressed=true]{background:linear-gradient(180deg,#b4483f,#9d302d);color:#fff9f0;border-color:#fff5e5;box-shadow:inset 0 0 0 2px #a7332d,inset 0 0 0 4px #fff3e5a6,0 5px 14px #442b2545}
+#pad{position:absolute;z-index:3;left:6%;bottom:calc(var(--safe) + 18px);width:100px;height:100px;border-radius:50%;border:2px solid #fff9e5c9;background:#23375742;box-shadow:0 4px 14px #37323136,inset 0 0 0 10px #fff3;display:grid;place-items:center;touch-action:none}
 #pad i{width:42px;height:42px;border-radius:50%;background:#fffcf0ec;border:2px solid #bd9970;box-shadow:0 3px 7px #42303146;pointer-events:none}
 #enter{position:absolute;z-index:4;right:5%;bottom:calc(var(--safe) + 26px)}
 main label{top:max(74px,calc(60px + env(safe-area-inset-top)))!important;left:2%!important}
 :host([data-document]) main>:not(canvas){display:none!important}
 :host([data-badge]) main{--safe:max(60px,env(safe-area-inset-bottom))}
-@media(hover:hover){header button:hover,#back:hover,#direct button:hover,#enter:hover{filter:brightness(1.08);translate:0 -2px}}
+@media(hover:hover){header button:hover,#back:hover,#direct button:hover,#enter:hover{filter:brightness(1.04);translate:0 -2px;box-shadow:0 2px 0 #fffaf0,0 8px 18px #442d2538,0 1px 2px #54372724}}
 @media(max-width:700px){
  #topbar{gap:5px}header .left button{padding:0 10px;font-size:14px}
  #direct{gap:5px}#direct button{font-size:14px;padding:6px 12px}
