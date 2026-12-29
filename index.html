@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=tunnel20"><link rel="stylesheet" href="opening.css?v=opening11">
+<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=tunnel20"><link rel="stylesheet" href="opening.css?v=opening12">
 <div id="opening" aria-label="进入对牛弹琴" role="dialog">
   <canvas id="openingCanvas" aria-hidden="true"></canvas>
   <div class="opening-glow" aria-hidden="true"></div>
@@ -29,6 +29,10 @@
     <div class="opening-discovery" aria-live="polite">
       <span id="openingBreathState">呼吸 0/3</span>
       <span id="openingStarState">星星 0/3</span>
+    </div>
+    <div class="opening-reveal" id="openingReveal" aria-live="polite" aria-hidden="true">
+      <strong id="openingRevealTitle">星星还在等你</strong>
+      <span id="openingRevealBody">牵着小牛靠近它，听听今晚的声音线索。</span>
     </div>
     <button id="openingEnter" type="button"><span>开始建立耳鸣档案</span><b>↗</b></button>
     <small class="opening-skip" id="openingHint">短滑摸摸小牛，长按和它呼吸</small>
@@ -102,4 +106,4 @@
 <footer><button data-i="edit" onclick="record()">记下此刻</button><button data-i="tune" onclick="settings()" id="tune">听感调节</button><button onclick="chat()" data-i="chat">和小牛聊聊</button></footer>
 </main>
 <dialog id="modal"><div id="grip" aria-hidden="true"></div><button class="close" onclick="modal.close()" aria-label="关闭">×</button><div id="content"></div><div id="dock"><button id="dockPlay" onclick="togglePlay()"></button><button onclick="visit(0)" id="dockName"></button><button onclick="stepSong(1)" aria-label="下一首">▷|</button></div></dialog>
-<script async src="dynamics.js?v=flow19"></script><script src="motion.js?v=flow19"></script><script src="app.js?v=flow19"></script><script src="navigation.js?v=tunnel20"></script><script src="opening.js?v=opening10"></script></html>
+<script async src="dynamics.js?v=flow19"></script><script src="motion.js?v=flow19"></script><script src="app.js?v=flow19"></script><script src="navigation.js?v=tunnel20"></script><script src="opening.js?v=opening11"></script></html>
