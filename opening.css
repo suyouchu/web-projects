@@ -110,3 +110,22 @@
 @media(prefers-reduced-motion:reduce){
   .opening-cow-echo,.opening-cow-note{animation:none!important;opacity:.18}
 }
+
+/* Star-triggered story feedback and drag trail */
+.opening-reveal{position:absolute;z-index:5;left:50%;top:calc(100% + 18px);width:min(380px,82vw);translate:-50% 12px;display:grid;gap:4px;text-align:center;opacity:0;pointer-events:none;transition:opacity .45s ease,translate .55s cubic-bezier(.16,.74,.23,1);text-shadow:0 4px 18px #11143c88}
+.opening-reveal strong{color:#ffe69b;font-size:13px;letter-spacing:.1em;font-weight:600}
+.opening-reveal span{color:#fff4d4c7;font-size:11px;line-height:1.6;letter-spacing:.05em}
+.opening-reveal.is-visible{opacity:1;translate:-50% 0}
+.opening-reveal.is-complete strong{color:#ffb7c4}
+.opening-star{isolation:isolate}
+.opening-star::after{content:"";position:absolute;inset:-8px;border:1px solid #ffe69b;border-radius:50%;opacity:0;scale:.7;pointer-events:none}
+.opening-star.is-impact{animation:openingStarJolt .72s cubic-bezier(.16,.74,.23,1)}
+.opening-star.is-impact::after{animation:openingStarShock .92s cubic-bezier(.16,.74,.23,1) both}
+.opening-star.is-found{animation-duration:.45s}
+.opening-drag-trail{filter:drop-shadow(0 0 9px #ffe69b)}
+@keyframes openingStarJolt{0%,100%{rotate:0deg;scale:1.12}22%{rotate:-12deg;scale:1.32}48%{rotate:10deg;scale:.94}72%{rotate:-4deg;scale:1.2}}
+@keyframes openingStarShock{0%{opacity:0;scale:.62}18%{opacity:1}100%{opacity:0;scale:2.7}}
+@media(max-width:700px){
+  .opening-reveal{top:calc(100% + 13px);width:min(320px,86vw)}
+  .opening-reveal strong{font-size:11px}.opening-reveal span{font-size:10px}
+}
