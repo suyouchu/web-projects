@@ -84,7 +84,7 @@
 @media(prefers-reduced-motion:reduce){.opening-star-map,.opening-star,.opening-discovery{transition:none!important}}
 
 /* Extra cow presence and staged entrance */
-.opening-cow-note{position:absolute;z-index:3;top:-30px;left:50%;translate:-50% 0;color:#fff0bd9e;font-size:10px;letter-spacing:.16em;white-space:nowrap;opacity:0;animation:openingNoteIn 1s .85s ease-out forwards}
+.opening-cow-note{position:absolute;z-index:3;top:auto;bottom:-28px;left:50%;translate:-50% 0;color:#fff0bd9e;font-size:10px;letter-spacing:.16em;white-space:nowrap;opacity:0;animation:openingNoteIn 1s .85s ease-out forwards}
 .opening-cow-echoes{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .opening-cow-echo{position:absolute;width:clamp(58px,7.5vw,96px);height:auto;opacity:0;filter:drop-shadow(0 8px 16px #12174355) saturate(.82);transform-origin:center;mix-blend-mode:screen}
 .opening-cow-echo-a{left:10%;top:18%;animation:openingCowEchoA 8s ease-in-out infinite}
@@ -103,7 +103,7 @@
 @keyframes openingCowEchoB{0%,12%{opacity:0;translate:30px 18px;scale:.42;rotate:14deg}24%,42%{opacity:.34}62%,100%{opacity:0;translate:-18px -22px;scale:.92;rotate:-8deg}}
 @keyframes openingCowEchoC{0%,16%{opacity:0;translate:-18px 20px;scale:.46;rotate:12deg}28%,46%{opacity:.32}66%,100%{opacity:0;translate:24px -14px;scale:.82;rotate:-12deg}}
 @media(max-width:700px){
-  .opening-cow-note{top:-22px;font-size:8px;letter-spacing:.1em}
+  .opening-cow-note{top:auto;bottom:-18px;font-size:8px;letter-spacing:.1em}
   .opening-cow-echo{width:54px}
   .opening-cow-echo-a{left:4%;top:20%}.opening-cow-echo-b{right:4%;top:30%}.opening-cow-echo-c{left:6%;bottom:18%}
 }
