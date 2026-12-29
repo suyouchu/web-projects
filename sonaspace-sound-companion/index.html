@@ -259,7 +259,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
   </style>
-  <style>
+  <style id="research-entry-inline">
 #intro {
   display: none !important;
 }
@@ -282,6 +282,11 @@
   touch-action: none;
   opacity: 1;
   transition: opacity .8s var(--ease), transform .9s var(--ease);
+}
+
+#research-intro button,
+#research-intro textarea {
+  pointer-events: auto;
 }
 
 #research-intro.is-exiting {
@@ -357,6 +362,48 @@
   bottom: -24%;
   background: rgba(231, 184, 77, .17);
   animation-delay: -3s;
+}
+
+.research-cow {
+  position: absolute;
+  z-index: 2;
+  right: clamp(24px, 8vw, 132px);
+  bottom: clamp(112px, 17vh, 190px);
+  width: clamp(144px, 18vw, 244px);
+  pointer-events: none;
+  opacity: .92;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 18px 28px rgba(7, 7, 30, .24));
+  animation: cowFloat 6.5s ease-in-out infinite;
+}
+
+.research-cow svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.research-cow .cow-fill { fill: #fff2b9; stroke: #242349; stroke-width: 3; stroke-linejoin: round; }
+.research-cow .cow-patch { fill: #5c5a9c; opacity: .9; }
+.research-cow .cow-ear { fill: #a6a8ff; stroke: #242349; stroke-width: 3; stroke-linejoin: round; }
+.research-cow .cow-horn { fill: #e7b84d; stroke: #242349; stroke-width: 3; stroke-linejoin: round; }
+.research-cow .cow-muzzle { fill: #f7dca1; stroke: #242349; stroke-width: 3; }
+.research-cow .cow-nostril { fill: #242349; }
+.research-cow .cow-eye,
+.research-cow .cow-smile,
+.research-cow .cow-line { fill: none; stroke: #242349; stroke-width: 3.2; stroke-linecap: round; }
+.research-cow .cow-blush { fill: #e7b84d; opacity: .55; }
+.research-cow .cow-hoof { fill: #5c5a9c; stroke: #242349; stroke-width: 3; stroke-linejoin: round; }
+.research-cow .cow-bell { fill: #e7b84d; stroke: #242349; stroke-width: 3; }
+.research-cow .cow-bell-dot { fill: #242349; }
+.research-cow .cow-tail,
+.research-cow .cow-shadow { fill: none; stroke: #242349; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.research-cow .cow-shadow { fill: rgba(7, 7, 30, .2); stroke: none; }
+
+@keyframes cowFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+  50% { transform: translate3d(0, -11px, 0) rotate(1deg); }
 }
 
 @keyframes researchGlow {
@@ -973,6 +1020,7 @@
   .research-node.node-self { left: 2%; bottom: 10%; }
   .research-footer { flex-direction: column; align-items: stretch; }
   .research-actions { justify-content: space-between; }
+  .research-cow { right: 10px; bottom: 178px; width: 126px; opacity: .82; }
   .profile-body { display: flex; flex-direction: column-reverse; justify-content: center; gap: 26px; padding-top: 20px; }
   .profile-card { width: min(270px, 66vw); }
   .profile-question { width: 100%; }
@@ -984,7 +1032,7 @@
   .profile-actions button { padding: 12px 14px; font-size: 11px; }
 }
 
-  </style>
+</style>
 </head>
 <body>
   <main id="app" data-track="moon" aria-live="polite">
@@ -1528,13 +1576,47 @@
       updateMusicVolume();
     })();
   </script>
-
 <section id="research-intro" aria-label="研究背景与耳鸣名片">
   <div class="research-sky" aria-hidden="true"></div>
   <canvas id="research-stars" aria-hidden="true"></canvas>
   <div class="research-grid" aria-hidden="true"></div>
   <div class="research-glow glow-a" aria-hidden="true"></div>
   <div class="research-glow glow-b" aria-hidden="true"></div>
+  <div class="research-cow" aria-hidden="true">
+    <svg viewBox="0 0 260 210" role="presentation">
+      <g class="cow-shadow">
+        <ellipse cx="132" cy="194" rx="92" ry="10"></ellipse>
+      </g>
+      <g class="cow-tail">
+        <path d="M220 128 C250 121 248 89 231 77 C216 67 211 79 224 86 C239 94 235 112 215 116"></path>
+        <path d="M227 76 C239 66 250 70 254 80 C245 79 240 84 235 91"></path>
+      </g>
+      <g class="cow-body">
+        <path class="cow-fill" d="M54 113 C52 82 78 65 121 68 C164 70 201 80 218 108 C226 121 220 151 202 163 C183 177 78 176 59 156 C51 147 49 128 54 113Z"></path>
+        <path class="cow-patch" d="M103 83 C119 70 147 78 148 95 C147 112 121 117 107 108 C99 102 97 91 103 83Z"></path>
+        <path class="cow-patch" d="M177 119 C187 105 211 111 214 129 C216 143 200 152 184 148 C174 143 171 130 177 119Z"></path>
+        <path class="cow-line" d="M80 162 L78 192 M105 164 L104 193 M174 164 L176 193 M198 159 L204 190"></path>
+        <path class="cow-hoof" d="M69 191 Q79 185 88 191 L88 198 L68 198Z M95 191 Q105 185 114 191 L114 198 L94 198Z M166 190 Q176 184 185 190 L185 198 L165 198Z M196 188 Q205 182 213 188 L214 196 L196 196Z"></path>
+      </g>
+      <g class="cow-head">
+        <path class="cow-ear" d="M68 63 C44 60 31 45 36 31 C54 31 70 39 78 51Z"></path>
+        <path class="cow-ear" d="M178 54 C193 37 212 30 226 36 C226 53 210 65 190 68Z"></path>
+        <path class="cow-horn" d="M84 43 C74 26 78 12 92 8 C98 21 101 32 96 46Z"></path>
+        <path class="cow-horn" d="M163 42 C164 25 173 13 187 13 C188 27 182 38 173 47Z"></path>
+        <path class="cow-fill" d="M65 56 C75 25 109 12 145 21 C176 28 192 53 190 86 C187 121 159 140 122 139 C84 138 58 112 57 84 C56 73 58 64 65 56Z"></path>
+        <path class="cow-patch" d="M76 61 C84 42 105 35 119 45 C126 57 118 75 101 80 C87 83 74 75 76 61Z"></path>
+        <path class="cow-line cow-eye" d="M83 88 Q91 80 99 88 M151 87 Q159 79 167 87"></path>
+        <ellipse class="cow-blush" cx="83" cy="101" rx="12" ry="6"></ellipse>
+        <ellipse class="cow-blush" cx="166" cy="101" rx="12" ry="6"></ellipse>
+        <path class="cow-muzzle" d="M88 101 C96 91 123 91 132 101 C143 91 170 94 175 106 C178 124 158 132 130 131 C102 132 83 121 88 101Z"></path>
+        <ellipse class="cow-nostril" cx="108" cy="111" rx="4" ry="6"></ellipse>
+        <ellipse class="cow-nostril" cx="151" cy="111" rx="4" ry="6"></ellipse>
+        <path class="cow-smile" d="M122 119 Q130 126 138 119"></path>
+      </g>
+      <path class="cow-bell" d="M126 143 Q132 137 138 143 L139 157 L125 157Z"></path>
+      <circle class="cow-bell-dot" cx="132" cy="161" r="4"></circle>
+    </svg>
+  </div>
   <header class="research-head"><div class="research-brand"><span>声伴 / SONA</span><small>研究背景与个人声音画像</small></div><div class="research-progress"><span id="research-step-label">研究画布</span><span id="research-step-count">01 / 04</span></div></header>
   <div class="research-shell" id="research-shell">
     <div class="research-mode-label" id="research-mode-label">RESEARCH FIELD / OPEN ENTRY</div>
@@ -1558,8 +1640,13 @@
 
 <script>
 (() => {
-  const root = document.getElementById('research-intro');
-  if (!root) return;
+  if (window.__sonaResearchFallback) return;
+  window.__sonaResearchFallback = true;
+  const roots = [...document.querySelectorAll('#research-intro')];
+  if (!roots.length) return;
+  const root = roots[roots.length - 1];
+  roots.slice(0, -1).forEach(node => node.remove());
+  root.style.pointerEvents = 'auto';
   const oldIntro = document.getElementById('intro');
   if (oldIntro) { oldIntro.hidden = true; oldIntro.style.display = 'none'; }
   const stage = root.querySelector('#research-stage');
@@ -1588,7 +1675,8 @@
     {kicker:'04 / 松开',title:'什么声音，<br><em>让你稍微松一点？</em>',copy:'选一个你愿意靠近的环境，之后可以从这里进入声音空间。',key:'relief',options:['雨声','风声','低频','人声']},
     {kicker:'05 / 自我描述',title:'给此刻的自己，<br><em>留下一句话。</em>',copy:'写一句就好。它会出现在你的名片里，也可以留空。',key:'note',options:[]}
   ];
-  const answers = JSON.parse(localStorage.getItem('sona.profile.v2') || '{}');
+  let answers = {};
+  try { answers = JSON.parse(localStorage.getItem('sona.profile.v2') || '{}') || {}; } catch (error) { answers = {}; }
   let nodeIndex=0, stepIndex=0, startPoint=null;
   function setNode(key){ const d=researchDetails[key]; nodes.forEach(n=>n.classList.toggle('is-active',n.dataset.researchNode===key)); kicker.innerHTML=d.kicker; title.innerHTML=d.title; copy.textContent=d.copy; caption.textContent=d.caption; mode.textContent=d.mode; label.textContent=d.label; status.textContent=d.status; count.textContent=`0${Object.keys(researchDetails).indexOf(key)+1} / 04`; nodeIndex=Object.keys(researchDetails).indexOf(key); }
   function nextNode(dir){ const keys=Object.keys(researchDetails); setNode(keys[(nodeIndex+dir+keys.length)%keys.length]); }
@@ -1608,7 +1696,6 @@
 
 </body>
 </html>
-
 
 
 
