@@ -1,19 +1,62 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=tunnel20"><link rel="stylesheet" href="opening.css?v=opening1">
+<title>对牛弹琴 · 耳鸣声音陪伴</title><link rel="stylesheet" href="style.css?v=tunnel20"><link rel="stylesheet" href="opening.css?v=opening2">
 <div id="opening" aria-label="进入对牛弹琴" role="dialog">
   <canvas id="openingCanvas" aria-hidden="true"></canvas>
   <div class="opening-glow" aria-hidden="true"></div>
   <div class="opening-orbit opening-orbit-a" aria-hidden="true"></div>
   <div class="opening-orbit opening-orbit-b" aria-hidden="true"></div>
+  <div class="opening-burst" aria-hidden="true"></div>
   <div class="opening-center">
-    <div class="opening-cow"><img src="https://annbutterfly.github.io/cow-piano-v2/8.webp" alt="" draggable="false"></div>
-    <p class="opening-overline">A QUIET SOUND SPACE</p>
+    <button class="opening-cow" id="openingCow" type="button" aria-label="摸摸小牛，绽放星环">
+      <img src="https://annbutterfly.github.io/cow-piano-v2/8.webp" alt="" draggable="false">
+    </button>
+    <p class="opening-overline">A QUIET SOUND SPACE · LOADING</p>
     <h1>让声音<br><em>慢一点落下</em></h1>
-    <p class="opening-sub">今晚，和小牛一起听见安静。</p>
-    <button id="openingEnter" type="button"><span>进入声音陪伴</span><b>↗</b></button>
-    <small class="opening-skip">轻触屏幕，开启一段陪伴</small>
+    <p class="opening-sub">小牛正在为你铺开一段安静的夜色。</p>
+    <div class="opening-progress" aria-hidden="true"><span id="openingProgressBar"></span></div>
+    <button id="openingEnter" type="button"><span>开始建立耳鸣档案</span><b>↗</b></button>
+    <small class="opening-skip" id="openingHint">移动鼠标或轻触小牛，唤醒星环</small>
   </div>
+  <section class="opening-profile" id="openingProfile" aria-labelledby="openingProfileTitle">
+    <div class="profile-head">
+      <small>STEP 01 · TINNITUS PROFILE</small>
+      <h2 id="openingProfileTitle">先告诉小牛，今晚的耳鸣更像什么</h2>
+      <p>只记录此刻的感受，用来给你挑一段更合适的陪伴。不会诊断，也不会上传。</p>
+    </div>
+    <div class="profile-fields">
+      <div class="profile-field">
+        <span>声音</span>
+        <div class="profile-options" role="group" aria-label="耳鸣声音" data-profile-group="sound">
+          <button type="button" data-value="嗡鸣声">嗡鸣</button>
+          <button type="button" data-value="嘶嘶声">嘶嘶</button>
+          <button type="button" data-value="蝉鸣声">蝉鸣</button>
+          <button type="button" data-value="搏动声">搏动</button>
+        </div>
+      </div>
+      <div class="profile-field">
+        <span>位置</span>
+        <div class="profile-options" role="group" aria-label="耳鸣位置" data-profile-group="side">
+          <button type="button" data-value="左耳">左耳</button>
+          <button type="button" data-value="右耳">右耳</button>
+          <button type="button" data-value="双耳">双耳</button>
+        </div>
+      </div>
+      <div class="profile-field">
+        <span>困扰</span>
+        <div class="profile-options" role="group" aria-label="困扰程度" data-profile-group="impact">
+          <button type="button" data-value="轻微">轻微</button>
+          <button type="button" data-value="有些困扰">有些困扰</button>
+          <button type="button" data-value="很困扰">很困扰</button>
+        </div>
+      </div>
+    </div>
+    <div class="profile-actions">
+      <button id="profileSave" type="button"><span>保存档案，进入陪伴</span><b>↗</b></button>
+      <button id="profileSkip" type="button">先进入主页</button>
+    </div>
+    <p class="profile-note">档案只保存在当前浏览器，你可以随时从耳鸣日记里继续记录。</p>
+  </section>
   <div class="opening-corner opening-corner-t">EAR FOR REST</div>
   <div class="opening-corner opening-corner-b">LISTEN · BREATHE · REST</div>
 </div>
@@ -44,4 +87,4 @@
 <footer><button data-i="edit" onclick="record()">记下此刻</button><button data-i="tune" onclick="settings()" id="tune">听感调节</button><button onclick="chat()" data-i="chat">和小牛聊聊</button></footer>
 </main>
 <dialog id="modal"><div id="grip" aria-hidden="true"></div><button class="close" onclick="modal.close()" aria-label="关闭">×</button><div id="content"></div><div id="dock"><button id="dockPlay" onclick="togglePlay()"></button><button onclick="visit(0)" id="dockName"></button><button onclick="stepSong(1)" aria-label="下一首">▷|</button></div></dialog>
-<script async src="dynamics.js?v=flow19"></script><script src="motion.js?v=flow19"></script><script src="app.js?v=flow19"></script><script src="navigation.js?v=tunnel20"></script><script src="opening.js?v=opening1"></script></html>
+<script async src="dynamics.js?v=flow19"></script><script src="motion.js?v=flow19"></script><script src="app.js?v=flow19"></script><script src="navigation.js?v=tunnel20"></script><script src="opening.js?v=opening2"></script></html>
