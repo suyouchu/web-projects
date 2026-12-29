@@ -3982,7 +3982,7 @@ function winterFestival(ctx){
 }
 
 </script>
-<script src="radio-studio.js?v=20261229g"></script><script src="cafe-studio.js?v=20261229g"></script><script>(function(){
+<script src="radio-studio.js?v=20261229h"></script><script src="cafe-studio.js?v=20261229h"></script><script>(function(){
 'use strict';
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),modal=$('dialog'),panel=$('#panel'),scene=$('#scenery');
@@ -5226,7 +5226,9 @@ function modelAction(action){
  modelHome()
  shell.dispatchEvent(new CustomEvent('school-action',{detail:action}))
 }
-actions.exploreNow=fieldNotes
+// The welcome prompt should enter the actual walk state immediately. Opening
+// the map here left the visitor on a non-interactive overlay in some flows.
+actions.exploreNow=()=>{modelHome();route('walk')}
 actions.charm=()=>modelAction('seat')
 actions.clues=()=>modelAction('trail')
 actions.roam=()=>{modelHome();route('walk')}
@@ -5306,4 +5308,4 @@ function roofBackdrop(root){
 
 })()
 </script>
-<script src="campus3d.js?v=20261229g"></script></body></html>
+<script src="campus3d.js?v=20261229h"></script></body></html>
