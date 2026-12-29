@@ -1,7 +1,7 @@
 (()=>{ 
   const opening=document.getElementById('opening'),canvas=document.getElementById('openingCanvas'),enter=document.getElementById('openingEnter'),cow=document.getElementById('openingCow'),profile=document.getElementById('openingProfile'),save=document.getElementById('profileSave'),skip=document.getElementById('profileSkip'),bar=document.getElementById('openingProgressBar'),hint=document.getElementById('openingHint');
   if(!opening||!canvas||!enter||!profile)return;
-  const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),INTRO_MS=reduced.matches?1800:9800;
+  const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),INTRO_MS=reduced.matches?2200:16000;
   let width=0,height=0,dpr=1,raf=0,started=performance.now(),mode='intro',done=false,down=null,lastTrail=0;
   const pointer={x:-999,y:-999,active:false},sparks=[],rings=[],profileState={};
   const rand=(seed)=>{const x=Math.sin(seed*12.9898)*43758.5453;return x-Math.floor(x)};
