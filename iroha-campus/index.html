@@ -5211,8 +5211,8 @@ function dialogue(chapter,pose,words,buttons){
 }
 function homeroom(){
  route('classroom')
- const note=localSchool?'左边的课表能试排一节课，只记在本机。':'想在上海见面，先翻左边的课表试约吧！'
- dialogue(1,2,plain(db.student.name)+'，'+line('给你留了靠窗的座位！'+note+'也可以点「自由探索」，我在路标旁等你，一起去天台试飞！','This window seat is yours! Pick a class on the left, unfold the map or open your handbook.','창가 자리야! 왼쪽 시간표로 수업을 고르고 지도와 수첩도 열어 봐.','窓際の席だよ。左の時間割で授業を選んで、地図と手帳も見てね。'),
+ const note=localSchool?'左边课表先选一节课，记录只保存在这台设备。':'先翻左边课表选一节课。'
+ dialogue(1,2,plain(db.student.name)+'，'+line('给你留了靠窗的座位！'+note+'选好以后点「自由探索」，贝扣会在校门口等你。','This window seat is yours! Pick one class, then enter free exploration. Baekko will be waiting at the school gate.','창가 자리야! 수업 하나를 고른 뒤 자유 탐험을 시작해. 백꼬가 교문에서 기다릴게.','窓際の席だよ。授業をひとつ選んだら自由探索へ。ベッコが校門で待ってるね。'),
  btn('sitDown',line('坐到我的课桌','Take my seat','자리에 앉기','席に着く')))
 }
 function fieldNotes(){
@@ -5308,5 +5308,5 @@ function roofBackdrop(root){
 
 })()
 </script>
-<script src="campus3d.js?v=20261230a"></script></body></html>
+<script src="campus3d.js?v=20261230b"></script></body></html>
 
