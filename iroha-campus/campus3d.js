@@ -4203,7 +4203,7 @@ void main() {
  #pocket{margin:auto auto 3dvh}
  #pocket[data-which="lights"]{max-height:47dvh;margin:2vh auto auto}
  #topbar{min-width:max-content}
- .story-progress{top:max(64px,calc(env(safe-area-inset-top) + 56px));min-width:102px;padding-inline:9px!important}
+ .story-progress{top:max(76px,calc(env(safe-area-inset-top) + 68px));min-width:102px;padding-inline:9px!important}
 }
 @media(max-width:360px){#direct{gap:3px}#topbar #toggleTags{display:none}#topbar button,#topbar #season{padding-inline:4px}#direct button{padding-inline:7px}}
 @media(max-height:490px){#pocket{max-height:96dvh;margin:2dvh auto}#direct.walk-find{bottom:94px}}
