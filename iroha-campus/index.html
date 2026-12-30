@@ -4352,7 +4352,7 @@ function handbook(){
  if(full)items.push(['keepsake','电子纪念品','present']);
  pop('IROHA DAY　·　2027','学生手册',`<div class="personalIndex">
   ${items.map(([a,label,s])=>`<button type="button" data-act="${a}">${icon(s)}<span>${label}</span>${a==='hunt'?`<small>${achievements().length} / 5</small>`:''}</button>`).join('')}
- </div><div class="handbookGuide"><p><b>个人纪念册</b><span>收纳这次体验留下的票根、交换日记和小物</span></p><p><b>成长档案</b><span>记录你主动提交的文字、照片和公开投稿</span></p></div>${reconnectBox}
+ </div><div class="handbookGuide"><p><b>个人纪念册</b><span>收纳你在校园里找到的票根、贴纸和纪念物</span></p><p><b>成长档案</b><span>记录入学、选课、探索和集章等主线节点</span></p></div>${reconnectBox}
  <div class="line lower">${btn('transfer','本机手册说明','link') }${btn('sync','刷新本机记录','link')}</div>`,'handbook');
  connectionNotice()
 }
@@ -5308,5 +5308,5 @@ function roofBackdrop(root){
 
 })()
 </script>
-<script src="campus3d.js?v=20261230b"></script></body></html>
+<script src="campus3d.js?v=20261230c"></script></body></html>
 
