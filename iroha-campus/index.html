@@ -4368,7 +4368,7 @@ function card(edit=false){
  const s=db.student;
  if(s&&!edit)return issued();
  render('card','campus',`<div class="registration paper">
- <div class="topline"><span class="folio">${icon('bloom')} ADMISSION · 01</span><h1>新生报到</h1><p>靠窗的座位给你留好啦！同桌，我该怎么叫你呀？</p></div>
+ <div class="topline"><span class="folio">${icon('bloom')} ADMISSION · 01</span><h1>${edit?'修改学生证':'新生报到'}</h1><p>${edit?'可以重新设置昵称和照片，保存后会更新你的学生证。':'靠窗的座位给你留好啦！同桌，我该怎么叫你呀？'}</p></div>
  <div class="registerGrid"><div class="proof"><canvas id="idcard" width="1578" height="996" aria-label="学生证预览"></canvas>
  <div class="filebar"><label class="link">${icon('camera')} 上传大头照<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif"></label>
  <button class="link" data-act="tiger">使用贝扣</button></div>
@@ -4377,7 +4377,7 @@ function card(edit=false){
  <form id="issue">${fields.map(([f,t,p])=>`<label>${t}<input type="text" id="${f}" required maxlength="${f==='name'?12:14}" placeholder="${p}" ${f!=='name'&&(!s||s[f]===p)?'data-auto="'+p+'"':''} value="${esc(s?.[f]??(f==='name'?'':p))}"></label>`).join('')}
  <p class="fine">昵称、学生证和照片只留在当前浏览器，不会上传。</p><button class="primary" id="seal">领取学生证</button></form></div><div class="choices">${s?btn('card','我的学生证','link'):btn('transfer','关于本机手册','link')}</div></div>`);
  raw=null;zoom=1;offset=[0,0];loadSequence++;
- const seal=$('#seal'),label='领取学生证';
+ const seal=$('#seal'),label=edit?'保存修改':'领取学生证';
  let loadingBase=true,loadingPhoto=false;
  function cardReady(){
   seal.disabled=loadingBase||loadingPhoto||writing;
@@ -4458,7 +4458,7 @@ function issued(){
  ++loadSequence;raw=null;offset=[0,0];zoom=1;
  render('issued','campus',`<div class="issued"><canvas id="idcard" width="1578" height="996" aria-label="我的学生证"></canvas>${reconnectBox}
   ${readingID?'':`<p class="windowNote">${copy('{0}，靠窗那张桌子是你的。课表和地图都放好了，跟我来！',db.student.name)}</p>`}
- <div class="choices">${readingID?btn('edit','修改','light'):''}${btn('download','下载学生证','light','down')}${readingID?btn('backToBook','学生手册'):btn('home','跟贝扣去教室')}</div></div>`);
+ <div class="choices">${btn('edit','修改姓名 / 照片','light')}${btn('download','下载学生证','light','down')}${readingID?btn('backToBook','学生手册'):btn('home','跟贝扣去教室')}</div></div>`);
  $('[data-act=download]').disabled=true;prepareCard().then(()=>{if($('[data-act=download]'))$('[data-act=download]').disabled=!cardBase.naturalWidth});
 }
 function download(url,file){const a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove()}
@@ -5308,5 +5308,5 @@ function roofBackdrop(root){
 
 })()
 </script>
-<script src="campus3d.js?v=20261230a"></script></body></html>
+<script src="campus3d.js?v=20261230d"></script></body></html>
 
